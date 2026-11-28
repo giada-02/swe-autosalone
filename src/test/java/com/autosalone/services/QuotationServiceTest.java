@@ -228,7 +228,7 @@ class QuotationServiceTest {
     }
 
     @Test
-    void issueQuotation_FailsWithoutExpirationDate() {
+    void issueQuotation_WhenExpirationDateMissing_ThrowsException() {
         when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
 
         assertThrows(IllegalStateException.class, () -> {

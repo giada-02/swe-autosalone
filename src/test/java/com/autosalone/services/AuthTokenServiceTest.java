@@ -134,7 +134,7 @@ class AuthTokenServiceTest {
     }
 
     @Test
-    void validateToken_FailsWithInvalidTokenType() {
+    void validateToken_WhenTokenTypeIsInvalid_ThrowsException() {
         String tokenString = "secure_token_123";
         AuthToken resetToken = new AuthToken(tokenString, mockUser, TokenType.PASSWORD_RESET,
                 NOW.plus(2, ChronoUnit.HOURS));
@@ -146,7 +146,7 @@ class AuthTokenServiceTest {
     }
 
     @Test
-    void validateToken_FailsWhenExpired() {
+    void validateToken_WhenExpired_ThrowsException() {
         String tokenString = "secure_token_123";
         AuthToken expiredToken = new AuthToken(tokenString, mockUser, TokenType.REGISTRATION,
                 NOW.minus(1, ChronoUnit.HOURS));

@@ -23,6 +23,7 @@ import com.autosalone.config.ClockProducer;
 import com.autosalone.enums.TokenType;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.exceptions.UnauthorizedException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Owner;
@@ -145,7 +146,7 @@ class UserServiceTest {
     }
 
     @Test
-    void activateUser_FailsIfAlreadyActive() {
+    void activateUser_WhenAlreadyActive_ThrowsException() {
         when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
         when(mockUser.getPassword()).thenReturn("existing_hashed_password");
 
@@ -240,10 +241,10 @@ class UserServiceTest {
     }
 
     @Test
-    void login_FailsIfUserNotFound() {
+    void login_WhenUserNotFound_ThrowsUnauthorizedException() {
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        SecurityException exception = assertThrows(SecurityException.class, () -> {
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class, () -> {
             userService.login(email, "password");
         });
 
@@ -251,11 +252,11 @@ class UserServiceTest {
     }
 
     @Test
-    void login_FailsIfNoPassword() {
+    void login_WhenPasswordMissing_ThrowsUnauthorizedException() {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.getPassword()).thenReturn(null);
 
-        SecurityException exception = assertThrows(SecurityException.class, () -> {
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class, () -> {
             userService.login(email, "password");
         });
 
@@ -263,7 +264,7 @@ class UserServiceTest {
     }
 
     @Test
-    void login_FailsIfWrongPassword() {
+    void login_WhenPasswordIsWrong_ThrowsUnauthorizedException() {
         String rawPassword = "wrong_password";
         String hashedPassword = "hashed_password";
 
@@ -272,11 +273,26 @@ class UserServiceTest {
 
         when(passwordHash.verify(any(char[].class), eq(hashedPassword))).thenReturn(false);
 
-        SecurityException exception = assertThrows(SecurityException.class, () -> {
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class, () -> {
             userService.login(email, rawPassword);
         });
 
         assertEquals("Invalid credentials", exception.getMessage());
+    }
+
+    @Test
+    void login_WhenUserNotActive_ThrowsUnauthorizedException() {
+        String rawPassword = "password";
+        String hashedPassword = "hashed_password";
+
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
+        when(mockUser.isActive()).thenReturn(false);
+        when(mockUser.getPassword()).thenReturn(hashedPassword);
+        when(passwordHash.verify(any(), eq(hashedPassword))).thenReturn(true);
+
+        assertThrows(ForbiddenException.class, () -> {
+            userService.login(email, rawPassword);
+        });
     }
 
     @Test

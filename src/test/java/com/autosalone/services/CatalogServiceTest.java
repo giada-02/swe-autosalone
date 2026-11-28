@@ -140,7 +140,7 @@ class CatalogServiceTest {
     }
 
     @Test
-    void updateAccessory_FailsIfItemIsPackage() {
+    void updateAccessory_WhenItemIsPackage_ThrowsException() {
         AccessoryRequest request = new AccessoryRequest("Test", null, BigDecimal.TEN);
         when(catalogRepository.findById(packageId)).thenReturn(Optional.of(accessoryPackage));
 
@@ -185,7 +185,7 @@ class CatalogServiceTest {
     }
 
     @Test
-    void updateAccessoryPackage_FailsIfItemIsAccessory() {
+    void updateAccessoryPackage_WhenItemIsAccessory_ThrowsException() {
         AccessoryPackageRequest request = new AccessoryPackageRequest("Test", null, null);
         when(catalogRepository.findById(accessoryId)).thenReturn(Optional.of(accessory));
 

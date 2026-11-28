@@ -195,7 +195,7 @@ class CustomerServiceTest {
     }
 
     @Test
-    void updateCustomer_FailsIfDifferentEmailAlreadyInUse() {
+    void updateCustomer_WhenDifferentEmailAlreadyInUse_ThrowsException() {
         when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.hasSameEmail(customerRequest.email())).thenReturn(false);
@@ -210,7 +210,7 @@ class CustomerServiceTest {
     }
 
     @Test
-    void updateCustomer_FailsIfNullEmailToActiveCustomer() {
+    void updateCustomer_WhenNullEmailForActiveCustomer_ThrowsException() {
         when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.isActive()).thenReturn(true);

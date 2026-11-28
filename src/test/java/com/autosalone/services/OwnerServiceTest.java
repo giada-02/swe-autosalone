@@ -149,7 +149,7 @@ class OwnerServiceTest {
     }
 
     @Test
-    void addOwner_FailsIfEmailAlreadyInUse() {
+    void addOwner_WhenEmailAlreadyInUse_ThrowsException() {
         when(userRepository.findByEmail(ownerRequest.email())).thenReturn(Optional.of(mockOwner));
 
         assertThrows(IllegalStateException.class, () -> {
@@ -191,7 +191,7 @@ class OwnerServiceTest {
     }
 
     @Test
-    void updateOwner_FailsIfDifferentEmailAlreadyInUse() {
+    void updateOwner_WhenDifferentEmailAlreadyInUse_ThrowsException() {
         when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.hasSameEmail(ownerRequest.email())).thenReturn(false);
@@ -206,7 +206,7 @@ class OwnerServiceTest {
     }
 
     @Test
-    void updateOwner_FailsIfNullEmailToActiveOwner() {
+    void updateOwner_WhenNullEmailForActiveOwner_ThrowsException() {
         when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.isActive()).thenReturn(true);
