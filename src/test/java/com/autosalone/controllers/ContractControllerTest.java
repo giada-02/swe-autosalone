@@ -171,7 +171,7 @@ class ContractControllerTest {
     }
 
     @Test
-    void getContractById_AsCustomer_ThrowsForbiddenExceptionWhenNotOwned() {
+    void getContractById_AsCustomer_WhenNotOwned_ThrowsForbiddenException() {
         UUID anotherCustomerId = UUID.randomUUID();
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
@@ -192,7 +192,7 @@ class ContractControllerTest {
     }
 
     @Test
-    void getContractById_AsCustomer_ThrowsForbiddenExceptionWhenStatusDraft() {
+    void getContractById_AsCustomer_WhenStatusDraft_ThrowsForbiddenException() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());

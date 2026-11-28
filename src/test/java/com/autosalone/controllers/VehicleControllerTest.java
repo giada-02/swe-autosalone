@@ -153,7 +153,7 @@ class VehicleControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId)).thenReturn(true);
+        when(vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(true);
         when(vehicleService.getVehicleCustomerResponseById(vehicleId)).thenReturn(vehicleCustomerResponse);
 
         Response response = vehicleController.getVehicleById(vehicleId);
@@ -164,13 +164,13 @@ class VehicleControllerTest {
     }
 
     @Test
-    void getVehicleById_AsCustomer_ThrowsForbiddenExceptionWhenNotOwned() {
+    void getVehicleById_AsCustomer_WhenVehicleNotAssignedToCustomer_ThrowsForbiddenException() {
         UUID customerId = UUID.randomUUID();
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId)).thenReturn(false);
+        when(vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () -> vehicleController.getVehicleById(vehicleId));
 
@@ -299,7 +299,7 @@ class VehicleControllerTest {
         when(principal.getName()).thenReturn(customerId.toString());
         when(securityContext.isUserInRole("OWNER")).thenReturn(false);
 
-        when(vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId)).thenReturn(true);
+        when(vehicleService.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(true);
 
         when(deadlineService.getDeadlinesByVehicleId(vehicleId, true, customerId, false))
                 .thenReturn(List.of(deadlineResponse));
@@ -312,13 +312,13 @@ class VehicleControllerTest {
     }
 
     @Test
-    void getDeadlines_AsCustomer_ThrowsForbiddenExceptionWhenNotOwned() {
+    void getDeadlines_AsCustomer_WhenVehicleNotSoldToCustomer_ThrowsForbiddenException() {
         UUID customerId = UUID.randomUUID();
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
         when(securityContext.isUserInRole("OWNER")).thenReturn(false);
 
-        when(vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId)).thenReturn(false);
+        when(vehicleService.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () -> vehicleController.getDeadlines(vehicleId, false));
 

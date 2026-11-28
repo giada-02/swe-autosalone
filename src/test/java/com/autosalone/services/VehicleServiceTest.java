@@ -187,7 +187,7 @@ class VehicleServiceTest {
     }
 
     @Test
-    void isVehicleOwnedByCustomer_ReturnsTrue() {
+    void isVehicleAssignedToCustomer_ReturnsTrue() {
         UUID customerId = UUID.randomUUID();
         Contract mockContract = mock(Contract.class);
 
@@ -196,13 +196,13 @@ class VehicleServiceTest {
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED)))
                 .thenReturn(List.of(mockContract));
 
-        boolean result = vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId);
+        boolean result = vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId);
 
         assertTrue(result);
     }
 
     @Test
-    void isVehicleOwnedByCustomer_ReturnsFalse() {
+    void isVehicleAssignedToCustomer_ReturnsFalse() {
         UUID customerId = UUID.randomUUID();
 
         when(contractRepository.findContracts(
@@ -210,7 +210,34 @@ class VehicleServiceTest {
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED)))
                 .thenReturn(List.of());
 
-        boolean result = vehicleService.isVehicleOwnedByCustomer(vehicleId, customerId);
+        boolean result = vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void isVehicleSoldToCustomer_ReturnsTrue() {
+        UUID customerId = UUID.randomUUID();
+        Contract mockContract = mock(Contract.class);
+
+        when(contractRepository.findContracts(
+                null, null, null, vehicleId, customerId, List.of(ContractStatus.COMPLETED)))
+                .thenReturn(List.of(mockContract));
+
+        boolean result = vehicleService.isVehicleSoldToCustomer(vehicleId, customerId);
+
+        assertTrue(result);
+    }
+
+    @Test
+    void isVehicleSoldToCustomer_ReturnsFalse() {
+        UUID customerId = UUID.randomUUID();
+
+        when(contractRepository.findContracts(
+                null, null, null, vehicleId, customerId, List.of(ContractStatus.COMPLETED)))
+                .thenReturn(List.of());
+
+        boolean result = vehicleService.isVehicleSoldToCustomer(vehicleId, customerId);
 
         assertFalse(result);
     }

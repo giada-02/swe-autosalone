@@ -90,7 +90,7 @@ public class VehicleController {
         if (securityContext.isUserInRole("CUSTOMER")) {
             UUID customerId = UUID.fromString(securityContext.getUserPrincipal().getName());
 
-            if (!vehicleService.isVehicleOwnedByCustomer(id, customerId)) {
+            if (!vehicleService.isVehicleAssignedToCustomer(id, customerId)) {
                 throw new ForbiddenException("You do not have access to this vehicle");
             }
 
@@ -185,7 +185,7 @@ public class VehicleController {
         boolean isOwner = securityContext.isUserInRole("OWNER");
 
         if (!isOwner) {
-            if (!vehicleService.isVehicleOwnedByCustomer(id, currentUserId)) {
+            if (!vehicleService.isVehicleSoldToCustomer(id, currentUserId)) {
                 throw new ForbiddenException("You do not have access to the deadlines of this vehicle");
             }
         }

@@ -164,7 +164,7 @@ class QuotationControllerTest {
     }
 
     @Test
-    void getQuotationById_AsCustomer_ThrowsForbiddenExceptionWhenNotOwned() {
+    void getQuotationById_AsCustomer_WhenNotOwned_ThrowsForbiddenException() {
         UUID anotherCustomerId = UUID.randomUUID();
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
@@ -185,7 +185,7 @@ class QuotationControllerTest {
     }
 
     @Test
-    void getQuotationById_AsCustomer_ThrowsForbiddenExceptionWhenStatusDraft() {
+    void getQuotationById_AsCustomer_WhenStatusDraft_ThrowsForbiddenException() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());

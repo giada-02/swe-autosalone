@@ -97,12 +97,17 @@ public class VehicleService {
         return vehicleRepository.findAllBrands();
     }
 
-    public boolean isVehicleOwnedByCustomer(UUID vehicleId, UUID customerId) {
-        List<Contract> contracts = contractRepository.findContracts(
-                null, null, null, vehicleId, customerId,
+    public boolean isVehicleAssignedToCustomer(UUID vehicleId, UUID customerId) {
+        return hasContractForVehicle(vehicleId, customerId,
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED));
+    }
 
-        return !contracts.isEmpty();
+    public boolean isVehicleSoldToCustomer(UUID vehicleId, UUID customerId) {
+        return hasContractForVehicle(vehicleId, customerId, List.of(ContractStatus.COMPLETED));
+    }
+
+    private boolean hasContractForVehicle(UUID vehicleId, UUID customerId, List<ContractStatus> statuses) {
+        return !contractRepository.findContracts(null, null, null, vehicleId, customerId, statuses).isEmpty();
     }
 
     // write

@@ -163,7 +163,7 @@ class DeadlineControllerTest {
         when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
         when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(vehicleService.isVehicleOwnedByCustomer(mockVehicle.getId(), customerId)).thenReturn(true);
+        when(vehicleService.isVehicleSoldToCustomer(mockVehicle.getId(), customerId)).thenReturn(true);
 
         Response response = deadlineController.completeDeadline(deadlineId, completionRequest);
 
@@ -173,7 +173,7 @@ class DeadlineControllerTest {
     }
 
     @Test
-    void completeDeadline_AsCustomer_ThrowsForbiddenExceptionWhenVehicleIsNotOwnedByCustomer() {
+    void completeDeadline_AsCustomer_WhenVehicleNotSoldToCustomer_ThrowsForbiddenException() {
         UUID customerId = UUID.randomUUID();
         UUID vehicleId = UUID.randomUUID();
         Deadline mockDeadline = mock(Deadline.class);
@@ -184,7 +184,7 @@ class DeadlineControllerTest {
         when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
         when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(vehicleService.isVehicleOwnedByCustomer(mockVehicle.getId(), customerId)).thenReturn(false);
+        when(vehicleService.isVehicleSoldToCustomer(mockVehicle.getId(), customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));

@@ -66,7 +66,7 @@ public class DeadlineController {
         if (securityContext.isUserInRole("CUSTOMER")) {
             UUID customerId = UUID.fromString(securityContext.getUserPrincipal().getName());
 
-            if (!vehicleService.isVehicleOwnedByCustomer(deadline.getVehicle().getId(), customerId)) {
+            if (!vehicleService.isVehicleSoldToCustomer(deadline.getVehicle().getId(), customerId)) {
                 throw new ForbiddenException("You cannot complete a deadline for a vehicle you do not own");
             }
         } else {
