@@ -153,7 +153,7 @@ class CustomerServiceTest {
     }
 
     @Test
-    void addCustomer_FailsIfEmailAlreadyInUse() {
+    void addCustomer_WhenEmailAlreadyInUse_ThrowsException() {
         when(userRepository.findByEmail(customerRequest.email())).thenReturn(Optional.of(mockCustomer));
 
         assertThrows(IllegalStateException.class, () -> {

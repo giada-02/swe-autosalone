@@ -120,7 +120,7 @@ class DeadlineControllerTest {
     }
 
     @Test
-    void completeDeadline_AsOwner_ThrowsForbiddenExceptionWhenOwnedBySoldVehicle() {
+    void completeDeadline_AsOwner_WhenVehicleIsSold_ThrowsForbiddenException() {
         Deadline mockDeadline = mock(Deadline.class);
         Vehicle mockVehicle = mock(Vehicle.class);
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
@@ -136,7 +136,7 @@ class DeadlineControllerTest {
     }
 
     @Test
-    void completeDeadline_AsOwner_ThrowsForbiddenExceptionWhenOwnedByWithdrawnVehicle() {
+    void completeDeadline_AsOwner_WhenVehicleIsWithdrawn_ThrowsForbiddenException() {
         Deadline mockDeadline = mock(Deadline.class);
         Vehicle mockVehicle = mock(Vehicle.class);
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);

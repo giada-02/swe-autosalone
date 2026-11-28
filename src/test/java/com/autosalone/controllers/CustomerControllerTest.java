@@ -77,7 +77,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    void getCustomerById_AsCustomer_ThrowsForbiddenExceptionWhenAccessingAnotherProfile() {
+    void getCustomerById_AsCustomer_WhenAccessingAnotherProfile_ThrowsForbiddenException() {
         UUID anotherCustomerId = UUID.randomUUID();
 
         when(securityContext.getUserPrincipal()).thenReturn(principal);

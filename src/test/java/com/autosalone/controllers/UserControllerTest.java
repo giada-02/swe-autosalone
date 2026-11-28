@@ -71,7 +71,7 @@ class UserControllerTest {
     }
 
     @Test
-    void updatePassword_ThrowsForbiddenExceptionWhenAccessingAnotherProfile() {
+    void updatePassword_WhenAccessingAnotherProfile_ThrowsForbiddenException() {
         UUID anotherCustomerId = UUID.randomUUID();
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(userId.toString());
