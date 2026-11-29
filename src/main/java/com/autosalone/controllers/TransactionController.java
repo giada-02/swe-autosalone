@@ -66,9 +66,13 @@ public class TransactionController {
         BigDecimal incomes = transactionService.getSumOfIncomes(dateFrom, dateTo);
         BigDecimal expenses = transactionService.getSumOfExpenses(dateFrom, dateTo);
 
+        BigDecimal totalIncomes = incomes != null ? incomes : BigDecimal.ZERO;
+        BigDecimal totalExpenses = expenses != null ? expenses : BigDecimal.ZERO;
+
         return Response.ok(Map.of(
-                "totalIncomes", incomes != null ? incomes : BigDecimal.ZERO,
-                "totalExpenses", expenses != null ? expenses : BigDecimal.ZERO)).build(); // 200 OK
+                "totalIncomes", totalIncomes,
+                "totalExpenses", totalExpenses,
+                "balance", totalIncomes.subtract(totalExpenses))).build(); // 200 OK
     }
 
     @POST

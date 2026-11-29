@@ -95,6 +95,7 @@ class TransactionControllerTest {
         Map<?, ?> entity = (Map<?, ?>) response.getEntity();
         assertEquals(new BigDecimal("1000.00"), entity.get("totalIncomes"));
         assertEquals(new BigDecimal("200.00"), entity.get("totalExpenses"));
+        assertEquals(new BigDecimal("800.00"), entity.get("balance"));
     }
 
     @Test
