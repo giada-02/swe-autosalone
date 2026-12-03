@@ -14,8 +14,10 @@ import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
-import com.autosalone.adapters.out.QuotationRepository;
-import com.autosalone.application.ports.in.QuotationPortIn;
+import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
+import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.VehicleStatus;
@@ -37,10 +39,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class QuotationService implements QuotationPortIn {
+public class QuotationService implements ForGettingQuotations, ForManagingQuotations, ForExpiringQuotations {
 
     @Inject
-    private QuotationRepository quotationRepository;
+    private ForStoringQuotations quotationRepository;
 
     @Inject
     private ContractRepository contractRepository;
@@ -93,12 +95,6 @@ public class QuotationService implements QuotationPortIn {
                 .findQuotations(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList, today)
                 .stream().map((quotation) -> QuotationCustomerResponse.fromEntity(quotation, today))
                 .toList();
-    }
-
-    public List<QuotationResponse> getVisibleQuotationsForCustomer(UUID customerId) {
-        LocalDate today = LocalDate.now(clock);
-        return quotationRepository.findVisibleQuotationsByCustomerId(customerId)
-                .stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)).toList();
     }
 
     // write

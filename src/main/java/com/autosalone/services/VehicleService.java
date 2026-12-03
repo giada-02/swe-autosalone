@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.DeadlineRequest;
 import com.autosalone.dtos.requests.PurchaseTransactionRequest;
@@ -48,7 +48,7 @@ public class VehicleService {
     private TransactionRepository transactionRepository;
 
     @Inject
-    private QuotationRepository quotationRepository;
+    private ForStoringQuotations quotationRepository;
 
     @Inject
     private ContractRepository contractRepository;

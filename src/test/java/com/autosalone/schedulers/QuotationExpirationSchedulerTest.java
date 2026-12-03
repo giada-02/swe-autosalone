@@ -11,7 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.application.services.QuotationService;
+import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 
 import jakarta.enterprise.context.ContextNotActiveException;
@@ -20,38 +20,38 @@ import jakarta.enterprise.context.ContextNotActiveException;
 class QuotationExpirationSchedulerTest {
 
     @Mock
-    private QuotationService quotationService;
+    private ForExpiringQuotations quotationExpiration;
 
     @InjectMocks
     private QuotationExpirationScheduler scheduler;
 
     @Test
     void checkExpiredQuotations_CallsServiceMethod() {
-        when(quotationService.expireOutdatedQuotations()).thenReturn(new QuotationCleanupResponse(2, 1, 1));
+        when(quotationExpiration.expireOutdatedQuotations()).thenReturn(new QuotationCleanupResponse(2, 1, 1));
 
         scheduler.checkExpiredQuotations(null);
 
-        verify(quotationService).expireOutdatedQuotations();
+        verify(quotationExpiration).expireOutdatedQuotations();
     }
 
     @Test
     void checkExpiredQuotations_ContextNotActiveException_ThrowsException() {
-        when(quotationService.expireOutdatedQuotations())
+        when(quotationExpiration.expireOutdatedQuotations())
                 .thenThrow(new ContextNotActiveException());
 
         assertThrows(ContextNotActiveException.class, () -> scheduler.checkExpiredQuotations(null));
 
-        verify(quotationService).expireOutdatedQuotations();
+        verify(quotationExpiration).expireOutdatedQuotations();
     }
 
     @Test
     void checkExpiredQuotations_RuntimeException_DoesNotPropagateException() {
-        when(quotationService.expireOutdatedQuotations())
+        when(quotationExpiration.expireOutdatedQuotations())
                 .thenThrow(new RuntimeException());
 
         assertDoesNotThrow(() -> scheduler.checkExpiredQuotations(null));
 
-        verify(quotationService).expireOutdatedQuotations();
+        verify(quotationExpiration).expireOutdatedQuotations();
     }
 
 }

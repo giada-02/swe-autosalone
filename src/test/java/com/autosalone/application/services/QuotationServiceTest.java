@@ -22,7 +22,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.QuotationUpdateRequest;
@@ -55,7 +55,7 @@ class QuotationServiceTest {
             ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private QuotationRepository quotationRepository;
+    private ForStoringQuotations quotationRepository;
 
     @Mock
     private ContractRepository contractRepository;
@@ -163,17 +163,6 @@ class QuotationServiceTest {
         assertFalse(results.isEmpty());
         assertEquals(1, results.size());
         verify(quotationRepository).findQuotations(null, null, null, null, null, null, TODAY);
-    }
-
-    @Test
-    void getVisibleQuotationsForCustomer_Success() {
-        when(quotationRepository.findVisibleQuotationsByCustomerId(customerId))
-                .thenReturn(List.of(quotation));
-
-        List<QuotationResponse> results = quotationService.getVisibleQuotationsForCustomer(customerId);
-        assertFalse(results.isEmpty());
-        assertEquals(1, results.size());
-        verify(quotationRepository).findVisibleQuotationsByCustomerId(customerId);
     }
 
     // write

@@ -23,7 +23,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.DeadlineRequest;
@@ -66,7 +66,7 @@ class VehicleServiceTest {
     private TransactionRepository transactionRepository;
 
     @Mock
-    private QuotationRepository quotationRepository;
+    private ForStoringQuotations quotationRepository;
 
     @Mock
     private ContractRepository contractRepository;

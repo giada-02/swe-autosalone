@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.application.services.QuotationService;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.ContractUpdateRequest;
@@ -45,7 +45,7 @@ public class ContractService {
     private ContractRepository contractRepository;
 
     @Inject
-    private QuotationRepository quotationRepository;
+    private ForStoringQuotations quotationRepository;
     @Inject
     private QuotationService quotationService;
 

@@ -1,6 +1,6 @@
 package com.autosalone.schedulers;
 
-import com.autosalone.application.services.QuotationService;
+import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 
@@ -16,7 +16,7 @@ import jakarta.inject.Inject;
 public class QuotationExpirationScheduler {
 
     @Inject
-    private QuotationService quotationService;
+    private ForExpiringQuotations quotationExpiration;
 
     // Esecuzione: tutti i giorni alle 00:01, ora italiana.
     // Si attiva all'avvio dell'applicazione.
@@ -25,7 +25,7 @@ public class QuotationExpirationScheduler {
         try {
             System.out.println("[QuotationExpirationJob] Started: checking for quotations past their expiration date");
 
-            QuotationCleanupResponse result = quotationService.expireOutdatedQuotations();
+            QuotationCleanupResponse result = quotationExpiration.expireOutdatedQuotations();
 
             System.out.println(
                     "[QuotationExpirationJob] Completed: " + result.expiredQuotations() + " quotations expired, "

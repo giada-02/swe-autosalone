@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface QuotationPortOut {
+public interface ForStoringQuotations {
 
     public Optional<Quotation> findById(UUID id);
 
@@ -24,6 +24,4 @@ public interface QuotationPortOut {
     public boolean existsIssuedQuotationForVehicle(UUID vehicleId);
 
     public Quotation save(Quotation quotation);
-
-    public void delete(Quotation quotation);
 }

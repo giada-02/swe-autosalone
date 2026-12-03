@@ -25,19 +25,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class QuotationRepositoryTest {
+public class QuotationJpaRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private QuotationRepository repository;
+    private QuotationJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new QuotationRepository();
+        repository = new QuotationJpaRepository();
         repository.em = this.em;
     }
 
@@ -401,51 +401,6 @@ public class QuotationRepositoryTest {
                 .orElseThrow(() -> new AssertionError("Quotation not persisted"));
         assertEquals(DiscountType.PERCENTAGE, clonedQuotation.getDiscountType());
         assertEquals(0, clonedQuotation.getDiscountValue().compareTo(new BigDecimal("10")));
-    }
-
-    @Test
-    public void deleteQuotation_AttachedEntity_Success() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer = persistMockCustomer();
-        Quotation quotation = new Quotation(vehicle, customer, TODAY);
-        repository.save(quotation);
-
-        repository.delete(quotation); // em.remove(quotation)
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Quotation> deletedQuotation = repository.findById(quotation.getId());
-        assertTrue(deletedQuotation.isEmpty(), "Should be empty, the quotation has been eliminated");
-    }
-
-    @Test
-    public void deleteQuotation_DetachedEntity_Success() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer = persistMockCustomer();
-        Quotation quotation = new Quotation(vehicle, customer, TODAY);
-
-        repository.save(quotation);
-        em.getTransaction().commit();
-
-        UUID quotationId = quotation.getId();
-        assertNotNull(quotationId);
-
-        em.clear();
-        em.getTransaction().begin();
-
-        Quotation quotationToDelete = repository.findById(quotationId)
-                .orElseThrow(() -> new IllegalStateException("Quotation not found"));
-
-        em.clear();
-        repository.delete(quotationToDelete); // em.remove(em.merge(quotation))
-
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Quotation> deletedQuotation = repository.findById(quotationId);
-        assertTrue(deletedQuotation.isEmpty(), "Should be empty, the quotation has been eliminated");
     }
 
     // helper methods

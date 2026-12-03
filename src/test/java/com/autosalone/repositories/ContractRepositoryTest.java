@@ -3,7 +3,7 @@ package com.autosalone.repositories;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.ContractStatus;
 import com.autosalone.enums.DiscountType;
-import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.adapters.out.QuotationJpaRepository;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.enums.VehicleCondition;
 import com.autosalone.models.Customer;
@@ -35,14 +35,14 @@ public class ContractRepositoryTest {
     private EntityManagerFactory emf;
     private EntityManager em;
     private ContractRepository repository;
-    private QuotationRepository quotationRepository;
+    private QuotationJpaRepository quotationRepository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
         repository = new ContractRepository();
-        quotationRepository = new QuotationRepository();
+        quotationRepository = new QuotationJpaRepository();
         repository.em = this.em;
         quotationRepository.em = this.em;
     }

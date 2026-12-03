@@ -12,7 +12,9 @@ import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
-import com.autosalone.application.services.QuotationService;
+import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
+import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.utils.Utils;
@@ -31,10 +33,16 @@ import jakarta.ws.rs.core.SecurityContext;
 @Path("/quotations")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class QuotationController{
+public class QuotationController {
 
     @Inject
-    private QuotationService quotationService;
+    private ForGettingQuotations quotationQueries;
+
+    @Inject
+    private ForManagingQuotations quotationManagement;
+
+    @Inject
+    private ForExpiringQuotations quotationExpiration;
 
     @Context
     private SecurityContext securityContext;
@@ -64,12 +72,12 @@ public class QuotationController{
                 return Response.ok(List.of()).build(); // 200 OK
             }
 
-            List<QuotationCustomerResponse> quotations = quotationService.getQuotationsForCustomer(dateFrom, dateTo,
+            List<QuotationCustomerResponse> quotations = quotationQueries.getQuotationsForCustomer(dateFrom, dateTo,
                     isArchived, vehicleId, customerId, filteredStatusList);
             return Response.ok(quotations).build(); // 200 OK
         }
 
-        List<QuotationResponse> quotations = quotationService.getQuotationsForOwner(dateFrom, dateTo, isArchived,
+        List<QuotationResponse> quotations = quotationQueries.getQuotationsForOwner(dateFrom, dateTo, isArchived,
                 vehicleId, customerId, statusList);
         return Response.ok(quotations).build(); // 200 OK
     }
@@ -82,7 +90,7 @@ public class QuotationController{
         if (securityContext.isUserInRole("CUSTOMER")) {
             String loggedInUserId = securityContext.getUserPrincipal().getName();
 
-            QuotationCustomerResponse quotation = quotationService.getQuotationCustomerResponseById(id);
+            QuotationCustomerResponse quotation = quotationQueries.getQuotationCustomerResponseById(id);
 
             if (!quotation.customer().id().toString().equals(loggedInUserId)
                     || quotation.status() == QuotationStatus.DRAFT) {
@@ -92,14 +100,14 @@ public class QuotationController{
             return Response.ok(quotation).build(); // 200 OK
         }
 
-        QuotationResponse quotation = quotationService.getQuotationResponseById(id);
+        QuotationResponse quotation = quotationQueries.getQuotationResponseById(id);
         return Response.ok(quotation).build(); // 200 OK
     }
 
     @POST
     @RolesAllowed("OWNER")
     public Response addQuotation(@Valid SalesDocumentCreateRequest request) {
-        QuotationResponse quotation = quotationService.addQuotation(request);
+        QuotationResponse quotation = quotationManagement.addQuotation(request);
         URI location = URI.create("/quotations/" + quotation.id());
         return Response.created(location).entity(quotation).build(); // 201 Created
     }
@@ -108,7 +116,7 @@ public class QuotationController{
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateQuotation(@PathParam("id") UUID id, @Valid QuotationUpdateRequest request) {
-        QuotationResponse quotation = quotationService.updateQuotation(id, request);
+        QuotationResponse quotation = quotationManagement.updateQuotation(id, request);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -116,7 +124,7 @@ public class QuotationController{
     @Path("/{id}/clone")
     @RolesAllowed("OWNER")
     public Response cloneQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationService.cloneQuotation(id);
+        QuotationResponse quotation = quotationManagement.cloneQuotation(id);
         URI location = URI.create("/quotations/" + quotation.id());
         return Response.created(location).entity(quotation).build(); // 201 Created
     }
@@ -125,7 +133,7 @@ public class QuotationController{
     @Path("/{id}/issue")
     @RolesAllowed("OWNER")
     public Response issueQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationService.issueQuotation(id);
+        QuotationResponse quotation = quotationManagement.issueQuotation(id);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -133,7 +141,7 @@ public class QuotationController{
     @Path("/{id}/archive")
     @RolesAllowed("OWNER")
     public Response archiveQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationService.archiveQuotation(id);
+        QuotationResponse quotation = quotationManagement.archiveQuotation(id);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -141,7 +149,7 @@ public class QuotationController{
     @Path("/{id}/unarchive")
     @RolesAllowed("OWNER")
     public Response unarchiveQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationService.unarchiveQuotation(id);
+        QuotationResponse quotation = quotationManagement.unarchiveQuotation(id);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -151,7 +159,7 @@ public class QuotationController{
     @Path("/{id}/items")
     @RolesAllowed("OWNER")
     public Response addItemsToQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationService.addItemsToQuotation(id, request.catalogItemIds());
+        QuotationResponse quotation = quotationManagement.addItemsToQuotation(id, request.catalogItemIds());
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -162,7 +170,8 @@ public class QuotationController{
             @PathParam("id") UUID quotationId,
             @PathParam("itemId") UUID itemId,
             @Valid CatalogItemPriceUpdateRequest request) {
-        QuotationResponse quotation = quotationService.updateAppliedItemPrice(quotationId, itemId, request.newPrice());
+        QuotationResponse quotation = quotationManagement.updateAppliedItemPrice(quotationId, itemId,
+                request.newPrice());
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -170,7 +179,7 @@ public class QuotationController{
     @Path("/{id}/items/remove")
     @RolesAllowed("OWNER")
     public Response removeItemsFromQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationService.removeItemsFromQuotation(id, request.catalogItemIds());
+        QuotationResponse quotation = quotationManagement.removeItemsFromQuotation(id, request.catalogItemIds());
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -178,7 +187,7 @@ public class QuotationController{
     @Path("/expire-outdated")
     @RolesAllowed("OWNER")
     public Response expireOutdatedQuotations() {
-        QuotationCleanupResponse response = quotationService.expireOutdatedQuotations();
+        QuotationCleanupResponse response = quotationExpiration.expireOutdatedQuotations();
         return Response.ok(response).build(); // 200 OK
     }
 }

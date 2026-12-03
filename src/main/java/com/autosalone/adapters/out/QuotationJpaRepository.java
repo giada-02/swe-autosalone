@@ -1,7 +1,7 @@
 package com.autosalone.adapters.out;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.application.ports.out.QuotationPortOut;
+import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.domain.enums.QuotationStatus;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class QuotationRepository implements QuotationPortOut {
+public class QuotationJpaRepository implements ForStoringQuotations {
 
     @PersistenceContext
     public EntityManager em;
@@ -147,15 +147,6 @@ public class QuotationRepository implements QuotationPortOut {
             return quotation;
         } else {
             return em.merge(quotation);
-        }
-    }
-
-    @Override
-    public void delete(Quotation quotation) {
-        if (em.contains(quotation)) {
-            em.remove(quotation);
-        } else {
-            em.remove(em.merge(quotation));
         }
     }
 }
