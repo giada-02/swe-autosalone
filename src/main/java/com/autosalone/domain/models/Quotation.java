@@ -1,12 +1,15 @@
-package com.autosalone.models;
+package com.autosalone.domain.models;
 
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
-import com.autosalone.enums.ExpirationPolicy;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.domain.enums.ExpirationPolicy;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.enums.VehicleCondition;
+import com.autosalone.models.Customer;
+import com.autosalone.models.SalesDocument;
+import com.autosalone.models.Vehicle;
 
 @Entity
 @Table(name = "quotations")

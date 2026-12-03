@@ -7,8 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.ContractStatus;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.enums.TransactionType;
 import com.autosalone.enums.VehicleCondition;
 

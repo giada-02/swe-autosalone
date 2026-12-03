@@ -1,7 +1,8 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
-import com.autosalone.enums.QuotationStatus;
-import com.autosalone.models.Quotation;
+import com.autosalone.domain.models.Quotation;
+import com.autosalone.application.ports.out.QuotationPortOut;
+import com.autosalone.domain.enums.QuotationStatus;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
@@ -17,16 +18,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class QuotationRepository {
+public class QuotationRepository implements QuotationPortOut {
 
     @PersistenceContext
-    protected EntityManager em;
+    public EntityManager em;
 
+    @Override
     public Optional<Quotation> findById(UUID id) {
         Quotation quotation = em.find(Quotation.class, id);
         return Optional.ofNullable(quotation);
     }
 
+    @Override
     public List<Quotation> findQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
             UUID customerId, List<QuotationStatus> statusList, LocalDate today) {
         StringBuilder jpql = new StringBuilder("SELECT q FROM Quotation q WHERE 1=1");
@@ -86,6 +89,7 @@ public class QuotationRepository {
         return query.getResultList();
     }
 
+    @Override
     public List<Quotation> findVisibleQuotationsByCustomerId(UUID customerId) {
         return em.createQuery(
                 "SELECT q FROM Quotation q WHERE q.customer.id = :customerId AND q.status != :draftStatus ORDER BY q.date DESC, q.createdAt DESC",
@@ -95,6 +99,7 @@ public class QuotationRepository {
                 .getResultList();
     }
 
+    @Override
     public List<Quotation> findExpiredQuotations(LocalDate currentDate) {
         return em.createQuery(
                 "SELECT q FROM Quotation q WHERE q.status = :status AND q.expirationDate < :date",
@@ -104,6 +109,7 @@ public class QuotationRepository {
                 .getResultList();
     }
 
+    @Override
     public List<Quotation> findOpenQuotationsByVehicle(UUID vehicleId, UUID excludeQuotationId) {
 
         StringBuilder jpql = new StringBuilder(
@@ -125,6 +131,7 @@ public class QuotationRepository {
         return query.getResultList();
     }
 
+    @Override
     public boolean existsIssuedQuotationForVehicle(UUID vehicleId) {
         long issuedQuotationCount = em.createQuery(
                 "SELECT COUNT(q) FROM Quotation q WHERE q.vehicle.id = :vehicleId AND q.status = :issued", Long.class)
@@ -133,6 +140,7 @@ public class QuotationRepository {
         return issuedQuotationCount > 0;
     }
 
+    @Override
     public Quotation save(Quotation quotation) {
         if (quotation.getId() == null) {
             em.persist(quotation);
@@ -142,6 +150,7 @@ public class QuotationRepository {
         }
     }
 
+    @Override
     public void delete(Quotation quotation) {
         if (em.contains(quotation)) {
             em.remove(quotation);

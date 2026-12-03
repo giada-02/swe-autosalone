@@ -1,10 +1,10 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.DiscountType;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.enums.VehicleCondition;
 import com.autosalone.models.Customer;
-import com.autosalone.models.Quotation;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.discounts.DiscountStrategy;
 import com.autosalone.models.discounts.PercentageDiscountStrategy;

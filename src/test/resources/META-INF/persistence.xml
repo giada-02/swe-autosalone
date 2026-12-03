@@ -12,7 +12,7 @@
         <class>com.autosalone.models.Transaction</class>
         <class>com.autosalone.models.Vehicle</class>
         <class>com.autosalone.models.SalesDocument</class>
-        <class>com.autosalone.models.Quotation</class>
+        <class>com.autosalone.domain.models.Quotation</class>
         <class>com.autosalone.models.Contract</class>
         <class>com.autosalone.models.CustomerSnapshot</class>
         <class>com.autosalone.models.catalog.AppliedItem</class>

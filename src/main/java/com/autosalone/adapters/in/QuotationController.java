@@ -1,4 +1,4 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import java.net.URI;
 import java.time.LocalDate;
@@ -12,9 +12,9 @@ import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.application.services.QuotationService;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.exceptions.ForbiddenException;
-import com.autosalone.services.QuotationService;
 import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -31,7 +31,7 @@ import jakarta.ws.rs.core.SecurityContext;
 @Path("/quotations")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class QuotationController {
+public class QuotationController{
 
     @Inject
     private QuotationService quotationService;

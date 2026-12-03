@@ -1,4 +1,4 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -30,10 +30,10 @@ import com.autosalone.dtos.responses.CustomerResponse;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
-import com.autosalone.enums.ExpirationPolicy;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.application.services.QuotationService;
+import com.autosalone.domain.enums.ExpirationPolicy;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.exceptions.ForbiddenException;
-import com.autosalone.services.QuotationService;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;

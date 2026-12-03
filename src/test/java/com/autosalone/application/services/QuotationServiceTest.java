@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -22,25 +22,28 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.adapters.out.QuotationRepository;
 import com.autosalone.config.ClockProducer;
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
-import com.autosalone.enums.ExpirationPolicy;
-import com.autosalone.enums.QuotationStatus;
+import com.autosalone.domain.enums.ExpirationPolicy;
+import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.enums.VehicleStatus;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Customer;
-import com.autosalone.models.Quotation;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.repositories.ContractRepository;
-import com.autosalone.repositories.QuotationRepository;
 import com.autosalone.repositories.VehicleRepository;
+import com.autosalone.services.CatalogService;
+import com.autosalone.services.CustomerService;
+import com.autosalone.services.VehicleService;
 
 @ExtendWith(MockitoExtension.class)
 class QuotationServiceTest {

@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.DiscountType;
-import com.autosalone.enums.ExpirationPolicy;
-import com.autosalone.enums.QuotationStatus;
-import com.autosalone.models.Quotation;
+import com.autosalone.domain.enums.ExpirationPolicy;
+import com.autosalone.domain.enums.QuotationStatus;
 
 public record QuotationResponse(
         UUID id,

@@ -1,4 +1,4 @@
-package com.autosalone.enums;
+package com.autosalone.domain.enums;
 
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;

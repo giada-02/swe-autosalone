@@ -1,11 +1,12 @@
 package com.autosalone.repositories;
 
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.ContractStatus;
 import com.autosalone.enums.DiscountType;
-import com.autosalone.enums.ExpirationPolicy;
+import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.enums.VehicleCondition;
 import com.autosalone.models.Customer;
-import com.autosalone.models.Quotation;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.discounts.DiscountStrategy;

@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.autosalone.adapters.out.QuotationRepository;
+import com.autosalone.application.services.QuotationService;
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.ContractUpdateRequest;
 import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.dtos.responses.ContractCustomerResponse;
@@ -17,7 +20,6 @@ import com.autosalone.enums.VehicleCondition;
 import com.autosalone.enums.VehicleStatus;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Customer;
-import com.autosalone.models.Quotation;
 import com.autosalone.models.Transaction;
 import com.autosalone.models.TransactionFactory;
 import com.autosalone.models.Contract;
@@ -26,7 +28,6 @@ import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.discounts.DiscountStrategy;
 import com.autosalone.repositories.ContractRepository;
-import com.autosalone.repositories.QuotationRepository;
 import com.autosalone.repositories.TransactionRepository;
 import com.autosalone.repositories.VehicleRepository;
 

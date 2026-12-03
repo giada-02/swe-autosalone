@@ -1,8 +1,8 @@
 package com.autosalone.schedulers;
 
+import com.autosalone.application.services.QuotationService;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.dtos.responses.QuotationCleanupResponse;
-import com.autosalone.services.QuotationService;
 
 import jakarta.enterprise.concurrent.Asynchronous;
 import jakarta.enterprise.concurrent.Schedule;
