@@ -1,0 +1,20 @@
+package com.autosalone.adapters.in.dtos.responses;
+
+import java.math.BigDecimal;
+
+import com.autosalone.models.catalog.AppliedItem;
+
+public record AppliedItemResponse(
+        CatalogAppliedItemResponse item,
+        BigDecimal appliedPrice) {
+
+    public static AppliedItemResponse fromEntity(AppliedItem appliedItem) {
+        if (appliedItem == null || appliedItem.getItem() == null) {
+            return null;
+        }
+
+        return new AppliedItemResponse(
+                CatalogAppliedItemResponse.fromEntity(appliedItem.getItem()),
+                appliedItem.getAppliedPrice());
+    }
+}

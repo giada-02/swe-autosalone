@@ -19,9 +19,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.dtos.requests.DeadlineCompletionRequest;
-import com.autosalone.dtos.requests.DeadlineRequest;
-import com.autosalone.dtos.responses.DeadlineResponse;
+import com.autosalone.adapters.in.dtos.requests.DeadlineCompletionRequest;
+import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.enums.VehicleStatus;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.Deadline;

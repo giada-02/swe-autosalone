@@ -1,6 +1,5 @@
 package com.autosalone.exceptions.mappers;
 
-import com.autosalone.dtos.errors.ApiErrorResponse;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -8,6 +7,8 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 import java.util.stream.Collectors;
+
+import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
 
 @Provider
 public class ValidationExceptionMapper implements ExceptionMapper<ConstraintViolationException> {

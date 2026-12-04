@@ -4,9 +4,9 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.OwnerRequest;
-import com.autosalone.dtos.responses.OwnerListResponse;
-import com.autosalone.dtos.responses.OwnerResponse;
+import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
+import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
+import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
 import com.autosalone.services.OwnerService;
 
 import jakarta.annotation.security.RolesAllowed;

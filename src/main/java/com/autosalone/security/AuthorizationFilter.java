@@ -16,7 +16,7 @@ import jakarta.ws.rs.ext.Provider;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
-import com.autosalone.dtos.errors.ApiErrorResponse;
+import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
 
 @Provider
 @Priority(Priorities.AUTHORIZATION)

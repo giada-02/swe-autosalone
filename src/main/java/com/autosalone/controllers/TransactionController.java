@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.GeneralTransactionRequest;
-import com.autosalone.dtos.responses.TransactionResponse;
+import com.autosalone.adapters.in.dtos.requests.GeneralTransactionRequest;
+import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.enums.SortOrder;
 import com.autosalone.enums.TransactionType;
 import com.autosalone.services.TransactionService;

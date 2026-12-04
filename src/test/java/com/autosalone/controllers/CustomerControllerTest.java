@@ -16,9 +16,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.dtos.requests.CustomerRequest;
-import com.autosalone.dtos.responses.CustomerListResponse;
-import com.autosalone.dtos.responses.CustomerResponse;
+import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
+import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
+import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.services.CustomerService;
 

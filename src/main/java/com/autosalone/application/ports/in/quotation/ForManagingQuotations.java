@@ -2,9 +2,9 @@ package com.autosalone.application.ports.in.quotation;
 
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.QuotationUpdateRequest;
-import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.dtos.responses.QuotationResponse;
+import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
+import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
+import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 
 public interface ForManagingQuotations {
 

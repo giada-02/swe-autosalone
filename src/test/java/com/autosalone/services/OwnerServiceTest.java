@@ -19,10 +19,10 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
+import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
+import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
 import com.autosalone.config.ClockProducer;
-import com.autosalone.dtos.requests.OwnerRequest;
-import com.autosalone.dtos.responses.OwnerListResponse;
-import com.autosalone.dtos.responses.OwnerResponse;
 import com.autosalone.enums.TokenType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.AuthToken;

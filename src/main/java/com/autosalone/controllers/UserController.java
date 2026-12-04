@@ -2,7 +2,7 @@ package com.autosalone.controllers;
 
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.PasswordUpdateRequest;
+import com.autosalone.adapters.in.dtos.requests.PasswordUpdateRequest;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;

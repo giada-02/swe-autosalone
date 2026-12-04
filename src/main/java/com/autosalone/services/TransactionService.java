@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.dtos.responses.ExpenseResponse;
-import com.autosalone.dtos.responses.TransactionResponse;
+import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
+import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.enums.SortOrder;
 import com.autosalone.enums.TransactionType;
 import com.autosalone.exceptions.ResourceNotFoundException;

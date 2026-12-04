@@ -8,9 +8,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.autosalone.dtos.requests.DeadlineRequest;
-import com.autosalone.dtos.responses.DeadlineCompletionResponse;
-import com.autosalone.dtos.responses.DeadlineResponse;
+import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
+import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Deadline;
 import com.autosalone.repositories.DeadlineRepository;

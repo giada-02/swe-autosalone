@@ -18,9 +18,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.dtos.requests.AccessoryPackageRequest;
-import com.autosalone.dtos.requests.AccessoryRequest;
-import com.autosalone.dtos.responses.CatalogItemResponse;
+import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
+import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
+import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
 import com.autosalone.enums.CatalogItemType;
 import com.autosalone.services.CatalogService;
 

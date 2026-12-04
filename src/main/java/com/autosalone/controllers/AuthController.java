@@ -2,11 +2,11 @@ package com.autosalone.controllers;
 
 import java.util.Map;
 
-import com.autosalone.dtos.auth.ForgotPasswordRequest;
-import com.autosalone.dtos.auth.LoginRequest;
-import com.autosalone.dtos.auth.ResetPasswordRequest;
-import com.autosalone.dtos.auth.SignUpRequest;
-import com.autosalone.dtos.auth.TokenResponse;
+import com.autosalone.adapters.in.dtos.auth.ForgotPasswordRequest;
+import com.autosalone.adapters.in.dtos.auth.LoginRequest;
+import com.autosalone.adapters.in.dtos.auth.ResetPasswordRequest;
+import com.autosalone.adapters.in.dtos.auth.SignUpRequest;
+import com.autosalone.adapters.in.dtos.auth.TokenResponse;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;

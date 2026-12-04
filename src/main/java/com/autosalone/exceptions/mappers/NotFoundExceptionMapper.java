@@ -1,6 +1,7 @@
 package com.autosalone.exceptions.mappers;
 
-import com.autosalone.dtos.errors.ApiErrorResponse;
+import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
+
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;

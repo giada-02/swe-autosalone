@@ -5,9 +5,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.CustomerRequest;
-import com.autosalone.dtos.responses.CustomerListResponse;
-import com.autosalone.dtos.responses.CustomerResponse;
+import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
+import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
+import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
 import com.autosalone.enums.TokenType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Customer;

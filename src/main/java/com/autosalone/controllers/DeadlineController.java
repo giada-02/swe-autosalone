@@ -4,10 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.DeadlineCompletionRequest;
-import com.autosalone.dtos.requests.DeadlineRequest;
-import com.autosalone.dtos.responses.DeadlineCompletionResponse;
-import com.autosalone.dtos.responses.DeadlineResponse;
+import com.autosalone.adapters.in.dtos.requests.DeadlineCompletionRequest;
+import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
+import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.enums.VehicleStatus;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.Deadline;

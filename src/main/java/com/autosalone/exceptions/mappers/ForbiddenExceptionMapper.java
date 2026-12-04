@@ -1,6 +1,6 @@
 package com.autosalone.exceptions.mappers;
 
-import com.autosalone.dtos.errors.ApiErrorResponse;
+import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
 import com.autosalone.exceptions.ForbiddenException;
 
 import jakarta.ws.rs.core.MediaType;

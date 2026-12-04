@@ -1,6 +1,6 @@
 package com.autosalone.exceptions.mappers;
 
-import com.autosalone.dtos.errors.ApiErrorResponse;
+import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;

@@ -11,8 +11,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
-import com.autosalone.dtos.responses.QuotationCleanupResponse;
 
 import jakarta.enterprise.context.ContextNotActiveException;
 

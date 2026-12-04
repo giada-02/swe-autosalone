@@ -21,14 +21,14 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.adapters.in.dtos.requests.ContractUpdateRequest;
+import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
+import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
+import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.dtos.requests.ContractUpdateRequest;
-import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.dtos.responses.ContractCustomerResponse;
-import com.autosalone.dtos.responses.ContractResponse;
 import com.autosalone.enums.VehicleCondition;
 import com.autosalone.enums.VehicleStatus;
 import com.autosalone.exceptions.ResourceNotFoundException;

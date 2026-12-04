@@ -6,9 +6,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.autosalone.dtos.requests.AccessoryPackageRequest;
-import com.autosalone.dtos.requests.AccessoryRequest;
-import com.autosalone.dtos.responses.CatalogItemResponse;
+import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
+import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
+import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
 import com.autosalone.enums.CatalogItemType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.catalog.Accessory;

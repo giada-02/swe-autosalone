@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.dtos.responses.QuotationResponse;
+import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 
 public interface ForManagingQuotationItems {
 

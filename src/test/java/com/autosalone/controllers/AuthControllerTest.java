@@ -18,11 +18,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.dtos.auth.ForgotPasswordRequest;
-import com.autosalone.dtos.auth.LoginRequest;
-import com.autosalone.dtos.auth.ResetPasswordRequest;
-import com.autosalone.dtos.auth.SignUpRequest;
-import com.autosalone.dtos.auth.TokenResponse;
+import com.autosalone.adapters.in.dtos.auth.ForgotPasswordRequest;
+import com.autosalone.adapters.in.dtos.auth.LoginRequest;
+import com.autosalone.adapters.in.dtos.auth.ResetPasswordRequest;
+import com.autosalone.adapters.in.dtos.auth.SignUpRequest;
+import com.autosalone.adapters.in.dtos.auth.TokenResponse;
 import com.autosalone.enums.TokenType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.AuthToken;

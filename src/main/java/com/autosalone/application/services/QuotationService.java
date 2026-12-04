@@ -9,11 +9,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.dtos.requests.QuotationUpdateRequest;
-import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.dtos.responses.QuotationCleanupResponse;
-import com.autosalone.dtos.responses.QuotationCustomerResponse;
-import com.autosalone.dtos.responses.QuotationResponse;
+import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
+import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
+import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
+import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
+import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
