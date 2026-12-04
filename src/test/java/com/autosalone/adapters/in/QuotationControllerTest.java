@@ -1,6 +1,7 @@
 package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,6 +30,8 @@ import com.autosalone.adapters.in.dtos.requests.CatalogItemIdsRequest;
 import com.autosalone.adapters.in.dtos.requests.CatalogItemPriceUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
+import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
+import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
@@ -101,7 +104,11 @@ class QuotationControllerTest {
                 customerId, statusList);
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(1, ((List<?>) response.getEntity()).size());
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(QuotationResponse.class, body.get(0));
+
         verify(quotationQueries).getQuotations(TODAY, TODAY, false, vehicleId, customerId, statusList);
     }
 
@@ -122,7 +129,11 @@ class QuotationControllerTest {
                 List.of());
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(1, ((List<?>) response.getEntity()).size());
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(QuotationCustomerResponse.class, body.get(0));
+
         verify(quotationQueries).getQuotations(TODAY, TODAY, false, vehicleId, customerId, statusList);
     }
 
@@ -142,7 +153,11 @@ class QuotationControllerTest {
                 null, statusList);
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(1, ((List<?>) response.getEntity()).size());
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(QuotationCustomerResponse.class, body.get(0));
+
         verify(quotationQueries).getQuotations(TODAY, TODAY, false, vehicleId, customerId,
                 expectedStatusList);
     }
@@ -155,7 +170,7 @@ class QuotationControllerTest {
         Response response = quotationController.getQuotationById(quotationId);
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(quotationResponse, response.getEntity());
+        assertInstanceOf(QuotationResponse.class, response.getEntity());
         verify(quotationQueries).getQuotationById(quotationId);
     }
 
@@ -173,7 +188,7 @@ class QuotationControllerTest {
         Response response = quotationController.getQuotationById(quotationId);
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(quotationCustomerResponse, response.getEntity());
+        assertInstanceOf(QuotationCustomerResponse.class, response.getEntity());
     }
 
     @Test
@@ -308,7 +323,7 @@ class QuotationControllerTest {
         Response response = quotationController.expireOutdatedQuotations();
 
         assertEquals(200, response.getStatus());
-        // TODO: assertEquals(response, response.getEntity());
+        assertEquals(result, response.getEntity());
         verify(quotationExpiration).expireOutdatedQuotations();
     }
 }
