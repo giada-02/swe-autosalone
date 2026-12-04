@@ -1,7 +1,7 @@
 package com.autosalone.schedulers;
 
+import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
-import com.autosalone.application.records.QuotationCleanupResult;
 import com.autosalone.config.ClockProducer;
 
 import jakarta.enterprise.concurrent.Asynchronous;

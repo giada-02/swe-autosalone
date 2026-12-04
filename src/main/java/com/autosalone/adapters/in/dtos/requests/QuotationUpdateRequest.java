@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.autosalone.enums.DiscountType;
-import com.autosalone.application.records.QuotationUpdateRecord;
+import com.autosalone.application.inputs.QuotationUpdateInput;
 import com.autosalone.domain.enums.ExpirationPolicy;
 
 import jakarta.validation.constraints.NotNull;
@@ -42,8 +42,8 @@ public record QuotationUpdateRequest(
         }
     }
 
-    public QuotationUpdateRecord toQuotationUpdate() {
-        return new QuotationUpdateRecord(
+    public QuotationUpdateInput toQuotationUpdate() {
+        return new QuotationUpdateInput(
                 this.expirationDate,
                 this.expirationPolicy,
                 this.date,

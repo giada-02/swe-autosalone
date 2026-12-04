@@ -22,9 +22,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.application.inputs.QuotationUpdateInput;
+import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.out.ForStoringQuotations;
-import com.autosalone.application.records.QuotationCleanupResult;
-import com.autosalone.application.records.QuotationUpdateRecord;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.enums.ExpirationPolicy;
@@ -394,7 +394,7 @@ class QuotationServiceTest {
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
 
-        QuotationUpdateRecord request = new QuotationUpdateRecord(
+        QuotationUpdateInput request = new QuotationUpdateInput(
                 TODAY.plusDays(7),
                 ExpirationPolicy.CUSTOM,
                 TODAY,
@@ -433,7 +433,7 @@ class QuotationServiceTest {
         when(vehicleService.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
         when(customerService.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
 
-        QuotationUpdateRecord request = new QuotationUpdateRecord(
+        QuotationUpdateInput request = new QuotationUpdateInput(
                 TODAY.plusDays(7),
                 ExpirationPolicy.CUSTOM,
                 TODAY,

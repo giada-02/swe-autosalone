@@ -1,4 +1,4 @@
-package com.autosalone.application.records;
+package com.autosalone.application.outputs;
 
 public record QuotationCleanupResult(
         int expiredQuotations,

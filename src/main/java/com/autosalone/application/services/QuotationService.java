@@ -9,13 +9,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import com.autosalone.application.inputs.QuotationUpdateInput;
+import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.application.ports.out.ForStoringQuotations;
-import com.autosalone.application.records.QuotationCleanupResult;
-import com.autosalone.application.records.QuotationUpdateRecord;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.VehicleStatus;
@@ -146,7 +146,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation updateQuotation(UUID quotationId, QuotationUpdateRecord request) {
+    public Quotation updateQuotation(UUID quotationId, QuotationUpdateInput request) {
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.updateExpiration(request.expirationPolicy(), request.expirationDate());

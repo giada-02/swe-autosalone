@@ -12,11 +12,11 @@ import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
+import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
-import com.autosalone.application.records.QuotationCleanupResult;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.exceptions.ForbiddenException;
@@ -73,7 +73,7 @@ public class QuotationController {
             customerId = UUID.fromString(securityContext.getUserPrincipal().getName());
 
             List<QuotationStatus> filteredStatusList = (statusList == null || statusList.isEmpty())
-                    ? statusList = List.of(QuotationStatus.ISSUED, QuotationStatus.ACCEPTED, QuotationStatus.EXPIRED,
+                    ? List.of(QuotationStatus.ISSUED, QuotationStatus.ACCEPTED, QuotationStatus.EXPIRED,
                             QuotationStatus.VOIDED)
                     : statusList.stream().filter(status -> status != QuotationStatus.DRAFT).toList();
 

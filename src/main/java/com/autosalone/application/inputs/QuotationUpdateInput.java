@@ -1,4 +1,4 @@
-package com.autosalone.application.records;
+package com.autosalone.application.inputs;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -7,7 +7,7 @@ import java.util.UUID;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.enums.DiscountType;
 
-public record QuotationUpdateRecord(
+public record QuotationUpdateInput(
         LocalDate expirationDate,
         ExpirationPolicy expirationPolicy,
         LocalDate date,
