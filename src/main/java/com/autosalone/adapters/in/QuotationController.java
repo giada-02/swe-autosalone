@@ -14,6 +14,7 @@ import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.exceptions.ForbiddenException;
@@ -40,6 +41,9 @@ public class QuotationController {
 
     @Inject
     private ForManagingQuotations quotationManagement;
+
+    @Inject
+    private ForManagingQuotationItems quotationItems;
 
     @Inject
     private ForExpiringQuotations quotationExpiration;
@@ -159,7 +163,7 @@ public class QuotationController {
     @Path("/{id}/items")
     @RolesAllowed("OWNER")
     public Response addItemsToQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationManagement.addItemsToQuotation(id, request.catalogItemIds());
+        QuotationResponse quotation = quotationItems.addItemsToQuotation(id, request.catalogItemIds());
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -170,7 +174,7 @@ public class QuotationController {
             @PathParam("id") UUID quotationId,
             @PathParam("itemId") UUID itemId,
             @Valid CatalogItemPriceUpdateRequest request) {
-        QuotationResponse quotation = quotationManagement.updateAppliedItemPrice(quotationId, itemId,
+        QuotationResponse quotation = quotationItems.updateAppliedItemPrice(quotationId, itemId,
                 request.newPrice());
         return Response.ok(quotation).build(); // 200 OK
     }
@@ -179,7 +183,7 @@ public class QuotationController {
     @Path("/{id}/items/remove")
     @RolesAllowed("OWNER")
     public Response removeItemsFromQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationManagement.removeItemsFromQuotation(id, request.catalogItemIds());
+        QuotationResponse quotation = quotationItems.removeItemsFromQuotation(id, request.catalogItemIds());
         return Response.ok(quotation).build(); // 200 OK
     }
 

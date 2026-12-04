@@ -32,6 +32,7 @@ import com.autosalone.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
@@ -50,6 +51,9 @@ class QuotationControllerTest {
 
     @Mock
     private ForManagingQuotations quotationManagement;
+
+    @Mock
+    private ForManagingQuotationItems quotationItems;
 
     @Mock
     private ForExpiringQuotations quotationExpiration;
@@ -271,35 +275,35 @@ class QuotationControllerTest {
     @Test
     void addItemsToQuotation_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(quotationManagement.addItemsToQuotation(quotationId, Set.of(itemId))).thenReturn(quotationResponse);
+        when(quotationItems.addItemsToQuotation(quotationId, Set.of(itemId))).thenReturn(quotationResponse);
 
         Response response = quotationController.addItemsToQuotation(quotationId, request);
 
         assertEquals(200, response.getStatus());
-        verify(quotationManagement).addItemsToQuotation(quotationId, Set.of(itemId));
+        verify(quotationItems).addItemsToQuotation(quotationId, Set.of(itemId));
     }
 
     @Test
     void updateAppliedItemPrice_Returns200() {
         CatalogItemPriceUpdateRequest request = new CatalogItemPriceUpdateRequest(BigDecimal.TEN);
-        when(quotationManagement.updateAppliedItemPrice(quotationId, itemId, BigDecimal.TEN))
+        when(quotationItems.updateAppliedItemPrice(quotationId, itemId, BigDecimal.TEN))
                 .thenReturn(quotationResponse);
 
         Response response = quotationController.updateAppliedItemPrice(quotationId, itemId, request);
 
         assertEquals(200, response.getStatus());
-        verify(quotationManagement).updateAppliedItemPrice(quotationId, itemId, BigDecimal.TEN);
+        verify(quotationItems).updateAppliedItemPrice(quotationId, itemId, BigDecimal.TEN);
     }
 
     @Test
     void removeItemsFromQuotation_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(quotationManagement.removeItemsFromQuotation(quotationId, Set.of(itemId))).thenReturn(quotationResponse);
+        when(quotationItems.removeItemsFromQuotation(quotationId, Set.of(itemId))).thenReturn(quotationResponse);
 
         Response response = quotationController.removeItemsFromQuotation(quotationId, request);
 
         assertEquals(200, response.getStatus());
-        verify(quotationManagement).removeItemsFromQuotation(quotationId, Set.of(itemId));
+        verify(quotationItems).removeItemsFromQuotation(quotationId, Set.of(itemId));
     }
 
     @Test
