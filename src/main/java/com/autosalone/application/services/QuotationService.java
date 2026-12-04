@@ -146,28 +146,28 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation updateQuotation(UUID quotationId, QuotationUpdateInput request) {
+    public Quotation updateQuotation(UUID quotationId, QuotationUpdateInput input) {
         Quotation quotation = getQuotationById(quotationId);
 
-        quotation.updateExpiration(request.expirationPolicy(), request.expirationDate());
-        quotation.setDate(request.date());
-        quotation.setAdditionalFees(request.additionalFees());
-        quotation.setPublicNotes(request.publicNotes());
-        quotation.setInternalNotes(request.internalNotes());
-        quotation.setVehicleSellingPriceSnapshot(request.vehicleSellingPrice());
+        quotation.updateExpiration(input.expirationPolicy(), input.expirationDate());
+        quotation.setDate(input.date());
+        quotation.setAdditionalFees(input.additionalFees());
+        quotation.setPublicNotes(input.publicNotes());
+        quotation.setInternalNotes(input.internalNotes());
+        quotation.setVehicleSellingPriceSnapshot(input.vehicleSellingPrice());
 
-        if (!quotation.getVehicle().getId().equals(request.vehicleId())) {
-            Vehicle vehicle = vehicleService.getVehicleById(request.vehicleId());
+        if (!quotation.getVehicle().getId().equals(input.vehicleId())) {
+            Vehicle vehicle = vehicleService.getVehicleById(input.vehicleId());
             quotation.setVehicle(vehicle);
         }
 
-        if (!quotation.getCustomer().getId().equals(request.customerId())) {
-            Customer customer = customerService.getCustomerById(request.customerId());
+        if (!quotation.getCustomer().getId().equals(input.customerId())) {
+            Customer customer = customerService.getCustomerById(input.customerId());
             quotation.setCustomer(customer);
         }
 
-        if (request.discountType() != null) {
-            DiscountStrategy newStrategy = request.discountType().createStrategy(request.discountValue());
+        if (input.discountType() != null) {
+            DiscountStrategy newStrategy = input.discountType().createStrategy(input.discountValue());
             quotation.setDiscountStrategy(newStrategy);
         } else {
             quotation.setDiscountStrategy(null);
