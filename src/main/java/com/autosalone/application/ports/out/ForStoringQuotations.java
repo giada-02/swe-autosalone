@@ -15,8 +15,6 @@ public interface ForStoringQuotations {
     public List<Quotation> findQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
             UUID customerId, List<QuotationStatus> statusList, LocalDate today);
 
-    public List<Quotation> findVisibleQuotationsByCustomerId(UUID customerId);
-
     public List<Quotation> findExpiredQuotations(LocalDate currentDate);
 
     public List<Quotation> findOpenQuotationsByVehicle(UUID vehicleId, UUID excludeQuotationId);

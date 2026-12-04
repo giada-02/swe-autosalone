@@ -197,42 +197,6 @@ public class QuotationJpaRepositoryTest {
     }
 
     @Test
-    public void findVisibleQuotationsByCustomerId() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer1 = persistMockCustomer();
-        Customer customer2 = persistMockOtherCustomer();
-
-        Quotation q1 = new Quotation(vehicle, customer1, TODAY);
-        q1.setDate(LocalDate.of(2026, 4, 2));
-        q1.updateExpiration(TODAY);
-        q1.issue(TODAY);
-        q1.accept(TODAY); // ACCEPTED
-        repository.save(q1);
-
-        Quotation q2 = new Quotation(vehicle, customer2, TODAY); // DRAFT
-        q2.setDate(LocalDate.of(2025, 11, 7));
-        repository.save(q2);
-
-        Quotation q3 = new Quotation(vehicle, customer2, TODAY);
-        q3.setDate(LocalDate.of(2026, 3, 12));
-        q3.updateExpiration(TODAY);
-        q3.issue(TODAY); // ISSUED
-        repository.save(q3);
-
-        em.getTransaction().commit();
-        em.clear();
-
-        List<Quotation> visibleToCustomer1 = repository.findVisibleQuotationsByCustomerId(customer1.getId());
-        assertEquals(1, visibleToCustomer1.size(), "Should find 1 quotation visible to the first customer");
-        assertEquals(LocalDate.of(2026, 4, 2), visibleToCustomer1.get(0).getDate());
-
-        List<Quotation> visibleToCustomer2 = repository.findVisibleQuotationsByCustomerId(customer2.getId());
-        assertEquals(1, visibleToCustomer2.size(), "Should find 1 quotation visible to the second customer");
-        assertEquals(LocalDate.of(2026, 3, 12), visibleToCustomer2.get(0).getDate());
-    }
-
-    @Test
     public void findExpiredQuotations() {
         em.getTransaction().begin();
         Vehicle vehicle = persistMockVehicle();

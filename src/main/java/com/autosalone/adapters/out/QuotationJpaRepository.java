@@ -90,16 +90,6 @@ public class QuotationJpaRepository implements ForStoringQuotations {
     }
 
     @Override
-    public List<Quotation> findVisibleQuotationsByCustomerId(UUID customerId) {
-        return em.createQuery(
-                "SELECT q FROM Quotation q WHERE q.customer.id = :customerId AND q.status != :draftStatus ORDER BY q.date DESC, q.createdAt DESC",
-                Quotation.class)
-                .setParameter("customerId", customerId)
-                .setParameter("draftStatus", QuotationStatus.DRAFT)
-                .getResultList();
-    }
-
-    @Override
     public List<Quotation> findExpiredQuotations(LocalDate currentDate) {
         return em.createQuery(
                 "SELECT q FROM Quotation q WHERE q.status = :status AND q.expirationDate < :date",
