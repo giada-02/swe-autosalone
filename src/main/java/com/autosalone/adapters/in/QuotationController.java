@@ -84,13 +84,15 @@ public class QuotationController {
             List<Quotation> quotations = quotationQueries.getQuotations(dateFrom, dateTo,
                     isArchived, vehicleId, customerId, filteredStatusList);
             return Response
-                    .ok(quotations.stream().map((quotation) -> QuotationCustomerResponse.fromEntity(quotation, today)))
+                    .ok(quotations.stream().map((quotation) -> QuotationCustomerResponse.fromEntity(quotation, today))
+                            .toList())
                     .build(); // 200 OK
         }
 
         List<Quotation> quotations = quotationQueries.getQuotations(dateFrom, dateTo, isArchived,
                 vehicleId, customerId, statusList);
-        return Response.ok(quotations.stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)))
+        return Response
+                .ok(quotations.stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)).toList())
                 .build(); // 200 OK
     }
 
