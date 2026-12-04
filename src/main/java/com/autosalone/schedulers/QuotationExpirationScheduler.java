@@ -1,7 +1,7 @@
 package com.autosalone.schedulers;
 
-import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
+import com.autosalone.application.records.QuotationCleanupResult;
 import com.autosalone.config.ClockProducer;
 
 import jakarta.enterprise.concurrent.Asynchronous;
@@ -25,7 +25,7 @@ public class QuotationExpirationScheduler {
         try {
             System.out.println("[QuotationExpirationJob] Started: checking for quotations past their expiration date");
 
-            QuotationCleanupResponse result = quotationExpiration.expireOutdatedQuotations();
+            QuotationCleanupResult result = quotationExpiration.expireOutdatedQuotations();
 
             System.out.println(
                     "[QuotationExpirationJob] Completed: " + result.expiredQuotations() + " quotations expired, "

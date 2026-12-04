@@ -11,8 +11,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
+import com.autosalone.application.records.QuotationCleanupResult;
 
 import jakarta.enterprise.context.ContextNotActiveException;
 
@@ -27,7 +27,7 @@ class QuotationExpirationSchedulerTest {
 
     @Test
     void checkExpiredQuotations_CallsServiceMethod() {
-        when(quotationExpiration.expireOutdatedQuotations()).thenReturn(new QuotationCleanupResponse(2, 1, 1));
+        when(quotationExpiration.expireOutdatedQuotations()).thenReturn(new QuotationCleanupResult(2, 1, 1));
 
         scheduler.checkExpiredQuotations(null);
 

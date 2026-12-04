@@ -21,7 +21,7 @@ import java.util.UUID;
 public class QuotationJpaRepository implements ForStoringQuotations {
 
     @PersistenceContext
-    public EntityManager em;
+    protected EntityManager em;
 
     @Override
     public Optional<Quotation> findById(UUID id) {

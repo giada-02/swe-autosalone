@@ -1,6 +1,7 @@
 package com.autosalone.adapters.in;
 
 import java.net.URI;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -9,14 +10,15 @@ import com.autosalone.adapters.in.dtos.requests.CatalogItemIdsRequest;
 import com.autosalone.adapters.in.dtos.requests.CatalogItemPriceUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
 import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
+import com.autosalone.application.records.QuotationCleanupResult;
 import com.autosalone.domain.enums.QuotationStatus;
+import com.autosalone.domain.models.Quotation;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.utils.Utils;
 
@@ -35,6 +37,9 @@ import jakarta.ws.rs.core.SecurityContext;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class QuotationController {
+
+    @Inject
+    private Clock clock;
 
     @Inject
     private ForGettingQuotations quotationQueries;
@@ -60,7 +65,7 @@ public class QuotationController {
             @QueryParam("vehicleId") UUID vehicleId,
             @QueryParam("customerId") UUID customerId,
             @QueryParam("statusList") List<QuotationStatus> statusList) {
-
+        LocalDate today = LocalDate.now(clock);
         LocalDate dateFrom = Utils.parseDate(dateFromString);
         LocalDate dateTo = Utils.parseDate(dateToString);
 
@@ -76,42 +81,44 @@ public class QuotationController {
                 return Response.ok(List.of()).build(); // 200 OK
             }
 
-            List<QuotationCustomerResponse> quotations = quotationQueries.getQuotationsForCustomer(dateFrom, dateTo,
+            List<Quotation> quotations = quotationQueries.getQuotations(dateFrom, dateTo,
                     isArchived, vehicleId, customerId, filteredStatusList);
-            return Response.ok(quotations).build(); // 200 OK
+            return Response
+                    .ok(quotations.stream().map((quotation) -> QuotationCustomerResponse.fromEntity(quotation, today)))
+                    .build(); // 200 OK
         }
 
-        List<QuotationResponse> quotations = quotationQueries.getQuotationsForOwner(dateFrom, dateTo, isArchived,
+        List<Quotation> quotations = quotationQueries.getQuotations(dateFrom, dateTo, isArchived,
                 vehicleId, customerId, statusList);
-        return Response.ok(quotations).build(); // 200 OK
+        return Response.ok(quotations.stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)))
+                .build(); // 200 OK
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed({ "OWNER", "CUSTOMER" })
     public Response getQuotationById(@PathParam("id") UUID id) {
+        LocalDate today = LocalDate.now(clock);
+        Quotation quotation = quotationQueries.getQuotationById(id);
 
         if (securityContext.isUserInRole("CUSTOMER")) {
             String loggedInUserId = securityContext.getUserPrincipal().getName();
 
-            QuotationCustomerResponse quotation = quotationQueries.getQuotationCustomerResponseById(id);
-
-            if (!quotation.customer().id().toString().equals(loggedInUserId)
-                    || quotation.status() == QuotationStatus.DRAFT) {
+            if (!quotation.getCustomer().getId().toString().equals(loggedInUserId)
+                    || quotation.getStatus(today) == QuotationStatus.DRAFT) {
                 throw new ForbiddenException("You do not have access to this quotation");
             }
-
-            return Response.ok(quotation).build(); // 200 OK
+            return Response.ok(QuotationCustomerResponse.fromEntity(quotation, today)).build(); // 200 OK
         }
-
-        QuotationResponse quotation = quotationQueries.getQuotationResponseById(id);
-        return Response.ok(quotation).build(); // 200 OK
+        return Response.ok(QuotationResponse.fromEntity(quotation, today)).build(); // 200 OK
     }
 
     @POST
     @RolesAllowed("OWNER")
     public Response addQuotation(@Valid SalesDocumentCreateRequest request) {
-        QuotationResponse quotation = quotationManagement.addQuotation(request);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse
+                .fromEntity(quotationManagement.addQuotation(request.vehicleId(), request.customerId()), today);
         URI location = URI.create("/quotations/" + quotation.id());
         return Response.created(location).entity(quotation).build(); // 201 Created
     }
@@ -120,7 +127,10 @@ public class QuotationController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateQuotation(@PathParam("id") UUID id, @Valid QuotationUpdateRequest request) {
-        QuotationResponse quotation = quotationManagement.updateQuotation(id, request);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse.fromEntity(
+                quotationManagement.updateQuotation(id, request.toQuotationUpdate()),
+                today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -128,7 +138,8 @@ public class QuotationController {
     @Path("/{id}/clone")
     @RolesAllowed("OWNER")
     public Response cloneQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationManagement.cloneQuotation(id);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse.fromEntity(quotationManagement.cloneQuotation(id), today);
         URI location = URI.create("/quotations/" + quotation.id());
         return Response.created(location).entity(quotation).build(); // 201 Created
     }
@@ -137,7 +148,8 @@ public class QuotationController {
     @Path("/{id}/issue")
     @RolesAllowed("OWNER")
     public Response issueQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationManagement.issueQuotation(id);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse.fromEntity(quotationManagement.issueQuotation(id), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -145,7 +157,8 @@ public class QuotationController {
     @Path("/{id}/archive")
     @RolesAllowed("OWNER")
     public Response archiveQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationManagement.archiveQuotation(id);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse.fromEntity(quotationManagement.archiveQuotation(id), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -153,7 +166,8 @@ public class QuotationController {
     @Path("/{id}/unarchive")
     @RolesAllowed("OWNER")
     public Response unarchiveQuotation(@PathParam("id") UUID id) {
-        QuotationResponse quotation = quotationManagement.unarchiveQuotation(id);
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse.fromEntity(quotationManagement.unarchiveQuotation(id), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -163,7 +177,9 @@ public class QuotationController {
     @Path("/{id}/items")
     @RolesAllowed("OWNER")
     public Response addItemsToQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationItems.addItemsToQuotation(id, request.catalogItemIds());
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse
+                .fromEntity(quotationItems.addItemsToQuotation(id, request.catalogItemIds()), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -174,8 +190,9 @@ public class QuotationController {
             @PathParam("id") UUID quotationId,
             @PathParam("itemId") UUID itemId,
             @Valid CatalogItemPriceUpdateRequest request) {
-        QuotationResponse quotation = quotationItems.updateAppliedItemPrice(quotationId, itemId,
-                request.newPrice());
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse
+                .fromEntity(quotationItems.updateAppliedItemPrice(quotationId, itemId, request.newPrice()), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -183,7 +200,9 @@ public class QuotationController {
     @Path("/{id}/items/remove")
     @RolesAllowed("OWNER")
     public Response removeItemsFromQuotation(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        QuotationResponse quotation = quotationItems.removeItemsFromQuotation(id, request.catalogItemIds());
+        LocalDate today = LocalDate.now(clock);
+        QuotationResponse quotation = QuotationResponse
+                .fromEntity(quotationItems.removeItemsFromQuotation(id, request.catalogItemIds()), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 
@@ -191,7 +210,7 @@ public class QuotationController {
     @Path("/expire-outdated")
     @RolesAllowed("OWNER")
     public Response expireOutdatedQuotations() {
-        QuotationCleanupResponse response = quotationExpiration.expireOutdatedQuotations();
+        QuotationCleanupResult response = quotationExpiration.expireOutdatedQuotations();
         return Response.ok(response).build(); // 200 OK
     }
 }

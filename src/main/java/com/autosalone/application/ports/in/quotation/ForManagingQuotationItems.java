@@ -4,13 +4,13 @@ import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
+import com.autosalone.domain.models.Quotation;
 
 public interface ForManagingQuotationItems {
 
-    public QuotationResponse addItemsToQuotation(UUID quotationId, Set<UUID> catalogItemIds);
+    public Quotation addItemsToQuotation(UUID quotationId, Set<UUID> catalogItemIds);
 
-    public QuotationResponse updateAppliedItemPrice(UUID quotationId, UUID catalogItemId, BigDecimal newPrice);
+    public Quotation updateAppliedItemPrice(UUID quotationId, UUID catalogItemId, BigDecimal newPrice);
 
-    public QuotationResponse removeItemsFromQuotation(UUID quotationId, Set<UUID> catalogItemIds);
+    public Quotation removeItemsFromQuotation(UUID quotationId, Set<UUID> catalogItemIds);
 }

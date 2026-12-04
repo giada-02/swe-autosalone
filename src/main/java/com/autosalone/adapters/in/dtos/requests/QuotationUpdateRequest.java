@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.autosalone.enums.DiscountType;
+import com.autosalone.application.records.QuotationUpdateRecord;
 import com.autosalone.domain.enums.ExpirationPolicy;
 
 import jakarta.validation.constraints.NotNull;
@@ -39,5 +40,20 @@ public record QuotationUpdateRequest(
             throw new IllegalArgumentException(
                     "Cannot apply a CUSTOM expiration policy without providing an explicit expiration date");
         }
+    }
+
+    public QuotationUpdateRecord toQuotationUpdate() {
+        return new QuotationUpdateRecord(
+                this.expirationDate,
+                this.expirationPolicy,
+                this.date,
+                this.vehicleId,
+                this.customerId,
+                this.additionalFees,
+                this.publicNotes,
+                this.internalNotes,
+                this.vehicleSellingPrice,
+                this.discountType,
+                this.discountValue);
     }
 }

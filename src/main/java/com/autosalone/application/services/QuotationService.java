@@ -9,15 +9,13 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
-import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
-import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.records.QuotationCleanupResult;
+import com.autosalone.application.records.QuotationUpdateRecord;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.enums.VehicleStatus;
@@ -39,7 +37,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class QuotationService implements ForGettingQuotations, ForManagingQuotations, ForExpiringQuotations {
+public class QuotationService
+        implements ForGettingQuotations, ForManagingQuotations, ForManagingQuotationItems, ForExpiringQuotations {
 
     @Inject
     private ForStoringQuotations quotationRepository;
@@ -63,67 +62,50 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
 
     // read
 
+    @Override
     public Quotation getQuotationById(UUID id) {
         return quotationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Quotation not found of id: " + id));
     }
 
-    public QuotationResponse getQuotationResponseById(UUID id) {
+    @Override
+    public List<Quotation> getQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
+            UUID customerId, List<QuotationStatus> statusList) {
         LocalDate today = LocalDate.now(clock);
-        Quotation quotation = getQuotationById(id);
-        return QuotationResponse.fromEntity(quotation, today);
-    }
-
-    public QuotationCustomerResponse getQuotationCustomerResponseById(UUID id) {
-        LocalDate today = LocalDate.now(clock);
-        Quotation quotation = getQuotationById(id);
-        return QuotationCustomerResponse.fromEntity(quotation, today);
-    }
-
-    public List<QuotationResponse> getQuotationsForOwner(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived,
-            UUID vehicleId, UUID customerId, List<QuotationStatus> statusList) {
-        LocalDate today = LocalDate.now(clock);
-        return quotationRepository
-                .findQuotations(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList, today)
-                .stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)).toList();
-    }
-
-    public List<QuotationCustomerResponse> getQuotationsForCustomer(LocalDate dateFrom, LocalDate dateTo,
-            Boolean isArchived, UUID vehicleId, UUID customerId, List<QuotationStatus> statusList) {
-        LocalDate today = LocalDate.now(clock);
-        return quotationRepository
-                .findQuotations(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList, today)
-                .stream().map((quotation) -> QuotationCustomerResponse.fromEntity(quotation, today))
-                .toList();
+        return quotationRepository.findQuotations(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList,
+                today);
     }
 
     // write
 
+    @Override
     @Transactional
-    public QuotationResponse addQuotation(SalesDocumentCreateRequest request) {
+    public Quotation addQuotation(UUID vehicleId, UUID customerId) {
         LocalDate today = LocalDate.now(clock);
-        Vehicle vehicle = vehicleService.getVehicleById(request.vehicleId());
-        Customer customer = customerService.getCustomerById(request.customerId());
+        Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
+        Customer customer = customerService.getCustomerById(customerId);
 
         Quotation quotation = new Quotation(vehicle, customer, today);
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse cloneQuotation(UUID quotationId) {
+    public Quotation cloneQuotation(UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
         Quotation quotation = getQuotationById(quotationId);
 
         Quotation clonedQuotation = new Quotation(quotation, today);
 
         quotationRepository.save(clonedQuotation);
-        return QuotationResponse.fromEntity(clonedQuotation, today);
+        return clonedQuotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse issueQuotation(UUID quotationId) {
+    public Quotation issueQuotation(UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
         Quotation quotation = getQuotationById(quotationId);
 
@@ -136,34 +118,35 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
         }
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse archiveQuotation(UUID quotationId) {
+    public Quotation archiveQuotation(UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.archive(today);
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse unarchiveQuotation(UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation unarchiveQuotation(UUID quotationId) {
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.unarchive();
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse updateQuotation(UUID quotationId, QuotationUpdateRequest request) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation updateQuotation(UUID quotationId, QuotationUpdateRecord request) {
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.updateExpiration(request.expirationPolicy(), request.expirationDate());
@@ -191,11 +174,12 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
         }
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationCleanupResponse expireOutdatedQuotations() {
+    public QuotationCleanupResult expireOutdatedQuotations() {
         LocalDate today = LocalDate.now(clock);
         List<Quotation> expiredQuotations = quotationRepository.findExpiredQuotations(today);
 
@@ -226,7 +210,7 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
             }
         }
 
-        return new QuotationCleanupResponse(
+        return new QuotationCleanupResult(
                 expiredQuotations.size(),
                 voidedContractsCount,
                 freedVehiclesCount);
@@ -234,13 +218,13 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
 
     // items
 
+    @Override
     @Transactional
-    public QuotationResponse addItemsToQuotation(UUID quotationId, Set<UUID> catalogItemIds) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation addItemsToQuotation(UUID quotationId, Set<UUID> catalogItemIds) {
         Quotation quotation = getQuotationById(quotationId);
 
         if (catalogItemIds == null || catalogItemIds.isEmpty())
-            return QuotationResponse.fromEntity(quotation, today);
+            return quotation;
 
         for (UUID itemId : catalogItemIds) {
             PurchasableItem item = catalogService.getItemById(itemId);
@@ -249,12 +233,12 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
         }
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse updateAppliedItemPrice(UUID quotationId, UUID catalogItemId, BigDecimal newPrice) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation updateAppliedItemPrice(UUID quotationId, UUID catalogItemId, BigDecimal newPrice) {
         Quotation quotation = getQuotationById(quotationId);
 
         AppliedItem targetItem = quotation.getItems().stream()
@@ -268,16 +252,16 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
         quotation.setAppliedItemPrice(targetItem, newPrice);
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 
+    @Override
     @Transactional
-    public QuotationResponse removeItemsFromQuotation(UUID quotationId, Set<UUID> catalogItemIds) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation removeItemsFromQuotation(UUID quotationId, Set<UUID> catalogItemIds) {
         Quotation quotation = getQuotationById(quotationId);
 
         if (catalogItemIds == null || catalogItemIds.isEmpty())
-            return QuotationResponse.fromEntity(quotation, today);
+            return quotation;
 
         List<AppliedItem> itemsToRemove = quotation.getItems().stream()
                 .filter(applied -> catalogItemIds.contains(applied.getItem().getId()))
@@ -288,6 +272,6 @@ public class QuotationService implements ForGettingQuotations, ForManagingQuotat
         }
 
         quotationRepository.save(quotation);
-        return QuotationResponse.fromEntity(quotation, today);
+        return quotation;
     }
 }

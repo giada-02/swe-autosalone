@@ -22,12 +22,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
-import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.adapters.in.dtos.responses.QuotationCleanupResponse;
-import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.records.QuotationCleanupResult;
+import com.autosalone.application.records.QuotationUpdateRecord;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.enums.ExpirationPolicy;
@@ -113,53 +110,11 @@ class QuotationServiceTest {
     }
 
     @Test
-    void getQuotationResponseById_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
-        QuotationResponse response = quotationService.getQuotationResponseById(quotationId);
-        assertNotNull(response);
-    }
-
-    @Test
-    void getQuotationResponseById_NotFound() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            quotationService.getQuotationResponseById(quotationId);
-        });
-    }
-
-    @Test
-    void getQuotationCustomerResponseById_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
-        QuotationCustomerResponse response = quotationService.getQuotationCustomerResponseById(quotationId);
-        assertNotNull(response);
-    }
-
-    @Test
-    void getQuotationCustomerResponseById_NotFound() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            quotationService.getQuotationCustomerResponseById(quotationId);
-        });
-    }
-
-    @Test
-    void getQuotationsForOwner_Success() {
+    void getQuotations_Success() {
         when(quotationRepository.findQuotations(any(), any(), any(), any(), any(), any(), eq(TODAY)))
                 .thenReturn(List.of(quotation));
 
-        List<QuotationResponse> results = quotationService.getQuotationsForOwner(null, null, null, null, null, null);
-        assertFalse(results.isEmpty());
-        assertEquals(1, results.size());
-        verify(quotationRepository).findQuotations(null, null, null, null, null, null, TODAY);
-    }
-
-    @Test
-    void getQuotationsForCustomer_Success() {
-        when(quotationRepository.findQuotations(any(), any(), any(), any(), any(), any(), eq(TODAY)))
-                .thenReturn(List.of(quotation));
-
-        List<QuotationCustomerResponse> results = quotationService.getQuotationsForCustomer(null, null, null, null,
-                null, null);
+        List<Quotation> results = quotationService.getQuotations(null, null, null, null, null, null);
         assertFalse(results.isEmpty());
         assertEquals(1, results.size());
         verify(quotationRepository).findQuotations(null, null, null, null, null, null, TODAY);
@@ -169,12 +124,10 @@ class QuotationServiceTest {
 
     @Test
     void addQuotation_Success() {
-        SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
-
         when(vehicleService.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(customerService.getCustomerById(customerId)).thenReturn(mockCustomer);
 
-        QuotationResponse response = quotationService.addQuotation(request);
+        Quotation response = quotationService.addQuotation(vehicleId, customerId);
         assertNotNull(response);
         verify(quotationRepository).save(any(Quotation.class));
     }
@@ -184,7 +137,7 @@ class QuotationServiceTest {
         when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
         when(mockVehicle.getSellingPrice()).thenReturn(new BigDecimal("10000"));
 
-        QuotationResponse response = quotationService.cloneQuotation(quotationId);
+        Quotation response = quotationService.cloneQuotation(quotationId);
         assertNotNull(response);
         verify(quotationRepository).save(any(Quotation.class));
     }
@@ -267,7 +220,7 @@ class QuotationServiceTest {
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
         when(quotationRepository.existsIssuedQuotationForVehicle(vehicleId)).thenReturn(false);
 
-        QuotationCleanupResponse response = quotationService.expireOutdatedQuotations();
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -297,7 +250,7 @@ class QuotationServiceTest {
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
         when(quotationRepository.existsIssuedQuotationForVehicle(vehicleId)).thenReturn(true);
 
-        QuotationCleanupResponse response = quotationService.expireOutdatedQuotations();
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -322,7 +275,7 @@ class QuotationServiceTest {
         when(quotationRepository.findExpiredQuotations(TODAY)).thenReturn(List.of(expiredMock));
         when(contractRepository.findDraftContractsBySourceQuotation(quotationId)).thenReturn(Collections.emptyList());
 
-        QuotationCleanupResponse response = quotationService.expireOutdatedQuotations();
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -341,7 +294,7 @@ class QuotationServiceTest {
     void expireOutdatedQuotations_NoExpiredQuotations_DoesNothing() {
         when(quotationRepository.findExpiredQuotations(TODAY)).thenReturn(Collections.emptyList());
 
-        QuotationCleanupResponse response = quotationService.expireOutdatedQuotations();
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(0, response.expiredQuotations());
@@ -441,7 +394,7 @@ class QuotationServiceTest {
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
 
-        QuotationUpdateRequest request = new QuotationUpdateRequest(
+        QuotationUpdateRecord request = new QuotationUpdateRecord(
                 TODAY.plusDays(7),
                 ExpirationPolicy.CUSTOM,
                 TODAY,
@@ -480,7 +433,7 @@ class QuotationServiceTest {
         when(vehicleService.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
         when(customerService.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
 
-        QuotationUpdateRequest request = new QuotationUpdateRequest(
+        QuotationUpdateRecord request = new QuotationUpdateRecord(
                 TODAY.plusDays(7),
                 ExpirationPolicy.CUSTOM,
                 TODAY,

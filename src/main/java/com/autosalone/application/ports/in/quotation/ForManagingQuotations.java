@@ -2,21 +2,20 @@ package com.autosalone.application.ports.in.quotation;
 
 import java.util.UUID;
 
-import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
-import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
+import com.autosalone.application.records.QuotationUpdateRecord;
+import com.autosalone.domain.models.Quotation;
 
 public interface ForManagingQuotations {
 
-    public QuotationResponse addQuotation(SalesDocumentCreateRequest request);
+    public Quotation addQuotation(UUID vehicleId, UUID customerId);
 
-    public QuotationResponse updateQuotation(UUID id, QuotationUpdateRequest request);
+    public Quotation updateQuotation(UUID id, QuotationUpdateRecord request);
 
-    public QuotationResponse cloneQuotation(UUID id);
+    public Quotation cloneQuotation(UUID id);
 
-    public QuotationResponse issueQuotation(UUID id);
+    public Quotation issueQuotation(UUID id);
 
-    public QuotationResponse archiveQuotation(UUID id);
+    public Quotation archiveQuotation(UUID id);
 
-    public QuotationResponse unarchiveQuotation(UUID id);
+    public Quotation unarchiveQuotation(UUID id);
 }
