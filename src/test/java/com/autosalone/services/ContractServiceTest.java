@@ -21,8 +21,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.out.ForStoringQuotations;
-import com.autosalone.application.services.QuotationService;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.ContractUpdateRequest;
@@ -60,7 +60,7 @@ class ContractServiceTest {
     @Mock
     private ForStoringQuotations quotationRepository;
     @Mock
-    private QuotationService quotationService;
+    private ForGettingQuotations quotationQueries;
 
     @Mock
     private VehicleRepository vehicleRepository;
@@ -207,7 +207,7 @@ class ContractServiceTest {
         sourceQuotation.updateExpiration(TODAY.plusDays(10));
         sourceQuotation.issue(TODAY);
 
-        when(quotationService.getQuotationById(quotationId)).thenReturn(sourceQuotation);
+        when(quotationQueries.getQuotationById(quotationId)).thenReturn(sourceQuotation);
 
         contractService.createContractFromQuotation(quotationId);
 

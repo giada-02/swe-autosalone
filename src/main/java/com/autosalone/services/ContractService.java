@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.out.ForStoringQuotations;
-import com.autosalone.application.services.QuotationService;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.dtos.requests.ContractUpdateRequest;
 import com.autosalone.dtos.requests.SalesDocumentCreateRequest;
@@ -47,7 +47,7 @@ public class ContractService {
     @Inject
     private ForStoringQuotations quotationRepository;
     @Inject
-    private QuotationService quotationService;
+    private ForGettingQuotations quotationQueries;
 
     @Inject
     private VehicleRepository vehicleRepository;
@@ -114,7 +114,7 @@ public class ContractService {
     @Transactional
     public ContractResponse createContractFromQuotation(UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
-        Quotation quotation = quotationService.getQuotationById(quotationId);
+        Quotation quotation = quotationQueries.getQuotationById(quotationId);
 
         List<Contract> existingDrafts = contractRepository.findDraftContractsBySourceQuotation(quotationId);
         if (!existingDrafts.isEmpty()) {
