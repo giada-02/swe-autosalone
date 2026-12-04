@@ -1,4 +1,4 @@
-package com.autosalone.schedulers;
+package com.autosalone.adapters.in.schedulers;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;

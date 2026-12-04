@@ -1,4 +1,4 @@
-package com.autosalone.schedulers;
+package com.autosalone.adapters.in.schedulers;
 
 import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
