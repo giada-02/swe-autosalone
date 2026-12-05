@@ -1,6 +1,6 @@
 package com.autosalone.repositories;
 
-import com.autosalone.enums.ContractStatus;
+import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.models.Contract;
 
 import jakarta.enterprise.context.ApplicationScoped;

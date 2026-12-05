@@ -19,7 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.PasswordUpdateRequest;
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;

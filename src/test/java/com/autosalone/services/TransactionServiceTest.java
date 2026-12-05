@@ -19,8 +19,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.enums.SortOrder;
-import com.autosalone.enums.TransactionType;
+import com.autosalone.domain.enums.SortOrder;
+import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Transaction;
 import com.autosalone.models.Vehicle;

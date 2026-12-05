@@ -1,6 +1,6 @@
 package com.autosalone.repositories;
 
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.Customer;
 import com.autosalone.models.User;

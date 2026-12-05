@@ -1,4 +1,4 @@
-package com.autosalone.enums;
+package com.autosalone.domain.enums;
 
 public enum VehicleCondition {
     NEW,

@@ -1,4 +1,4 @@
-package com.autosalone.enums;
+package com.autosalone.domain.enums;
 
 import com.autosalone.models.catalog.Accessory;
 import com.autosalone.models.catalog.AccessoryPackage;

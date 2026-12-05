@@ -8,7 +8,7 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Customer;
 import com.autosalone.repositories.AuthTokenRepository;

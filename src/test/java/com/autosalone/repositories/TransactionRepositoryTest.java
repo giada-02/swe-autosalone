@@ -1,8 +1,8 @@
 package com.autosalone.repositories;
 
-import com.autosalone.enums.SortOrder;
-import com.autosalone.enums.TransactionType;
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.SortOrder;
+import com.autosalone.domain.enums.TransactionType;
+import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Transaction;

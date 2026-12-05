@@ -21,7 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
 import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
 import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
-import com.autosalone.enums.CatalogItemType;
+import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.services.CatalogService;
 
 import jakarta.ws.rs.core.Response;

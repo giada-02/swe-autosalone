@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
 

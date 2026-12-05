@@ -15,11 +15,11 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
-import com.autosalone.enums.VehicleCondition;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.Customer.CustomerBuilder;

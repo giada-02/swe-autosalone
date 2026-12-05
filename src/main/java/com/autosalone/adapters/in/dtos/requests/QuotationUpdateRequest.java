@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.autosalone.enums.DiscountType;
 import com.autosalone.application.inputs.QuotationUpdateInput;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
 
 import jakarta.validation.constraints.NotNull;

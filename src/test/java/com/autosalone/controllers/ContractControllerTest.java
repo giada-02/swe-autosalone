@@ -33,8 +33,8 @@ import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.enums.ContractStatus;
-import com.autosalone.enums.TransactionType;
+import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.services.ContractService;
 

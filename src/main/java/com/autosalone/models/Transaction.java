@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import com.autosalone.enums.TransactionType;
+import com.autosalone.domain.enums.TransactionType;
 
 @Entity
 @Table(name = "transactions")

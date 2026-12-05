@@ -3,7 +3,7 @@ package com.autosalone.models;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 
 import static org.junit.jupiter.api.Assertions.*;
 

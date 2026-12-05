@@ -8,9 +8,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 
-import com.autosalone.enums.TransactionType;
-import com.autosalone.enums.VehicleCondition;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.TransactionType;
+import com.autosalone.domain.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.models.Vehicle.VehicleBuilder;
 
 public class VehicleTest {

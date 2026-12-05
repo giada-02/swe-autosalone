@@ -1,6 +1,6 @@
 package com.autosalone.repositories;
 
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.models.Deadline;
 import com.autosalone.models.Vehicle;
 

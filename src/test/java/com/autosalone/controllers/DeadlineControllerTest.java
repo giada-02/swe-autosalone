@@ -22,7 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.DeadlineCompletionRequest;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.Deadline;
 import com.autosalone.models.Vehicle;

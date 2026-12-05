@@ -11,8 +11,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
-import com.autosalone.enums.VehicleCondition;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleStatus;
 
 @Entity
 @Table(name = "vehicles")

@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 
 public class TransactionFactoryTest {
 

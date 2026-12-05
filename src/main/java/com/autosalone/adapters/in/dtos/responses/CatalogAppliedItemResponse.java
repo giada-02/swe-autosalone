@@ -3,7 +3,7 @@ package com.autosalone.adapters.in.dtos.responses;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.enums.CatalogItemType;
+import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.models.catalog.AccessoryPackage;
 import com.autosalone.models.catalog.PurchasableItem;
 

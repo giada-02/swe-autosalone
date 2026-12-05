@@ -3,7 +3,7 @@ package com.autosalone.repositories;
 import java.time.Instant;
 import java.util.Optional;
 
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;
 

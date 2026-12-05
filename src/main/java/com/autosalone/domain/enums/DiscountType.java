@@ -1,4 +1,4 @@
-package com.autosalone.enums;
+package com.autosalone.domain.enums;
 
 import java.math.BigDecimal;
 import com.autosalone.models.discounts.DiscountStrategy;

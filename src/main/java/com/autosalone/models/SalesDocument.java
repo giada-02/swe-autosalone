@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.catalog.visitors.ActiveItemValidatorVisitor;

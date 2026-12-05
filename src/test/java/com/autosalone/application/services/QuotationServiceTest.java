@@ -29,7 +29,7 @@ import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Customer;

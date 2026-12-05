@@ -3,7 +3,7 @@ package com.autosalone.models;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.autosalone.enums.TransactionType;
+import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.utils.Utils;
 
 // static factory method

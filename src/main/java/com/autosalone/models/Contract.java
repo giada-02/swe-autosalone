@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Objects;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.enums.ContractStatus;
+import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.QuotationStatus;
-import com.autosalone.enums.TransactionType;
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.TransactionType;
+import com.autosalone.domain.enums.VehicleCondition;
 
 @Entity
 @Table(name = "contracts")

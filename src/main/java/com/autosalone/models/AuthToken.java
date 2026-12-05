@@ -3,7 +3,7 @@ package com.autosalone.models;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

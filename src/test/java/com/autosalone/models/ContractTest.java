@@ -16,11 +16,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.enums.ContractStatus;
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
-import com.autosalone.enums.VehicleCondition;
-import com.autosalone.enums.VehicleStatus;
+import com.autosalone.domain.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.models.Customer.CustomerBuilder;
 import com.autosalone.models.catalog.Accessory;
 import com.autosalone.models.catalog.AppliedItem;

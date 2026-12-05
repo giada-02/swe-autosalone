@@ -9,7 +9,7 @@ import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.autosalone.enums.TokenType;
+import com.autosalone.domain.enums.TokenType;
 
 class AuthTokenTest {
 

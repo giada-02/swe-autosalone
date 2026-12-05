@@ -3,7 +3,7 @@ package com.autosalone.models.discounts;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 
 public class PercentageDiscountStrategy implements DiscountStrategy {
     private final BigDecimal percentageValue;

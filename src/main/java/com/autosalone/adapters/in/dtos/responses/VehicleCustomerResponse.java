@@ -3,7 +3,7 @@ package com.autosalone.adapters.in.dtos.responses;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.models.Vehicle;
 
 public record VehicleCustomerResponse(

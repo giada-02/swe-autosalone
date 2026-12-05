@@ -1,9 +1,9 @@
 package com.autosalone.adapters.out;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.QuotationStatus;
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.discounts.DiscountStrategy;

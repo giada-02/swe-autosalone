@@ -4,8 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.enums.DiscountType;
-import com.autosalone.enums.ContractStatus;
+import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.models.Contract;
 import com.autosalone.models.CustomerSnapshot;
 

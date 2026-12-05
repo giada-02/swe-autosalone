@@ -3,7 +3,7 @@ package com.autosalone.adapters.in.dtos.requests;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.autosalone.enums.VehicleCondition;
+import com.autosalone.domain.enums.VehicleCondition;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

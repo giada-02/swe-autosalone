@@ -2,7 +2,7 @@ package com.autosalone.models.discounts;
 
 import java.math.BigDecimal;
 
-import com.autosalone.enums.DiscountType;
+import com.autosalone.domain.enums.DiscountType;
 
 public class FixedAmountDiscountStrategy implements DiscountStrategy {
     private final BigDecimal discountAmount;
