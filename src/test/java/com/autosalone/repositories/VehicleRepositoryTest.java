@@ -3,8 +3,9 @@ package com.autosalone.repositories;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Deadline;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Deadline;
+import com.autosalone.domain.models.Vehicle;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;

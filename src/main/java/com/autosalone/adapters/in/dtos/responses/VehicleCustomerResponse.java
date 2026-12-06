@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.autosalone.domain.enums.VehicleCondition;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Vehicle;
 
 public record VehicleCustomerResponse(
         UUID id,

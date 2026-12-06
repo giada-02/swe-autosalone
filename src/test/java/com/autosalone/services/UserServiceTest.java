@@ -24,10 +24,10 @@ import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.exceptions.UnauthorizedException;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.AuthToken;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Owner;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.AuthToken;
+import com.autosalone.domain.models.Customer;
+import com.autosalone.domain.models.Owner;
+import com.autosalone.domain.models.User;
 import com.autosalone.repositories.UserRepository;
 
 import jakarta.security.enterprise.identitystore.PasswordHash;

@@ -30,15 +30,15 @@ import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Quotation;
+import com.autosalone.domain.models.Vehicle;
+import com.autosalone.domain.models.catalog.AppliedItem;
+import com.autosalone.domain.models.catalog.PurchasableItem;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Contract;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Vehicle;
-import com.autosalone.models.catalog.AppliedItem;
-import com.autosalone.models.catalog.PurchasableItem;
 
 @ExtendWith(MockitoExtension.class)
 class QuotationServiceTest {

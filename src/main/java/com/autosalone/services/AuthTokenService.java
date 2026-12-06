@@ -9,8 +9,8 @@ import java.util.Optional;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.AuthToken;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.AuthToken;
+import com.autosalone.domain.models.User;
 import com.autosalone.repositories.AuthTokenRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;

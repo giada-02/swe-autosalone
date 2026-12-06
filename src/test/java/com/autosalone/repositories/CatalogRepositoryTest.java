@@ -1,9 +1,10 @@
 package com.autosalone.repositories;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.models.catalog.Accessory;
-import com.autosalone.models.catalog.AccessoryPackage;
-import com.autosalone.models.catalog.PurchasableItem;
+import com.autosalone.domain.models.catalog.Accessory;
+import com.autosalone.domain.models.catalog.AccessoryPackage;
+import com.autosalone.domain.models.catalog.PurchasableItem;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;

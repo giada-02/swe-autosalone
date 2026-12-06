@@ -25,8 +25,8 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.config.ClockProducer;
-import com.autosalone.models.Deadline;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Deadline;
+import com.autosalone.domain.models.Vehicle;
 import com.autosalone.repositories.DeadlineRepository;
 import com.autosalone.repositories.OwnerRepository;
 

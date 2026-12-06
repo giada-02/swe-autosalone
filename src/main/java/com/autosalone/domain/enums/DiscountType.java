@@ -1,10 +1,11 @@
 package com.autosalone.domain.enums;
 
 import java.math.BigDecimal;
-import com.autosalone.models.discounts.DiscountStrategy;
-import com.autosalone.models.discounts.FixedAmountDiscountStrategy;
-import com.autosalone.models.discounts.NoDiscountStrategy;
-import com.autosalone.models.discounts.PercentageDiscountStrategy;
+
+import com.autosalone.domain.models.discounts.DiscountStrategy;
+import com.autosalone.domain.models.discounts.FixedAmountDiscountStrategy;
+import com.autosalone.domain.models.discounts.NoDiscountStrategy;
+import com.autosalone.domain.models.discounts.PercentageDiscountStrategy;
 
 public enum DiscountType {
 

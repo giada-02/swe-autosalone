@@ -3,7 +3,7 @@ package com.autosalone.repositories;
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Vehicle;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

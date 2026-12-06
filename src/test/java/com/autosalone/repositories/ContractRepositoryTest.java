@@ -1,16 +1,16 @@
 package com.autosalone.repositories;
 
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Quotation;
+import com.autosalone.domain.models.Vehicle;
+import com.autosalone.domain.models.discounts.DiscountStrategy;
+import com.autosalone.domain.models.discounts.PercentageDiscountStrategy;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.VehicleCondition;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Contract;
-import com.autosalone.models.Vehicle;
-import com.autosalone.models.discounts.DiscountStrategy;
-import com.autosalone.models.discounts.PercentageDiscountStrategy;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

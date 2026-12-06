@@ -41,8 +41,8 @@ import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
+import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.models.Customer;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;

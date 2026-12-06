@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import com.autosalone.domain.enums.TransactionType;
-import com.autosalone.models.Transaction;
+import com.autosalone.domain.models.Transaction;
 
 public record TransactionResponse(
         UUID id,

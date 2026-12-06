@@ -7,21 +7,21 @@
     <persistence-unit name="autosalonePU" transaction-type="JTA">
         <jta-data-source>java:app/env/jdbc/AutosaloneDS</jta-data-source>
 
-        <class>com.autosalone.models.User</class>
-        <class>com.autosalone.models.Owner</class>
-        <class>com.autosalone.models.Customer</class>
-        <class>com.autosalone.models.Deadline</class>
-        <class>com.autosalone.models.Transaction</class>
-        <class>com.autosalone.models.Vehicle</class>
-        <class>com.autosalone.models.SalesDocument</class>
+        <class>com.autosalone.domain.models.User</class>
+        <class>com.autosalone.domain.models.Owner</class>
+        <class>com.autosalone.domain.models.Customer</class>
+        <class>com.autosalone.domain.models.Deadline</class>
+        <class>com.autosalone.domain.models.Transaction</class>
+        <class>com.autosalone.domain.models.Vehicle</class>
+        <class>com.autosalone.domain.models.SalesDocument</class>
         <class>com.autosalone.domain.models.Quotation</class>
-        <class>com.autosalone.models.Contract</class>
-        <class>com.autosalone.models.CustomerSnapshot</class>
-        <class>com.autosalone.models.catalog.AppliedItem</class>
-        <class>com.autosalone.models.catalog.PurchasableItem</class>
-        <class>com.autosalone.models.catalog.Accessory</class>
-        <class>com.autosalone.models.catalog.AccessoryPackage</class>
-        <class>com.autosalone.models.AuthToken</class>
+        <class>com.autosalone.domain.models.Contract</class>
+        <class>com.autosalone.domain.models.CustomerSnapshot</class>
+        <class>com.autosalone.domain.models.catalog.AppliedItem</class>
+        <class>com.autosalone.domain.models.catalog.PurchasableItem</class>
+        <class>com.autosalone.domain.models.catalog.Accessory</class>
+        <class>com.autosalone.domain.models.catalog.AccessoryPackage</class>
+        <class>com.autosalone.domain.models.AuthToken</class>
 
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action" value="update"/>

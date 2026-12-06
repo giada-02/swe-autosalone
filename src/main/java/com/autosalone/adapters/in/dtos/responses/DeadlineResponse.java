@@ -3,7 +3,8 @@ package com.autosalone.adapters.in.dtos.responses;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.hibernate.proxy.HibernateProxy;
-import com.autosalone.models.Deadline;
+
+import com.autosalone.domain.models.Deadline;
 
 public record DeadlineResponse(
         UUID id,

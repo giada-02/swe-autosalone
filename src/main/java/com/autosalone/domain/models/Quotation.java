@@ -7,9 +7,6 @@ import java.time.LocalDate;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleCondition;
-import com.autosalone.models.Customer;
-import com.autosalone.models.SalesDocument;
-import com.autosalone.models.Vehicle;
 
 @Entity
 @Table(name = "quotations")

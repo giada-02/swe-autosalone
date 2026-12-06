@@ -3,7 +3,7 @@ package com.autosalone.repositories;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.autosalone.models.User;
+import com.autosalone.domain.models.User;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

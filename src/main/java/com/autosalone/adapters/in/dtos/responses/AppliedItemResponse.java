@@ -2,7 +2,7 @@ package com.autosalone.adapters.in.dtos.responses;
 
 import java.math.BigDecimal;
 
-import com.autosalone.models.catalog.AppliedItem;
+import com.autosalone.domain.models.catalog.AppliedItem;
 
 public record AppliedItemResponse(
         CatalogAppliedItemResponse item,

@@ -4,8 +4,9 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
-import com.autosalone.models.Owner;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.Owner;
+import com.autosalone.domain.models.User;
+
 import io.github.cdimascio.dotenv.Dotenv;
 
 import jakarta.annotation.PostConstruct;

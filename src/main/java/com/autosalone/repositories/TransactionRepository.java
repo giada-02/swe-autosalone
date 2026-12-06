@@ -2,7 +2,7 @@ package com.autosalone.repositories;
 
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
-import com.autosalone.models.Transaction;
+import com.autosalone.domain.models.Transaction;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

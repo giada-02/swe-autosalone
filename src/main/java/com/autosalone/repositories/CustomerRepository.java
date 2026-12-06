@@ -1,7 +1,7 @@
 package com.autosalone.repositories;
 
 import com.autosalone.application.ports.out.ForStoringCustomers;
-import com.autosalone.models.Customer;
+import com.autosalone.domain.models.Customer;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

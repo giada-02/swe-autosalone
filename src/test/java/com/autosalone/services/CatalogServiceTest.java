@@ -26,9 +26,9 @@ import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.ports.out.ForStoringCatalog;
 import com.autosalone.domain.enums.CatalogItemType;
-import com.autosalone.models.catalog.Accessory;
-import com.autosalone.models.catalog.AccessoryPackage;
-import com.autosalone.models.catalog.PurchasableItem;
+import com.autosalone.domain.models.catalog.Accessory;
+import com.autosalone.domain.models.catalog.AccessoryPackage;
+import com.autosalone.domain.models.catalog.PurchasableItem;
 
 @ExtendWith(MockitoExtension.class)
 class CatalogServiceTest {

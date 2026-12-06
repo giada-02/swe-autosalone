@@ -24,8 +24,8 @@ import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Deadline;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Deadline;
+import com.autosalone.domain.models.Vehicle;
 import com.autosalone.services.DeadlineService;
 import com.autosalone.services.VehicleService;
 

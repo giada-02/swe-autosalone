@@ -2,7 +2,7 @@ package com.autosalone.repositories;
 
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.domain.enums.ContractStatus;
-import com.autosalone.models.Contract;
+import com.autosalone.domain.models.Contract;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

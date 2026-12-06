@@ -20,13 +20,11 @@ import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Vehicle;
-import com.autosalone.models.Customer.CustomerBuilder;
-import com.autosalone.models.catalog.Accessory;
-import com.autosalone.models.catalog.AppliedItem;
-import com.autosalone.models.discounts.FixedAmountDiscountStrategy;
-import com.autosalone.models.discounts.PercentageDiscountStrategy;
+import com.autosalone.domain.models.Customer.CustomerBuilder;
+import com.autosalone.domain.models.catalog.Accessory;
+import com.autosalone.domain.models.catalog.AppliedItem;
+import com.autosalone.domain.models.discounts.FixedAmountDiscountStrategy;
+import com.autosalone.domain.models.discounts.PercentageDiscountStrategy;
 
 public class QuotationTest {
 

@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.autosalone.domain.enums.CatalogItemType;
-import com.autosalone.models.catalog.AccessoryPackage;
-import com.autosalone.models.catalog.PurchasableItem;
+import com.autosalone.domain.models.catalog.AccessoryPackage;
+import com.autosalone.domain.models.catalog.PurchasableItem;
 
 public record CatalogItemResponse(
         UUID id,

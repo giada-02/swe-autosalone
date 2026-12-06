@@ -1,9 +1,9 @@
 package com.autosalone.repositories;
 
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.AuthToken;
-import com.autosalone.models.Customer;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.AuthToken;
+import com.autosalone.domain.models.Customer;
+import com.autosalone.domain.models.User;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

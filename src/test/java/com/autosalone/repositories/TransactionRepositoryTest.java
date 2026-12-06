@@ -3,11 +3,11 @@ package com.autosalone.repositories;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.enums.VehicleCondition;
-import com.autosalone.models.Contract;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Transaction;
-import com.autosalone.models.TransactionFactory;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.Customer;
+import com.autosalone.domain.models.Transaction;
+import com.autosalone.domain.models.TransactionFactory;
+import com.autosalone.domain.models.Vehicle;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

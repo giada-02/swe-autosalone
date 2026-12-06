@@ -1,7 +1,5 @@
 package com.autosalone.repositories;
 
-import com.autosalone.models.Deadline;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -10,6 +8,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import com.autosalone.domain.models.Deadline;
 
 @ApplicationScoped
 public class DeadlineRepository {

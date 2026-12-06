@@ -22,8 +22,8 @@ import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
-import com.autosalone.models.Transaction;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Transaction;
+import com.autosalone.domain.models.Vehicle;
 import com.autosalone.repositories.TransactionRepository;
 
 @ExtendWith(MockitoExtension.class)

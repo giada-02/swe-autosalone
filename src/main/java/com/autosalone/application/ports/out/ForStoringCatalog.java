@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.models.catalog.PurchasableItem;
+import com.autosalone.domain.models.catalog.PurchasableItem;
 
 public interface ForStoringCatalog {
 

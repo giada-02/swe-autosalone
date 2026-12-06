@@ -6,8 +6,8 @@ import java.util.UUID;
 
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.DiscountType;
-import com.autosalone.models.Contract;
-import com.autosalone.models.CustomerSnapshot;
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.CustomerSnapshot;
 
 public record ContractCustomerResponse(
         UUID id,

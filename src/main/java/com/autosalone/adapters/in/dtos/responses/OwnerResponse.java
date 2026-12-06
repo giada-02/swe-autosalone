@@ -2,7 +2,7 @@ package com.autosalone.adapters.in.dtos.responses;
 
 import java.util.UUID;
 
-import com.autosalone.models.Owner;
+import com.autosalone.domain.models.Owner;
 
 public record OwnerResponse(
         UUID id,

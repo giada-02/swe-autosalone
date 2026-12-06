@@ -3,7 +3,7 @@ package com.autosalone.adapters.in.dtos.responses;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-import com.autosalone.models.Transaction;
+import com.autosalone.domain.models.Transaction;
 
 public record ExpenseResponse(
         UUID id,

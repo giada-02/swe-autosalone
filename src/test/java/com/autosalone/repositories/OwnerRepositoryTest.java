@@ -1,6 +1,5 @@
 package com.autosalone.repositories;
 
-import com.autosalone.models.Owner;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -8,6 +7,8 @@ import jakarta.persistence.Persistence;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import com.autosalone.domain.models.Owner;
 
 import java.util.List;
 import java.util.Optional;

@@ -10,7 +10,7 @@ import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
 import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.Owner;
+import com.autosalone.domain.models.Owner;
 import com.autosalone.repositories.AuthTokenRepository;
 import com.autosalone.repositories.OwnerRepository;
 import com.autosalone.repositories.UserRepository;

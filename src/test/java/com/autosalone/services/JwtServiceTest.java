@@ -6,9 +6,10 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
 import com.autosalone.config.ClockProducer;
-import com.autosalone.models.Customer;
-import com.autosalone.models.Owner;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.Customer;
+import com.autosalone.domain.models.Owner;
+import com.autosalone.domain.models.User;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -8,7 +8,7 @@ import java.util.UUID;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Vehicle;
 
 public interface ForStoringVehicles {
 

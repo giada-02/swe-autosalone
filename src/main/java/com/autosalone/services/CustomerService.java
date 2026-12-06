@@ -10,7 +10,7 @@ import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.Customer;
+import com.autosalone.domain.models.Customer;
 import com.autosalone.repositories.AuthTokenRepository;
 import com.autosalone.repositories.UserRepository;
 import com.autosalone.utils.Utils;

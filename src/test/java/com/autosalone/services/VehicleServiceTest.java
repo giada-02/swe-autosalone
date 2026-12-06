@@ -37,11 +37,11 @@ import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.models.Contract;
-import com.autosalone.models.Deadline;
-import com.autosalone.models.Transaction;
-import com.autosalone.models.Vehicle;
+import com.autosalone.domain.models.Transaction;
+import com.autosalone.domain.models.Vehicle;
 import com.autosalone.repositories.DeadlineRepository;
 import com.autosalone.repositories.TransactionRepository;
 

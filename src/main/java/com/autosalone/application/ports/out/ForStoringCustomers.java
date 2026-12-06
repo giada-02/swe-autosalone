@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.models.Customer;
+import com.autosalone.domain.models.Customer;
 
 public interface ForStoringCustomers {
 

@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.Optional;
 
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.models.AuthToken;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.AuthToken;
+import com.autosalone.domain.models.User;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

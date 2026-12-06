@@ -4,8 +4,8 @@ import java.util.UUID;
 
 import com.autosalone.adapters.in.dtos.requests.PasswordUpdateRequest;
 import com.autosalone.application.exceptions.ForbiddenException;
-import com.autosalone.models.AuthToken;
-import com.autosalone.models.User;
+import com.autosalone.domain.models.AuthToken;
+import com.autosalone.domain.models.User;
 import com.autosalone.services.AuthTokenService;
 import com.autosalone.services.EmailService;
 import com.autosalone.services.UserService;

@@ -1,7 +1,7 @@
 package com.autosalone.repositories;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.models.Customer;
+import com.autosalone.domain.models.Customer;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

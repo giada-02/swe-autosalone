@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.ContractStatus;
-import com.autosalone.models.Contract;
+import com.autosalone.domain.models.Contract;
 
 public interface ForStoringContracts {
 
