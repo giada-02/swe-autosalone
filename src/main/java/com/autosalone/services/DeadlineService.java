@@ -11,10 +11,9 @@ import java.util.stream.Collectors;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.DeadlineJpaRepository;
+import com.autosalone.adapters.out.OwnerJpaRepository;
 import com.autosalone.domain.models.Deadline;
-import com.autosalone.repositories.DeadlineRepository;
-import com.autosalone.repositories.OwnerRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -24,10 +23,10 @@ import jakarta.transaction.Transactional;
 public class DeadlineService {
 
     @Inject
-    private DeadlineRepository deadlineRepository;
+    private DeadlineJpaRepository deadlineRepository;
 
     @Inject
-    private OwnerRepository ownerRepository;
+    private OwnerJpaRepository ownerRepository;
 
     @Inject
     private Clock clock;
@@ -35,8 +34,7 @@ public class DeadlineService {
     // read
 
     public Deadline getDeadlineById(UUID id) {
-        return deadlineRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Deadline not found of id: " + id));
+        return deadlineRepository.getDeadlineById(id);
     }
 
     public List<DeadlineResponse> getDeadlinesByVehicleId(UUID vehicleId, boolean completed, UUID currentUserId,

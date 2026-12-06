@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Owner;
 import com.autosalone.domain.models.User;
@@ -16,18 +17,18 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UserRepositoryTest {
+public class UserJpaRepositoryTest {
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private UserRepository repository;
+    private UserJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
 
-        repository = new UserRepository();
+        repository = new UserJpaRepository();
         repository.em = this.em;
     }
 
@@ -78,6 +79,41 @@ public class UserRepositoryTest {
     public void findById_NotFound() {
         Optional<User> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getUserById_Success() {
+        em.getTransaction().begin();
+
+        Owner owner = new Owner.OwnerBuilder()
+                .setFirstName("Sofia")
+                .setLastName("Rossi")
+                .setEmail("sofia.r@example.com")
+                .setPhoneNumber("333444")
+                .build();
+        repository.save(owner);
+
+        Customer customer = new Customer.CustomerBuilder()
+                .setFirstName("Mario")
+                .setLastName("Rossi")
+                .setEmail("mario@example.com")
+                .setPhoneNumber("123456789")
+                .setResidenceCity("Firenze")
+                .build();
+        repository.save(customer);
+
+        em.getTransaction().commit();
+        em.clear();
+
+        User foundOwner = repository.getUserById(owner.getId());
+        User foundCustomer = repository.getUserById(customer.getId());
+        assertNotNull(foundOwner);
+        assertNotNull(foundCustomer);
+    }
+
+    @Test
+    public void getUserById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getUserById(UUID.randomUUID()));
     }
 
     @Test
@@ -137,6 +173,41 @@ public class UserRepositoryTest {
 
         assertTrue(foundCustomer.isPresent(), "Should find the user by email");
         assertEquals("Mario", foundCustomer.get().getFirstName());
+    }
+
+    @Test
+    public void getUserByEmail_Success() {
+        em.getTransaction().begin();
+
+        Owner owner = new Owner.OwnerBuilder()
+                .setFirstName("Sofia")
+                .setLastName("Rossi")
+                .setEmail("sofia.r@example.com")
+                .setPhoneNumber("333444")
+                .build();
+        repository.save(owner);
+
+        Customer customer = new Customer.CustomerBuilder()
+                .setFirstName("Mario")
+                .setLastName("Rossi")
+                .setEmail("mario@example.com")
+                .setPhoneNumber("123456789")
+                .setResidenceCity("Firenze")
+                .build();
+        repository.save(customer);
+
+        em.getTransaction().commit();
+        em.clear();
+
+        User foundOwner = repository.getUserByEmail(owner.getEmail());
+        User foundCustomer = repository.getUserByEmail(customer.getEmail());
+        assertNotNull(foundOwner);
+        assertNotNull(foundCustomer);
+    }
+
+    @Test
+    public void getUserByEmail_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getUserByEmail("not.found@email.com"));
     }
 
     @Test

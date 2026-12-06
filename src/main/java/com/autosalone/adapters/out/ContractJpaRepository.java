@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.domain.enums.ContractStatus;
@@ -17,7 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class ContractRepository implements ForStoringContracts {
+public class ContractJpaRepository implements ForStoringContracts {
 
     @PersistenceContext
     protected EntityManager em;

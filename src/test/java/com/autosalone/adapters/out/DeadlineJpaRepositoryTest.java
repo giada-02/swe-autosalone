@@ -1,5 +1,6 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Vehicle;
@@ -20,19 +21,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DeadlineRepositoryTest {
+public class DeadlineJpaRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private DeadlineRepository repository;
+    private DeadlineJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new DeadlineRepository();
+        repository = new DeadlineJpaRepository();
         repository.em = this.em;
     }
 
@@ -71,6 +72,25 @@ public class DeadlineRepositoryTest {
     public void findById_NotFound() {
         Optional<Deadline> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getDeadlineById_Success() {
+        em.getTransaction().begin();
+        Vehicle vehicle = persistMockVehicle(true);
+        Deadline deadline = vehicle.addDeadline("Bollo Auto", TODAY.plusMonths(1), Period.ofYears(1), false);
+
+        repository.save(deadline);
+        em.getTransaction().commit();
+        em.clear();
+
+        Deadline found = repository.getDeadlineById(deadline.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getDeadlineById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getDeadlineById(UUID.randomUUID()));
     }
 
     @Test

@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class VehicleRepository implements ForStoringVehicles {
+public class VehicleJpaRepository implements ForStoringVehicles {
 
     @PersistenceContext
     protected EntityManager em;

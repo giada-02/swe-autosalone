@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
@@ -18,19 +18,19 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class AuthTokenRepositoryTest {
+public class AuthTokenJpaRepositoryTest {
 
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private AuthTokenRepository repository;
+    private AuthTokenJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new AuthTokenRepository();
+        repository = new AuthTokenJpaRepository();
         repository.em = this.em;
     }
 

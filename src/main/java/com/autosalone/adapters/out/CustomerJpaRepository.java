@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.domain.models.Customer;
@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CustomerRepository implements ForStoringCustomers {
+public class CustomerJpaRepository implements ForStoringCustomers {
 
     @PersistenceContext
     protected EntityManager em;

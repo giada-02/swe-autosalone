@@ -1,8 +1,9 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import java.time.Instant;
 import java.util.Optional;
 
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
@@ -12,7 +13,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 @ApplicationScoped
-public class AuthTokenRepository {
+public class AuthTokenJpaRepository implements ForStoringAuthTokens {
 
     @PersistenceContext
     protected EntityManager em;

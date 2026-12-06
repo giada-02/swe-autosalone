@@ -14,6 +14,8 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
+import com.autosalone.adapters.out.DeadlineJpaRepository;
+import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.application.ports.out.ForStoringVehicles;
@@ -26,8 +28,6 @@ import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.TransactionFactory;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.repositories.DeadlineRepository;
-import com.autosalone.repositories.TransactionRepository;
 import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -41,10 +41,10 @@ public class VehicleService {
     private ForStoringVehicles vehicleRepository;
 
     @Inject
-    private DeadlineRepository deadlineRepository;
+    private DeadlineJpaRepository deadlineRepository;
 
     @Inject
-    private TransactionRepository transactionRepository;
+    private TransactionJpaRepository transactionRepository;
 
     @Inject
     private ForStoringQuotations quotationRepository;

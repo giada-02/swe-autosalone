@@ -8,7 +8,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,12 +22,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.DeadlineJpaRepository;
+import com.autosalone.adapters.out.OwnerJpaRepository;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.repositories.DeadlineRepository;
-import com.autosalone.repositories.OwnerRepository;
 
 @ExtendWith(MockitoExtension.class)
 class DeadlineServiceTest {
@@ -40,10 +38,10 @@ class DeadlineServiceTest {
             ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private DeadlineRepository deadlineRepository;
+    private DeadlineJpaRepository deadlineRepository;
 
     @Mock
-    private OwnerRepository ownerRepository;
+    private OwnerJpaRepository ownerRepository;
 
     @InjectMocks
     private DeadlineService deadlineService;
@@ -66,18 +64,10 @@ class DeadlineServiceTest {
 
     @Test
     void getDeadlineById_Success() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.of(mockDeadline));
+        when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
         Deadline response = deadlineService.getDeadlineById(deadlineId);
         assertNotNull(response);
         assertEquals(mockDeadline, response);
-    }
-
-    @Test
-    void getDeadlineById_NotFound() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            deadlineService.getDeadlineById(deadlineId);
-        });
     }
 
     @Test
@@ -158,7 +148,7 @@ class DeadlineServiceTest {
 
     @Test
     void completeDeadline_NoRecurrence_SavesOnlyCurrent() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.of(mockDeadline));
+        when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
 
         when(mockDeadline.complete(TODAY, "Tagliando completato")).thenReturn(null);
 
@@ -175,7 +165,7 @@ class DeadlineServiceTest {
 
     @Test
     void completeDeadline_WithRecurrence_SavesBoth() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.of(mockDeadline));
+        when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
 
         Deadline mockNextRecurrence = mock(Deadline.class);
 
@@ -196,7 +186,7 @@ class DeadlineServiceTest {
 
     @Test
     void updateDeadline_Success() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.of(mockDeadline));
+        when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
 
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockDeadline.getId()).thenReturn(deadlineId);
@@ -220,7 +210,7 @@ class DeadlineServiceTest {
 
     @Test
     void deleteDeadline_Success() {
-        when(deadlineRepository.findById(deadlineId)).thenReturn(Optional.of(mockDeadline));
+        when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
         deadlineService.deleteDeadline(deadlineId);
         verify(deadlineRepository).delete(mockDeadline);
     }

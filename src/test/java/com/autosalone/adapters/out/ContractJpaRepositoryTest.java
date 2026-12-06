@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.domain.models.Contract;
 import com.autosalone.domain.models.Customer;
@@ -28,19 +28,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ContractRepositoryTest {
+public class ContractJpaRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private ContractRepository repository;
+    private ContractJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new ContractRepository();
+        repository = new ContractJpaRepository();
         repository.em = this.em;
     }
 

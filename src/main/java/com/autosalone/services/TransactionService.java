@@ -7,12 +7,11 @@ import java.util.UUID;
 
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.TransactionFactory;
-import com.autosalone.repositories.TransactionRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -22,13 +21,12 @@ import jakarta.transaction.Transactional;
 public class TransactionService {
 
     @Inject
-    private TransactionRepository transactionRepository;
+    private TransactionJpaRepository transactionRepository;
 
     // read
 
     public Transaction getTransactionById(UUID id) {
-        return transactionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found of id: " + id));
+        return transactionRepository.getTransactionById(id);
     }
 
     public TransactionResponse getTransactionResponseById(UUID id) {

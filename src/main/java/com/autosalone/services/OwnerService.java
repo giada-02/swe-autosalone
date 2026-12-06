@@ -8,12 +8,11 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
 import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
 import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.AuthTokenJpaRepository;
+import com.autosalone.adapters.out.OwnerJpaRepository;
+import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Owner;
-import com.autosalone.repositories.AuthTokenRepository;
-import com.autosalone.repositories.OwnerRepository;
-import com.autosalone.repositories.UserRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -23,13 +22,13 @@ import jakarta.transaction.Transactional;
 public class OwnerService {
 
     @Inject
-    private OwnerRepository ownerRepository;
+    private OwnerJpaRepository ownerRepository;
 
     @Inject
-    private UserRepository userRepository;
+    private UserJpaRepository userRepository;
 
     @Inject
-    private AuthTokenRepository authTokenRepository;
+    private AuthTokenJpaRepository authTokenRepository;
 
     @Inject
     private Clock clock;
@@ -37,8 +36,7 @@ public class OwnerService {
     // read
 
     public Owner getOwnerById(UUID id) {
-        return ownerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Owner not found of id: " + id));
+        return ownerRepository.getOwnerById(id);
     }
 
     private boolean hasActiveInvitation(Owner owner) {

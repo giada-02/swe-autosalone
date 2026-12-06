@@ -4,14 +4,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.application.exceptions.ForbiddenException;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.exceptions.UnauthorizedException;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Owner;
 import com.autosalone.domain.models.User;
-import com.autosalone.repositories.UserRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -22,7 +21,7 @@ import jakarta.transaction.Transactional;
 public class UserService {
 
     @Inject
-    private UserRepository userRepository;
+    private UserJpaRepository userRepository;
 
     @Inject
     private AuthTokenService authTokenService;
@@ -36,13 +35,11 @@ public class UserService {
     // read
 
     public User getUserById(UUID id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found of id: " + id));
+        return userRepository.getUserById(id);
     }
 
     public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found of email: " + email));
+        return userRepository.getUserByEmail(email);
     }
 
     // write

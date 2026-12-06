@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -8,6 +8,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.models.Owner;
 
 import java.util.List;
@@ -17,18 +18,18 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OwnerRepositoryTest {
+public class OwnerJpaRepositoryTest {
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private OwnerRepository repository;
+    private OwnerJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
 
-        repository = new OwnerRepository();
+        repository = new OwnerJpaRepository();
         repository.em = this.em;
     }
 
@@ -65,6 +66,29 @@ public class OwnerRepositoryTest {
     public void findById_NotFound() {
         Optional<Owner> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getOwnerById_Success() {
+        em.getTransaction().begin();
+        Owner owner = new Owner.OwnerBuilder()
+                .setFirstName("Mario")
+                .setLastName("Rossi")
+                .setEmail("mario@example.com")
+                .setPhoneNumber("123456789")
+                .build();
+
+        repository.save(owner);
+        em.getTransaction().commit();
+        em.clear();
+
+        Owner found = repository.getOwnerById(owner.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getOwnerById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getOwnerById(UUID.randomUUID()));
     }
 
     @Test
@@ -157,56 +181,5 @@ public class OwnerRepositoryTest {
 
         Owner updatedOwner = repository.findById(ownerId).get();
         assertEquals("999999", updatedOwner.getPhoneNumber(), "Phone number should be updated");
-    }
-
-    @Test
-    public void deleteOwner_AttachedEntity_Success() {
-        em.getTransaction().begin();
-        Owner owner = new Owner.OwnerBuilder()
-                .setFirstName("Andrea")
-                .setLastName("Bianchi")
-                .setEmail("andrea.bianchi@example.com")
-                .setPhoneNumber("333111222")
-                .build();
-        repository.save(owner);
-
-        repository.delete(owner); // em.remove(owner)
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Owner> deletedOwner = repository.findById(owner.getId());
-        assertTrue(deletedOwner.isEmpty(), "Should be empty, the owner has been eliminated");
-    }
-
-    @Test
-    public void deleteOwner_DetachedEntity_Success() {
-        em.getTransaction().begin();
-        Owner owner = new Owner.OwnerBuilder()
-                .setFirstName("Chiara")
-                .setLastName("Bianchi")
-                .setEmail("chiara.bianchi@example.com")
-                .setPhoneNumber("333111222")
-                .build();
-
-        repository.save(owner);
-        em.getTransaction().commit();
-
-        UUID ownerId = owner.getId();
-        assertNotNull(ownerId);
-
-        em.clear();
-        em.getTransaction().begin();
-
-        Owner ownerToDelete = repository.findById(ownerId)
-                .orElseThrow(() -> new IllegalStateException("Owner not found"));
-
-        em.clear();
-        repository.delete(ownerToDelete); // em.remove(em.merge(owner))
-
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Owner> deletedOwner = repository.findById(ownerId);
-        assertTrue(deletedOwner.isEmpty(), "Should be empty, the owner has been eliminated");
     }
 }

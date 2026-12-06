@@ -7,7 +7,6 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,12 +18,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.repositories.TransactionRepository;
 
 @ExtendWith(MockitoExtension.class)
 class TransactionServiceTest {
@@ -32,7 +30,7 @@ class TransactionServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     @Mock
-    private TransactionRepository transactionRepository;
+    private TransactionJpaRepository transactionRepository;
 
     @InjectMocks
     private TransactionService transactionService;
@@ -54,34 +52,18 @@ class TransactionServiceTest {
 
     @Test
     void getTransactionById_Success() {
-        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
+        when(transactionRepository.getTransactionById(transactionId)).thenReturn(mockTransaction);
         Transaction result = transactionService.getTransactionById(transactionId);
         assertNotNull(result);
         assertEquals(mockTransaction, result);
     }
 
     @Test
-    void getTransactionById_NotFound() {
-        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            transactionService.getTransactionById(transactionId);
-        });
-    }
-
-    @Test
     void getTransactionResponseById_Success() {
-        when(transactionRepository.findById(transactionId)).thenReturn(Optional.of(mockTransaction));
+        when(transactionRepository.getTransactionById(transactionId)).thenReturn(mockTransaction);
         TransactionResponse transactionResponse = transactionService.getTransactionResponseById(transactionId);
         assertNotNull(transactionResponse);
         assertEquals(TransactionResponse.fromEntity(mockTransaction), transactionResponse);
-    }
-
-    @Test
-    void getTransactionResponseById_NotFound() {
-        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            transactionService.getTransactionResponseById(transactionId);
-        });
     }
 
     @Test

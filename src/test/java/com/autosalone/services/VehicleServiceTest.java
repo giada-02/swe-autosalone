@@ -30,6 +30,8 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
+import com.autosalone.adapters.out.DeadlineJpaRepository;
+import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.application.ports.out.ForStoringVehicles;
@@ -42,8 +44,6 @@ import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.repositories.DeadlineRepository;
-import com.autosalone.repositories.TransactionRepository;
 
 @ExtendWith(MockitoExtension.class)
 class VehicleServiceTest {
@@ -58,10 +58,10 @@ class VehicleServiceTest {
     private ForStoringVehicles vehicleRepository;
 
     @Mock
-    private DeadlineRepository deadlineRepository;
+    private DeadlineJpaRepository deadlineRepository;
 
     @Mock
-    private TransactionRepository transactionRepository;
+    private TransactionJpaRepository transactionRepository;
 
     @Mock
     private ForStoringQuotations quotationRepository;

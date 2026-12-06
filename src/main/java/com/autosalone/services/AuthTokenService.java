@@ -7,11 +7,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Optional;
 
+import com.autosalone.adapters.out.AuthTokenJpaRepository;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
-import com.autosalone.repositories.AuthTokenRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -21,7 +21,7 @@ import jakarta.transaction.Transactional;
 public class AuthTokenService {
 
     @Inject
-    private AuthTokenRepository authTokenRepository;
+    private AuthTokenJpaRepository authTokenRepository;
 
     @Inject
     private Clock clock;

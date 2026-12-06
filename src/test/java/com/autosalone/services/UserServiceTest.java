@@ -19,8 +19,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.application.exceptions.ForbiddenException;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.exceptions.UnauthorizedException;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
@@ -28,7 +28,6 @@ import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Owner;
 import com.autosalone.domain.models.User;
-import com.autosalone.repositories.UserRepository;
 
 import jakarta.security.enterprise.identitystore.PasswordHash;
 
@@ -41,7 +40,7 @@ class UserServiceTest {
     private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private UserRepository userRepository;
+    private UserJpaRepository userRepository;
 
     @Mock
     private AuthTokenService authTokenService;
@@ -67,41 +66,25 @@ class UserServiceTest {
 
     @Test
     void getUserById_Success() {
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
         User result = userService.getUserById(userId);
         assertNotNull(result);
         assertEquals(mockUser, result);
     }
 
     @Test
-    void getUserById_NotFound() {
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            userService.getUserById(userId);
-        });
-    }
-
-    @Test
     void getUserByEmail_Success() {
-        when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserByEmail(email)).thenReturn(mockUser);
         User result = userService.getUserByEmail(email);
         assertNotNull(result);
         assertEquals(mockUser, result);
-    }
-
-    @Test
-    void getUserByEmail_NotFound() {
-        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            userService.getUserByEmail(email);
-        });
     }
 
     // write
 
     @Test
     void updatePassword_Success() {
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
         when(passwordHash.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(true);
@@ -116,7 +99,7 @@ class UserServiceTest {
 
     @Test
     void updatePassword_WrongCurrentPassword_ThrowsForbiddenException() {
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
         when(passwordHash.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(false);
@@ -135,7 +118,7 @@ class UserServiceTest {
         String rawPassword = "password";
         String hashedPassword = "hashed_password";
 
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(passwordHash.generate(any())).thenReturn(hashedPassword);
 
         userService.activateUser(userId, rawPassword);
@@ -147,7 +130,7 @@ class UserServiceTest {
 
     @Test
     void activateUser_WhenAlreadyActive_ThrowsException() {
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("existing_hashed_password");
 
         assertThrows(IllegalStateException.class, () -> {
@@ -160,7 +143,7 @@ class UserServiceTest {
     @Test
     void deactivateUser_Customer_Success() {
         Customer mockCustomer = mock(Customer.class);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockCustomer));
+        when(userRepository.getUserById(userId)).thenReturn(mockCustomer);
 
         userService.deactivateUser(userId);
 
@@ -173,7 +156,7 @@ class UserServiceTest {
     @Test
     void deactivateUser_LastActiveOwner_ThrowsException() {
         Owner mockOwner = mock(Owner.class);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockOwner));
+        when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(true);
         when(userRepository.countActiveOwners()).thenReturn(1l);
 
@@ -187,7 +170,7 @@ class UserServiceTest {
     @Test
     void deactivateUser_OwnerWithOtherActiveOwners_Success() {
         Owner mockOwner = mock(Owner.class);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockOwner));
+        when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(true);
         when(userRepository.countActiveOwners()).thenReturn(2l);
 
@@ -200,7 +183,7 @@ class UserServiceTest {
     @Test
     void deactivateUser_InactiveOwner_SkipsLastOwnerCheck() {
         Owner mockOwner = mock(Owner.class);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockOwner));
+        when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(false);
 
         userService.deactivateUser(userId);
@@ -299,7 +282,7 @@ class UserServiceTest {
     void completeRegistration_Success() {
         String tokenString = "valid_token";
         when(mockUser.getId()).thenReturn(userId);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(mockUser));
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
 
         AuthToken mockToken = mock(AuthToken.class);
         when(mockToken.getUser()).thenReturn(mockUser);

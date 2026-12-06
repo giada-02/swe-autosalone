@@ -22,14 +22,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
 import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
 import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.adapters.out.AuthTokenJpaRepository;
+import com.autosalone.adapters.out.OwnerJpaRepository;
+import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Owner;
-import com.autosalone.repositories.AuthTokenRepository;
-import com.autosalone.repositories.OwnerRepository;
-import com.autosalone.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class OwnerServiceTest {
@@ -40,13 +39,13 @@ class OwnerServiceTest {
     private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private UserRepository userRepository;
+    private UserJpaRepository userRepository;
 
     @Mock
-    private AuthTokenRepository authTokenRepository;
+    private AuthTokenJpaRepository authTokenRepository;
 
     @Mock
-    private OwnerRepository ownerRepository;
+    private OwnerJpaRepository ownerRepository;
 
     @InjectMocks
     private OwnerService ownerService;
@@ -71,23 +70,15 @@ class OwnerServiceTest {
 
     @Test
     void getOwnerById_Success() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         Owner response = ownerService.getOwnerById(ownerId);
         assertNotNull(response);
         assertEquals(mockOwner, response);
     }
 
     @Test
-    void getOwnerById_NotFound() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            ownerService.getOwnerById(ownerId);
-        });
-    }
-
-    @Test
     void getOwnerResponseById_Success() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.getId()).thenReturn(ownerId);
 
@@ -104,7 +95,7 @@ class OwnerServiceTest {
         when(activeToken.isExpired(NOW)).thenReturn(false);
         when(mockOwner.getId()).thenReturn(ownerId);
 
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION))
                 .thenReturn(Optional.of(activeToken));
 
@@ -113,14 +104,6 @@ class OwnerServiceTest {
         assertNotNull(response);
         assertEquals(ownerId, response.id());
         assertTrue(response.hasActiveInvitation());
-    }
-
-    @Test
-    void getOwnerResponseById_NotFound() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            ownerService.getOwnerResponseById(ownerId);
-        });
     }
 
     @Test
@@ -161,7 +144,7 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_Success_SameEmail() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.hasSameEmail(ownerRequest.email())).thenReturn(true);
 
@@ -176,7 +159,7 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_Success_DifferentEmail() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.getEmail()).thenReturn("vecchia.email@example.com");
 
@@ -192,7 +175,7 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_WhenDifferentEmailAlreadyInUse_ThrowsException() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.hasSameEmail(ownerRequest.email())).thenReturn(false);
 
@@ -207,7 +190,7 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_WhenNullEmailForActiveOwner_ThrowsException() {
-        when(ownerRepository.findById(ownerId)).thenReturn(Optional.of(mockOwner));
+        when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.findByUserAndType(mockOwner, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockOwner.isActive()).thenReturn(true);
         ownerRequest = new OwnerRequest(

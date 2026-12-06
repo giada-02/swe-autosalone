@@ -1,5 +1,6 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -25,19 +26,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TransactionRepositoryTest {
+public class TransactionJpaRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private TransactionRepository repository;
+    private TransactionJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new TransactionRepository();
+        repository = new TransactionJpaRepository();
         repository.em = this.em;
     }
 
@@ -69,6 +70,24 @@ public class TransactionRepositoryTest {
     public void findById_NotFound() {
         Optional<Transaction> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getTransactionById_Success() {
+        em.getTransaction().begin();
+        Transaction transaction = TransactionFactory.createGeneralIncome("Vendita", new BigDecimal("500.00"), TODAY);
+
+        repository.save(transaction);
+        em.getTransaction().commit();
+        em.clear();
+
+        Transaction found = repository.getTransactionById(transaction.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getTransactionById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getTransactionById(UUID.randomUUID()));
     }
 
     @Test

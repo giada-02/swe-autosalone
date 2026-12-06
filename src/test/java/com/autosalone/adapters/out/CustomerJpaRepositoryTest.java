@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.models.Customer;
@@ -16,18 +16,18 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CustomerRepositoryTest {
+public class CustomerJpaRepositoryTest {
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private CustomerRepository repository;
+    private CustomerJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
 
-        repository = new CustomerRepository();
+        repository = new CustomerJpaRepository();
         repository.em = this.em;
     }
 

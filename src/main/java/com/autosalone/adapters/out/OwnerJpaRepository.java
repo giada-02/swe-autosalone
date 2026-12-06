@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
@@ -11,19 +11,22 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import com.autosalone.application.ports.out.ForStoringOwners;
 import com.autosalone.domain.models.Owner;
 
 @ApplicationScoped
-public class OwnerRepository {
+public class OwnerJpaRepository implements ForStoringOwners {
 
     @PersistenceContext
     protected EntityManager em;
 
+    @Override
     public Optional<Owner> findById(UUID id) {
         Owner owner = em.find(Owner.class, id);
         return Optional.ofNullable(owner);
     }
 
+    @Override
     public List<Owner> findOwners(Boolean isActive) {
         StringBuilder jpql = new StringBuilder("SELECT o FROM Owner o WHERE 1=1");
 
@@ -39,6 +42,7 @@ public class OwnerRepository {
         return query.getResultList();
     }
 
+    @Override
     public Set<UUID> filterOwnerIds(Set<UUID> userIds) {
         if (userIds == null || userIds.isEmpty())
             return Set.of();
@@ -50,20 +54,13 @@ public class OwnerRepository {
         return new HashSet<>(ownerIds);
     }
 
+    @Override
     public Owner save(Owner owner) {
         if (owner.getId() == null) {
             em.persist(owner);
             return owner;
         } else {
             return em.merge(owner);
-        }
-    }
-
-    public void delete(Owner owner) {
-        if (em.contains(owner)) {
-            em.remove(owner);
-        } else {
-            em.remove(em.merge(owner));
         }
     }
 }

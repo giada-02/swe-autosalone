@@ -1,5 +1,6 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;
@@ -18,16 +19,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class TransactionRepository {
+public class TransactionJpaRepository implements ForStoringTransactions {
 
     @PersistenceContext
     protected EntityManager em;
 
+    @Override
     public Optional<Transaction> findById(UUID id) {
         Transaction transaction = em.find(Transaction.class, id);
         return Optional.ofNullable(transaction);
     }
 
+    @Override
     public List<Transaction> findTransactions(
             LocalDate dateFrom,
             LocalDate dateTo,
@@ -59,6 +62,7 @@ public class TransactionRepository {
         return query.getResultList();
     }
 
+    @Override
     public List<Transaction> findAllExpenses(UUID vehicleId) {
         return em.createQuery("SELECT t FROM Transaction t WHERE t.vehicle.id = :vehicleId ORDER BY t.date DESC",
                 Transaction.class)
@@ -66,6 +70,7 @@ public class TransactionRepository {
                 .getResultList();
     }
 
+    @Override
     public List<Transaction> findAllPayments(UUID contractId) {
         return em.createQuery("SELECT t FROM Transaction t WHERE t.contract.id = :contractId ORDER BY t.date DESC",
                 Transaction.class)
@@ -73,10 +78,12 @@ public class TransactionRepository {
                 .getResultList();
     }
 
+    @Override
     public BigDecimal sumInTransactions(LocalDate dateFrom, LocalDate dateTo) {
         return calculateSum(dateFrom, dateTo, TransactionType.IN);
     }
 
+    @Override
     public BigDecimal sumOutTransactions(LocalDate dateFrom, LocalDate dateTo) {
         return calculateSum(dateFrom, dateTo, TransactionType.OUT);
     }
@@ -107,6 +114,7 @@ public class TransactionRepository {
         return result != null ? result : BigDecimal.ZERO;
     }
 
+    @Override
     public Transaction save(Transaction transaction) {
         if (transaction.getId() == null) {
             em.persist(transaction);
@@ -115,5 +123,4 @@ public class TransactionRepository {
             return em.merge(transaction);
         }
     }
-
 }

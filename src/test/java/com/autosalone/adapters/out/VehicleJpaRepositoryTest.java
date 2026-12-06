@@ -1,4 +1,4 @@
-package com.autosalone.repositories;
+package com.autosalone.adapters.out;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -22,19 +22,19 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class VehicleRepositoryTest {
+public class VehicleJpaRepositoryTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     private EntityManagerFactory emf;
     private EntityManager em;
-    private VehicleRepository repository;
+    private VehicleJpaRepository repository;
 
     @BeforeEach
     public void setUp() {
         emf = Persistence.createEntityManagerFactory("autosalonePU-test");
         em = emf.createEntityManager();
-        repository = new VehicleRepository();
+        repository = new VehicleJpaRepository();
         repository.em = this.em;
     }
 
