@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.adapters.out.TransactionJpaRepository;
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;
@@ -21,7 +21,7 @@ import jakarta.transaction.Transactional;
 public class TransactionService {
 
     @Inject
-    private TransactionJpaRepository transactionRepository;
+    private ForStoringTransactions transactionRepository;
 
     // read
 

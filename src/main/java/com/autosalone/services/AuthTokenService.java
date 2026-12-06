@@ -7,8 +7,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Optional;
 
-import com.autosalone.adapters.out.AuthTokenJpaRepository;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.in.auth_token.ForRemovingTokens;
+import com.autosalone.application.ports.in.auth_token.ForValidatingTokens;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
@@ -18,10 +20,10 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class AuthTokenService {
+public class AuthTokenService implements ForValidatingTokens, ForRemovingTokens {
 
     @Inject
-    private AuthTokenJpaRepository authTokenRepository;
+    private ForStoringAuthTokens authTokenRepository;
 
     @Inject
     private Clock clock;
@@ -92,6 +94,7 @@ public class AuthTokenService {
         return token;
     }
 
+    @Override
     public AuthToken validateToken(String tokenString, TokenType expectedType) {
         Instant now = Instant.now(clock);
 
@@ -109,11 +112,13 @@ public class AuthTokenService {
         return token;
     }
 
+    @Override
     @Transactional
     public void deleteToken(AuthToken token) {
         authTokenRepository.delete(token);
     }
 
+    @Override
     @Transactional
     public int deleteExpiredAuthTokens() {
         Instant now = Instant.now(clock);

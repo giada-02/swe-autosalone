@@ -22,8 +22,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.adapters.out.DeadlineJpaRepository;
-import com.autosalone.adapters.out.OwnerJpaRepository;
+import com.autosalone.application.ports.out.ForStoringDeadlines;
+import com.autosalone.application.ports.out.ForStoringOwners;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Vehicle;
@@ -38,10 +38,10 @@ class DeadlineServiceTest {
             ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private DeadlineJpaRepository deadlineRepository;
+    private ForStoringDeadlines deadlineRepository;
 
     @Mock
-    private OwnerJpaRepository ownerRepository;
+    private ForStoringOwners ownerRepository;
 
     @InjectMocks
     private DeadlineService deadlineService;

@@ -4,9 +4,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
+import com.autosalone.application.ports.in.auth_token.ForRemovingTokens;
+import com.autosalone.application.ports.in.auth_token.ForValidatingTokens;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Owner;
@@ -21,10 +23,13 @@ import jakarta.transaction.Transactional;
 public class UserService {
 
     @Inject
-    private UserJpaRepository userRepository;
+    private ForStoringUsers userRepository;
 
     @Inject
-    private AuthTokenService authTokenService;
+    private ForValidatingTokens authoTokenValidation;
+
+    @Inject
+    private ForRemovingTokens authoTokenRemoval;
 
     @Inject
     private PasswordHash passwordHash;
@@ -119,17 +124,17 @@ public class UserService {
     @Transactional
     public void completeRegistration(String tokenString, String newPassword) {
 
-        AuthToken token = authTokenService.validateToken(tokenString, TokenType.REGISTRATION);
+        AuthToken token = authoTokenValidation.validateToken(tokenString, TokenType.REGISTRATION);
 
         activateUser(token.getUser().getId(), newPassword);
 
-        authTokenService.deleteToken(token);
+        authoTokenRemoval.deleteToken(token);
     }
 
     @Transactional
     public void completePasswordReset(String tokenString, String newPassword) {
         Instant now = Instant.now(clock);
-        AuthToken token = authTokenService.validateToken(tokenString, TokenType.PASSWORD_RESET);
+        AuthToken token = authoTokenValidation.validateToken(tokenString, TokenType.PASSWORD_RESET);
 
         User user = token.getUser();
         String hashedPassword = passwordHash.generate(newPassword.toCharArray());
@@ -137,6 +142,6 @@ public class UserService {
         user.invalidateTokens(now);
         userRepository.save(user);
 
-        authTokenService.deleteToken(token);
+        authoTokenRemoval.deleteToken(token);
     }
 }

@@ -30,10 +30,10 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
-import com.autosalone.adapters.out.DeadlineJpaRepository;
-import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.application.ports.out.ForStoringContracts;
+import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
@@ -58,10 +58,10 @@ class VehicleServiceTest {
     private ForStoringVehicles vehicleRepository;
 
     @Mock
-    private DeadlineJpaRepository deadlineRepository;
+    private ForStoringDeadlines deadlineRepository;
 
     @Mock
-    private TransactionJpaRepository transactionRepository;
+    private ForStoringTransactions transactionRepository;
 
     @Mock
     private ForStoringQuotations quotationRepository;

@@ -22,9 +22,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.adapters.out.AuthTokenJpaRepository;
-import com.autosalone.adapters.out.UserJpaRepository;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.application.ports.out.ForStoringCustomers;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
@@ -39,13 +39,13 @@ class CustomerServiceTest {
     private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private UserJpaRepository userRepository;
-
-    @Mock
-    private AuthTokenJpaRepository authTokenRepository;
-
-    @Mock
     private ForStoringCustomers customerRepository;
+
+    @Mock
+    private ForStoringUsers userRepository;
+
+    @Mock
+    private ForStoringAuthTokens authTokenRepository;
 
     @InjectMocks
     private CustomerService customerService;

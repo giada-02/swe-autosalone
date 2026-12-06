@@ -8,9 +8,9 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.adapters.out.AuthTokenJpaRepository;
-import com.autosalone.adapters.out.UserJpaRepository;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.application.ports.out.ForStoringCustomers;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.utils.Utils;
@@ -26,10 +26,10 @@ public class CustomerService {
     private ForStoringCustomers customerRepository;
 
     @Inject
-    private UserJpaRepository userRepository;
+    private ForStoringUsers userRepository;
 
     @Inject
-    private AuthTokenJpaRepository authTokenRepository;
+    private ForStoringAuthTokens authTokenRepository;
 
     @Inject
     private Clock clock;

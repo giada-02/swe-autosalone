@@ -8,9 +8,9 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
 import com.autosalone.adapters.in.dtos.responses.OwnerListResponse;
 import com.autosalone.adapters.in.dtos.responses.OwnerResponse;
-import com.autosalone.adapters.out.AuthTokenJpaRepository;
-import com.autosalone.adapters.out.OwnerJpaRepository;
-import com.autosalone.adapters.out.UserJpaRepository;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
+import com.autosalone.application.ports.out.ForStoringOwners;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Owner;
 
@@ -22,13 +22,13 @@ import jakarta.transaction.Transactional;
 public class OwnerService {
 
     @Inject
-    private OwnerJpaRepository ownerRepository;
+    private ForStoringOwners ownerRepository;
 
     @Inject
-    private UserJpaRepository userRepository;
+    private ForStoringUsers userRepository;
 
     @Inject
-    private AuthTokenJpaRepository authTokenRepository;
+    private ForStoringAuthTokens authTokenRepository;
 
     @Inject
     private Clock clock;

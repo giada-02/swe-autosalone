@@ -12,12 +12,12 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.ports.out.ForStoringCatalog;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -43,7 +43,7 @@ public class ContractService {
     private ForStoringContracts contractRepository;
 
     @Inject
-    private TransactionJpaRepository transactionRepository;
+    private ForStoringTransactions transactionRepository;
 
     @Inject
     private ForStoringQuotations quotationRepository;

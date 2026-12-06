@@ -19,9 +19,11 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.out.UserJpaRepository;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
+import com.autosalone.application.ports.in.auth_token.ForRemovingTokens;
+import com.autosalone.application.ports.in.auth_token.ForValidatingTokens;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
@@ -40,10 +42,13 @@ class UserServiceTest {
     private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private UserJpaRepository userRepository;
+    private ForStoringUsers userRepository;
 
     @Mock
-    private AuthTokenService authTokenService;
+    private ForValidatingTokens authoTokenValidation;
+
+    @Mock
+    private ForRemovingTokens authoTokenRemoval;
 
     @Mock
     private PasswordHash passwordHash;
@@ -287,16 +292,16 @@ class UserServiceTest {
         AuthToken mockToken = mock(AuthToken.class);
         when(mockToken.getUser()).thenReturn(mockUser);
 
-        when(authTokenService.validateToken(tokenString, TokenType.REGISTRATION)).thenReturn(mockToken);
+        when(authoTokenValidation.validateToken(tokenString, TokenType.REGISTRATION)).thenReturn(mockToken);
         when(passwordHash.generate(any(char[].class))).thenReturn("hashed_password!");
 
         userService.completeRegistration(tokenString, "new_password");
 
-        verify(authTokenService).validateToken(tokenString, TokenType.REGISTRATION);
+        verify(authoTokenValidation).validateToken(tokenString, TokenType.REGISTRATION);
         verify(mockUser).setPassword(anyString());
         verify(mockUser).activate();
         verify(userRepository).save(mockUser);
-        verify(authTokenService).deleteToken(mockToken);
+        verify(authoTokenRemoval).deleteToken(mockToken);
     }
 
     @Test
@@ -306,15 +311,15 @@ class UserServiceTest {
         AuthToken mockToken = mock(AuthToken.class);
         when(mockToken.getUser()).thenReturn(mockUser);
 
-        when(authTokenService.validateToken(tokenString, TokenType.PASSWORD_RESET)).thenReturn(mockToken);
+        when(authoTokenValidation.validateToken(tokenString, TokenType.PASSWORD_RESET)).thenReturn(mockToken);
         when(passwordHash.generate(any(char[].class))).thenReturn("hashed_password");
 
         userService.completePasswordReset(tokenString, "new_password");
 
-        verify(authTokenService).validateToken(tokenString, TokenType.PASSWORD_RESET);
+        verify(authoTokenValidation).validateToken(tokenString, TokenType.PASSWORD_RESET);
         verify(mockUser).setPassword(anyString());
         verify(mockUser).invalidateTokens(NOW);
         verify(userRepository).save(mockUser);
-        verify(authTokenService).deleteToken(mockToken);
+        verify(authoTokenRemoval).deleteToken(mockToken);
     }
 }

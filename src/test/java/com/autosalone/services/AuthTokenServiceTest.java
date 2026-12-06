@@ -23,8 +23,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.out.AuthTokenJpaRepository;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
@@ -39,7 +39,7 @@ class AuthTokenServiceTest {
     private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private AuthTokenJpaRepository tokenRepository;
+    private ForStoringAuthTokens tokenRepository;
 
     @InjectMocks
     private AuthTokenService authTokenService;

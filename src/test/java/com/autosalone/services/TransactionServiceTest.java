@@ -18,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.adapters.out.TransactionJpaRepository;
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;
@@ -30,7 +30,7 @@ class TransactionServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
     @Mock
-    private TransactionJpaRepository transactionRepository;
+    private ForStoringTransactions transactionRepository;
 
     @InjectMocks
     private TransactionService transactionService;

@@ -11,8 +11,8 @@ import java.util.stream.Collectors;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.adapters.out.DeadlineJpaRepository;
-import com.autosalone.adapters.out.OwnerJpaRepository;
+import com.autosalone.application.ports.out.ForStoringDeadlines;
+import com.autosalone.application.ports.out.ForStoringOwners;
 import com.autosalone.domain.models.Deadline;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -23,10 +23,10 @@ import jakarta.transaction.Transactional;
 public class DeadlineService {
 
     @Inject
-    private DeadlineJpaRepository deadlineRepository;
+    private ForStoringDeadlines deadlineRepository;
 
     @Inject
-    private OwnerJpaRepository ownerRepository;
+    private ForStoringOwners ownerRepository;
 
     @Inject
     private Clock clock;

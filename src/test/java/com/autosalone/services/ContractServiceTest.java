@@ -24,12 +24,12 @@ import com.autosalone.adapters.in.dtos.requests.ContractUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
-import com.autosalone.adapters.out.TransactionJpaRepository;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.ports.out.ForStoringCatalog;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -52,10 +52,10 @@ class ContractServiceTest {
             ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private TransactionJpaRepository transactionRepository;
+    private ForStoringContracts contractRepository;
 
     @Mock
-    private ForStoringContracts contractRepository;
+    private ForStoringTransactions transactionRepository;
 
     @Mock
     private ForStoringQuotations quotationRepository;
