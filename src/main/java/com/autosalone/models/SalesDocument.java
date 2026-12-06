@@ -274,7 +274,7 @@ public abstract class SalesDocument extends AuditableEntity {
     }
 
     public void setPublicNotes(String publicNotes) {
-        String normalizedPublicNotes = TextNormalizer.normalizeText(publicNotes);
+        String normalizedPublicNotes = TextNormalizer.normalize(publicNotes);
         if (Objects.equals(this.publicNotes, normalizedPublicNotes))
             return;
         validateIsEditable();
@@ -282,7 +282,7 @@ public abstract class SalesDocument extends AuditableEntity {
     }
 
     public void setInternalNotes(String internalNotes) {
-        String normalizedInternalNotes = TextNormalizer.normalizeText(internalNotes);
+        String normalizedInternalNotes = TextNormalizer.normalize(internalNotes);
         if (Objects.equals(this.internalNotes, normalizedInternalNotes))
             return;
         this.internalNotes = normalizedInternalNotes;

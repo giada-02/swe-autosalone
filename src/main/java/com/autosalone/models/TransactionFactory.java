@@ -57,7 +57,7 @@ public class TransactionFactory {
     }
 
     private static String getFormattedReason(String reason, String description) {
-        String cleanDescription = TextNormalizer.normalizeText(description);
+        String cleanDescription = TextNormalizer.normalize(description);
         if (cleanDescription != null)
             return reason + ": " + cleanDescription;
         return reason;

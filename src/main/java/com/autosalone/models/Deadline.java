@@ -151,7 +151,7 @@ public class Deadline extends AuditableEntity {
 
         this.isCompleted = true;
         this.completionDate = actualCompletionDate;
-        this.notes = TextNormalizer.normalizeText(notes);
+        this.notes = TextNormalizer.normalize(notes);
 
         if (this.recurrence == null) {
             return null; // scadenza singola, non si ripete

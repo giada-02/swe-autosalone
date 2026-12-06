@@ -32,7 +32,7 @@ public abstract class PurchasableItem extends AuditableEntity {
 
     public PurchasableItem(String name, String description) {
         this.name = requireName(name);
-        this.description = TextNormalizer.normalizeText(description);
+        this.description = TextNormalizer.normalize(description);
     }
 
     // getters
@@ -67,7 +67,7 @@ public abstract class PurchasableItem extends AuditableEntity {
     }
 
     public void setDescription(String description) {
-        String normalizedDescription = TextNormalizer.normalizeText(description);
+        String normalizedDescription = TextNormalizer.normalize(description);
         if (Objects.equals(this.description, normalizedDescription))
             return;
 
@@ -82,8 +82,8 @@ public abstract class PurchasableItem extends AuditableEntity {
     }
 
     public boolean hasSameDetails(String name, String description) {
-        return Objects.equals(this.name, TextNormalizer.normalizeText(name))
-                && Objects.equals(this.description, TextNormalizer.normalizeText(description));
+        return Objects.equals(this.name, TextNormalizer.normalize(name))
+                && Objects.equals(this.description, TextNormalizer.normalize(description));
     }
 
     // validation and normalization

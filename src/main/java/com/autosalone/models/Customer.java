@@ -33,10 +33,10 @@ public class Customer extends User {
 
     private Customer(CustomerBuilder builder) {
         super(builder);
-        this.residenceCity = TextNormalizer.normalizeText(builder.residenceCity);
-        this.zipCode = TextNormalizer.normalizeText(builder.zipCode);
+        this.residenceCity = TextNormalizer.normalize(builder.residenceCity);
+        this.zipCode = TextNormalizer.normalize(builder.zipCode);
         this.fiscalCode = normalizeFiscalCode(builder.fiscalCode);
-        this.vatNumber = TextNormalizer.normalizeText(builder.vatNumber);
+        this.vatNumber = TextNormalizer.normalize(builder.vatNumber);
     }
 
     // getters
@@ -58,11 +58,11 @@ public class Customer extends User {
 
     // setters
     public void setResidenceCity(String residenceCity) {
-        this.residenceCity = TextNormalizer.normalizeText(residenceCity);
+        this.residenceCity = TextNormalizer.normalize(residenceCity);
     }
 
     public void setZipCode(String zipCode) {
-        this.zipCode = TextNormalizer.normalizeText(zipCode);
+        this.zipCode = TextNormalizer.normalize(zipCode);
     }
 
     public void setFiscalCode(String fiscalCode) {
@@ -70,7 +70,7 @@ public class Customer extends User {
     }
 
     public void setVatNumber(String vatNumber) {
-        this.vatNumber = TextNormalizer.normalizeText(vatNumber);
+        this.vatNumber = TextNormalizer.normalize(vatNumber);
     }
 
     // builder
