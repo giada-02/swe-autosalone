@@ -8,6 +8,8 @@ import java.util.Base64;
 import java.util.Optional;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.in.auth_token.ForCreatingPasswordResetToken;
+import com.autosalone.application.ports.in.auth_token.ForCreatingRegistrationTokens;
 import com.autosalone.application.ports.in.auth_token.ForRemovingTokens;
 import com.autosalone.application.ports.in.auth_token.ForValidatingTokens;
 import com.autosalone.application.ports.out.ForStoringAuthTokens;
@@ -20,7 +22,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class AuthTokenService implements ForValidatingTokens, ForRemovingTokens {
+public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreatingPasswordResetToken,
+        ForValidatingTokens, ForRemovingTokens {
 
     @Inject
     private ForStoringAuthTokens authTokenRepository;
@@ -32,6 +35,7 @@ public class AuthTokenService implements ForValidatingTokens, ForRemovingTokens 
     private static final int RESET_TOKEN_EXPIRATION_HOURS = 2;
     private static final int COOLDOWN_MINUTES = 5;
 
+    @Override
     @Transactional
     public AuthToken createRegistrationToken(User user) {
         Instant now = Instant.now(clock);
@@ -65,6 +69,7 @@ public class AuthTokenService implements ForValidatingTokens, ForRemovingTokens 
         return token;
     }
 
+    @Override
     @Transactional
     public AuthToken createPasswordResetToken(User user) {
         Instant now = Instant.now(clock);
