@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.exceptions.ForbiddenException;
+import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.services.CustomerService;
 
 import jakarta.ws.rs.core.Response;

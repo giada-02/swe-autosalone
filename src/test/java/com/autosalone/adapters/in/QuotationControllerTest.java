@@ -32,6 +32,7 @@ import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
+import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
@@ -41,7 +42,6 @@ import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ExpirationPolicy;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.models.Customer;
 
 import jakarta.ws.rs.core.Response;

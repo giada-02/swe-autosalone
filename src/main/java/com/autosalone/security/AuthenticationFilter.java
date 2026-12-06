@@ -3,7 +3,7 @@ package com.autosalone.security;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
-import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.models.User;
 import com.autosalone.services.JwtService;
 import com.autosalone.services.UserService;

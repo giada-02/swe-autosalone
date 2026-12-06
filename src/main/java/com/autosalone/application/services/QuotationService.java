@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.QuotationUpdateInput;
 import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
@@ -23,7 +24,6 @@ import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Vehicle;

@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Deadline;
 import com.autosalone.repositories.DeadlineRepository;
 import com.autosalone.repositories.OwnerRepository;

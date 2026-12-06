@@ -23,9 +23,9 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;
 import com.autosalone.repositories.AuthTokenRepository;

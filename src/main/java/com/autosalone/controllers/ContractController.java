@@ -15,8 +15,8 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
+import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.domain.enums.ContractStatus;
-import com.autosalone.exceptions.ForbiddenException;
 import com.autosalone.services.ContractService;
 import com.autosalone.utils.Utils;
 

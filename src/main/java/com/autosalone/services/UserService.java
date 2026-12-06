@@ -4,10 +4,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.UnauthorizedException;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.exceptions.ForbiddenException;
-import com.autosalone.exceptions.ResourceNotFoundException;
-import com.autosalone.exceptions.UnauthorizedException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.Owner;
 import com.autosalone.models.User;

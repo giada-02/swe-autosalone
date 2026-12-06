@@ -1,7 +1,7 @@
 package com.autosalone.exceptions.mappers;
 
 import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
-import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;

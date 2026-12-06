@@ -7,8 +7,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Optional;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.User;
 import com.autosalone.repositories.AuthTokenRepository;

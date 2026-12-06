@@ -1,7 +1,7 @@
 package com.autosalone.application.ports.out;
 
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.QuotationStatus;
 
 import java.time.LocalDate;

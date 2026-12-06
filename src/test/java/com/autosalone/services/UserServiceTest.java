@@ -19,11 +19,11 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.exceptions.UnauthorizedException;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.exceptions.ForbiddenException;
-import com.autosalone.exceptions.ResourceNotFoundException;
-import com.autosalone.exceptions.UnauthorizedException;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.Customer;
 import com.autosalone.models.Owner;
