@@ -1,8 +1,10 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,8 +23,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
 import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
 import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
+import com.autosalone.application.ports.in.catalog.ForGettingCatalogItems;
+import com.autosalone.application.ports.in.catalog.ForManagingCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
-import com.autosalone.services.CatalogService;
+import com.autosalone.domain.models.catalog.Accessory;
+import com.autosalone.domain.models.catalog.AccessoryPackage;
 
 import jakarta.ws.rs.core.Response;
 
@@ -30,7 +35,10 @@ import jakarta.ws.rs.core.Response;
 class CatalogControllerTest {
 
     @Mock
-    private CatalogService catalogService;
+    private ForGettingCatalogItems catalogQueries;
+
+    @Mock
+    private ForManagingCatalogItems catalogManagement;
 
     @InjectMocks
     private CatalogController catalogController;
@@ -39,8 +47,8 @@ class CatalogControllerTest {
     private UUID accessoryPackageId;
     private AccessoryRequest accessoryRequest;
     private AccessoryPackageRequest accessoryPackageRequest;
-    private CatalogItemResponse accessoryResponse;
-    private CatalogItemResponse accessoryPackageResponse;
+    private Accessory accessory;
+    private AccessoryPackage accessoryPackage;
 
     @BeforeEach
     void setUp() {
@@ -48,92 +56,94 @@ class CatalogControllerTest {
         accessoryPackageId = UUID.randomUUID();
         accessoryRequest = new AccessoryRequest("Accessorio", null, new BigDecimal("50.00"));
         accessoryPackageRequest = new AccessoryPackageRequest("Pacchetto", "Descrizione", null);
-        accessoryResponse = new CatalogItemResponse(accessoryId, CatalogItemType.ACCESSORY, "Accessorio", null,
-                new BigDecimal("50.00"), false, null);
-        accessoryPackageResponse = new CatalogItemResponse(accessoryPackageId, CatalogItemType.PACKAGE, "Pacchetto",
-                "Descrizione", null, false, null);
+        accessory = mock(Accessory.class);
+        accessoryPackage = mock(AccessoryPackage.class);
     }
 
     @Test
     void getCatalogItems_Returns200AndList() {
-        when(catalogService.getPurchasableItems(null, false, CatalogItemType.ACCESSORY))
-                .thenReturn(List.of(accessoryResponse));
+        when(catalogQueries.getPurchasableItems(null, false, CatalogItemType.ACCESSORY))
+                .thenReturn(List.of(accessory));
 
         Response response = catalogController.getCatalogItems(null, false, CatalogItemType.ACCESSORY);
 
         assertEquals(200, response.getStatus());
-        assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(catalogService).getPurchasableItems(null, false, CatalogItemType.ACCESSORY);
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(CatalogItemResponse.class, body.get(0));
+
+        verify(catalogQueries).getPurchasableItems(null, false, CatalogItemType.ACCESSORY);
     }
 
     @Test
     void getCatalogItemById_Returns200AndItem() {
-        when(catalogService.getItemResponseById(accessoryId)).thenReturn(accessoryResponse);
+        when(catalogQueries.getItemById(accessoryId)).thenReturn(accessory);
 
         Response response = catalogController.getCatalogItemById(accessoryId);
 
         assertEquals(200, response.getStatus());
-        assertEquals(accessoryResponse, response.getEntity());
-        verify(catalogService).getItemResponseById(accessoryId);
+        assertInstanceOf(CatalogItemResponse.class, response.getEntity());
+        verify(catalogQueries).getItemById(accessoryId);
     }
 
     // accessory
 
     @Test
     void addAccessory_Returns201AndLocationHeaderWithBody() {
-        when(catalogService.addAccessory(accessoryRequest)).thenReturn(accessoryResponse);
+        when(catalogManagement.addAccessory(accessoryRequest.name(), accessoryRequest.description(),
+                accessoryRequest.basePrice())).thenReturn(accessory);
+        when(accessory.getId()).thenReturn(accessoryId);
 
         Response response = catalogController.addAccessory(accessoryRequest);
 
         assertEquals(201, response.getStatus());
-
         URI location = response.getLocation();
         assertNotNull(location);
         assertTrue(location.toString().endsWith("/catalog/" + accessoryId));
-
-        assertEquals(accessoryResponse, response.getEntity());
     }
 
     @Test
     void updateAccessory_Returns200AndUpdatedAccessory() {
-        when(catalogService.updateAccessory(accessoryId, accessoryRequest)).thenReturn(accessoryResponse);
+        when(catalogManagement.updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
+                accessoryRequest.basePrice())).thenReturn(accessory);
 
         Response response = catalogController.updateAccessory(accessoryId, accessoryRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(accessoryResponse, response.getEntity());
-        verify(catalogService).updateAccessory(accessoryId, accessoryRequest);
+        verify(catalogManagement).updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
+                accessoryRequest.basePrice());
     }
 
     // accessory package
 
     @Test
     void addAccessoryPackage_Returns201AndLocationHeaderWithBody() {
-        when(catalogService.addAccessoryPackage(accessoryPackageRequest))
-                .thenReturn(accessoryPackageResponse);
+        when(catalogManagement.addAccessoryPackage(accessoryPackageRequest.name(),
+                accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds()))
+                .thenReturn(accessoryPackage);
+        when(accessoryPackage.getId()).thenReturn(accessoryPackageId);
 
         Response response = catalogController.addAccessoryPackage(accessoryPackageRequest);
 
         assertEquals(201, response.getStatus());
-
         URI location = response.getLocation();
         assertNotNull(location);
         assertTrue(location.toString().endsWith("/catalog/" + accessoryPackageId));
-
-        assertEquals(accessoryPackageResponse, response.getEntity());
     }
 
     @Test
     void updateAccessoryPackage_Returns200AndUpdatedAccessoryPackage() {
-        when(catalogService.updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest))
-                .thenReturn(accessoryPackageResponse);
+        when(catalogManagement.updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
+                accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds()))
+                .thenReturn(accessoryPackage);
 
         Response response = catalogController.updateAccessoryPackage(accessoryPackageId,
                 accessoryPackageRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(accessoryPackageResponse, response.getEntity());
-        verify(catalogService).updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest);
+        verify(catalogManagement).updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
+                accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds());
     }
 
     @Test
@@ -141,6 +151,6 @@ class CatalogControllerTest {
         Response response = catalogController.removeCatalogItem(accessoryId);
 
         assertEquals(204, response.getStatus());
-        verify(catalogService).removePurchasableItem(accessoryId);
+        verify(catalogManagement).removePurchasableItem(accessoryId);
     }
 }

@@ -25,7 +25,7 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
@@ -67,7 +67,7 @@ class ContractServiceTest {
     private ForStoringCustomers customerRepository;
 
     @Mock
-    private ForStoringCatalog catalogRepository;
+    private ForStoringCatalogItems catalogRepository;
 
     @InjectMocks
     private ContractService contractService;

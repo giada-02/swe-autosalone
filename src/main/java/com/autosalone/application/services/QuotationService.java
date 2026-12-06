@@ -16,7 +16,7 @@ import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
@@ -52,7 +52,7 @@ public class QuotationService
     private ForStoringCustomers customerRepository;
 
     @Inject
-    private ForStoringCatalog catalogRepository;
+    private ForStoringCatalogItems catalogRepository;
 
     @Inject
     private Clock clock;

@@ -1,6 +1,6 @@
 package com.autosalone.adapters.out;
 
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.domain.models.catalog.PurchasableItem;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CatalogJpaRepository implements ForStoringCatalog {
+public class CatalogJpaRepository implements ForStoringCatalogItems {
 
     @PersistenceContext
     protected EntityManager em;

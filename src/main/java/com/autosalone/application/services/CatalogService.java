@@ -1,16 +1,16 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
-import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
-import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.in.catalog.ForGettingCatalogItems;
+import com.autosalone.application.ports.in.catalog.ForManagingCatalogItems;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;
@@ -23,88 +23,88 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class CatalogService {
+public class CatalogService implements ForGettingCatalogItems, ForManagingCatalogItems {
 
     @Inject
-    private ForStoringCatalog catalogRepository;
+    private ForStoringCatalogItems catalogRepository;
 
     // read
 
+    @Override
     public PurchasableItem getItemById(UUID id) {
         return catalogRepository.getItemById(id);
     }
 
-    public CatalogItemResponse getItemResponseById(UUID id) {
-        PurchasableItem item = getItemById(id);
-        return CatalogItemResponse.fromEntity(item);
-    }
-
-    public List<CatalogItemResponse> getPurchasableItems(String keyword, Boolean isArchived,
+    @Override
+    public List<PurchasableItem> getPurchasableItems(String keyword, Boolean isArchived,
             CatalogItemType itemType) {
         String sanitizedKeyword = Utils.sanitizeLikeKeyword(keyword);
         Class<? extends PurchasableItem> entityClass = itemType != null ? itemType.getEntityClass() : null;
-        return catalogRepository.findPurchasableItems(sanitizedKeyword, isArchived, entityClass).stream()
-                .map(CatalogItemResponse::fromEntity).toList();
+        return catalogRepository.findPurchasableItems(sanitizedKeyword, isArchived, entityClass);
     }
 
     // write
 
     // accessory
 
+    @Override
     @Transactional
-    public CatalogItemResponse addAccessory(AccessoryRequest request) {
-        Accessory accessory = new Accessory(request.name(), request.description(), request.basePrice());
+    public PurchasableItem addAccessory(String name, String description, BigDecimal basePrice) {
+        Accessory accessory = new Accessory(name, description, basePrice);
         catalogRepository.save(accessory);
-        return CatalogItemResponse.fromEntity(accessory);
+        return accessory;
     }
 
+    @Override
     @Transactional
-    public CatalogItemResponse updateAccessory(UUID accessoryId, AccessoryRequest request) {
+    public PurchasableItem updateAccessory(UUID accessoryId, String name, String description, BigDecimal basePrice) {
         PurchasableItem item = getItemById(accessoryId);
 
         if (!(item instanceof Accessory accessory)) {
             throw new ResourceNotFoundException("This id does not belong to an accessory: " + accessoryId);
         }
 
-        if (catalogRepository.isItemInUse(accessoryId)
-                && !accessory.hasSameDetails(request.name(), request.description())) {
+        if (catalogRepository.isItemInUse(accessoryId) && !accessory.hasSameDetails(name, description)) {
             throw new IllegalStateException(
                     "Cannot change the name or description of an accessory in use. You can only update its base price.");
         }
 
-        accessory.setName(request.name());
-        accessory.setDescription(request.description());
-        accessory.setBasePrice(request.basePrice());
+        accessory.setName(name);
+        accessory.setDescription(description);
+        accessory.setBasePrice(basePrice);
 
         catalogRepository.save(accessory);
-        return CatalogItemResponse.fromEntity(accessory);
+        return accessory;
     }
 
     // accessory package
 
+    @Override
     @Transactional
-    public CatalogItemResponse addAccessoryPackage(AccessoryPackageRequest request) {
-        AccessoryPackage accessoryPackage = new AccessoryPackage(request.name(), request.description());
+    public PurchasableItem addAccessoryPackage(String name, String description, Set<UUID> purchasableItemIds) {
+        AccessoryPackage accessoryPackage = new AccessoryPackage(name, description);
 
-        if (request.purchasableItemIds() == null || request.purchasableItemIds().isEmpty()) {
+        if (purchasableItemIds == null || purchasableItemIds.isEmpty()) {
             catalogRepository.save(accessoryPackage);
-            return CatalogItemResponse.fromEntity(accessoryPackage);
+            return accessoryPackage;
         }
 
         HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(null);
 
-        for (UUID itemId : request.purchasableItemIds()) {
+        for (UUID itemId : purchasableItemIds) {
             PurchasableItem childItem = getItemById(itemId);
             childItem.accept(inspector);
             accessoryPackage.addItem(childItem);
         }
 
         catalogRepository.save(accessoryPackage);
-        return CatalogItemResponse.fromEntity(accessoryPackage);
+        return accessoryPackage;
     }
 
+    @Override
     @Transactional
-    public CatalogItemResponse updateAccessoryPackage(UUID accessoryPackageId, AccessoryPackageRequest request) {
+    public PurchasableItem updateAccessoryPackage(UUID accessoryPackageId, String name, String description,
+            Set<UUID> purchasableItemIds) {
         PurchasableItem item = getItemById(accessoryPackageId);
 
         if (!(item instanceof AccessoryPackage accessoryPackage)) {
@@ -117,11 +117,10 @@ public class CatalogService {
                     "Cannot modify an accessory package that is currently in use in sales documents or other packages. Archive it and create a new one instead.");
         }
 
-        accessoryPackage.setName(request.name());
-        accessoryPackage.setDescription(request.description());
+        accessoryPackage.setName(name);
+        accessoryPackage.setDescription(description);
 
-        Set<UUID> safeNewItemIds = (request.purchasableItemIds() == null) ? Collections.emptySet()
-                : request.purchasableItemIds();
+        Set<UUID> safeNewItemIds = (purchasableItemIds == null) ? Collections.emptySet() : purchasableItemIds;
 
         if (!safeNewItemIds.isEmpty()) {
             HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(accessoryPackageId);
@@ -138,7 +137,7 @@ public class CatalogService {
 
         if (safeNewItemIds.equals(currentItemIds)) {
             catalogRepository.save(accessoryPackage);
-            return CatalogItemResponse.fromEntity(accessoryPackage);
+            return accessoryPackage;
         }
 
         // rimuovere gli elementi che non sono più nella nuova lista
@@ -160,11 +159,12 @@ public class CatalogService {
         }
 
         catalogRepository.save(accessoryPackage);
-        return CatalogItemResponse.fromEntity(accessoryPackage);
+        return accessoryPackage;
     }
 
     // delete
 
+    @Override
     @Transactional
     public void removePurchasableItem(UUID itemId) {
         PurchasableItem item = getItemById(itemId);

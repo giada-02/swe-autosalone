@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -20,11 +20,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
-import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
-import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;
@@ -34,7 +31,7 @@ import com.autosalone.domain.models.catalog.PurchasableItem;
 class CatalogServiceTest {
 
     @Mock
-    private ForStoringCatalog catalogRepository;
+    private ForStoringCatalogItems catalogRepository;
 
     @InjectMocks
     private CatalogService catalogService;
@@ -65,24 +62,11 @@ class CatalogServiceTest {
     }
 
     @Test
-    void getItemResponseById_Success() {
-        doReturn(accessoryId).when(accessory).getId();
-
-        when(catalogRepository.getItemById(accessoryId)).thenReturn(accessory);
-
-        CatalogItemResponse response = catalogService.getItemResponseById(accessoryId);
-
-        assertNotNull(response);
-        assertEquals(accessoryId, response.id());
-        assertEquals("Navigatore", response.name());
-    }
-
-    @Test
     void getPurchasableItems_Success() {
         when(catalogRepository.findPurchasableItems(anyString(), anyBoolean(), any()))
                 .thenReturn(List.of(accessory, accessoryPackage));
 
-        List<CatalogItemResponse> response = catalogService.getPurchasableItems("Nav", false,
+        List<PurchasableItem> response = catalogService.getPurchasableItems("Nav", false,
                 CatalogItemType.ACCESSORY);
 
         assertEquals(2, response.size());
@@ -95,9 +79,7 @@ class CatalogServiceTest {
 
     @Test
     void addAccessory_Success() {
-        AccessoryRequest request = new AccessoryRequest("Tetto Panoramico", null, BigDecimal.valueOf(1200));
-
-        CatalogItemResponse accessory = catalogService.addAccessory(request);
+        PurchasableItem accessory = catalogService.addAccessory("Tetto Panoramico", null, BigDecimal.valueOf(1200));
 
         assertNotNull(accessory);
         verify(catalogRepository).save(any(Accessory.class));
@@ -105,11 +87,9 @@ class CatalogServiceTest {
 
     @Test
     void updateAccessory_Success() {
-        AccessoryRequest request = new AccessoryRequest("Navigatore Pro", "Schermo 12 pollici",
-                BigDecimal.valueOf(800));
         when(catalogRepository.getItemById(accessoryId)).thenReturn(accessory);
 
-        catalogService.updateAccessory(accessoryId, request);
+        catalogService.updateAccessory(accessoryId, "Navigatore Pro", "Schermo 12 pollici", BigDecimal.valueOf(800));
 
         assertEquals("Navigatore Pro", accessory.getName());
         assertEquals("Schermo 12 pollici", accessory.getDescription());
@@ -119,11 +99,10 @@ class CatalogServiceTest {
 
     @Test
     void updateAccessory_WhenItemIsPackage_ThrowsException() {
-        AccessoryRequest request = new AccessoryRequest("Test", null, BigDecimal.TEN);
         when(catalogRepository.getItemById(packageId)).thenReturn(accessoryPackage);
 
         assertThrows(ResourceNotFoundException.class, () -> {
-            catalogService.updateAccessory(packageId, request);
+            catalogService.updateAccessory(packageId, "Test", null, BigDecimal.TEN);
         });
 
         verify(catalogRepository, never()).save(any());
@@ -133,10 +112,9 @@ class CatalogServiceTest {
 
     @Test
     void addAccessoryPackage_Success() {
-        AccessoryPackageRequest request = new AccessoryPackageRequest("Pacchetto Test", null, Set.of(accessoryId));
         when(catalogRepository.getItemById(accessoryId)).thenReturn(accessory);
 
-        CatalogItemResponse response = catalogService.addAccessoryPackage(request);
+        PurchasableItem response = catalogService.addAccessoryPackage("Pacchetto Test", null, Set.of(accessoryId));
 
         assertNotNull(response);
         verify(catalogRepository).save(any(AccessoryPackage.class));
@@ -144,10 +122,9 @@ class CatalogServiceTest {
 
     @Test
     void addAccessoryPackage_WithItems_Success() {
-        AccessoryPackageRequest request = new AccessoryPackageRequest("Pacchetto Test", null, Set.of(accessoryId));
         when(catalogRepository.getItemById(accessoryId)).thenReturn(accessory);
 
-        catalogService.addAccessoryPackage(request);
+        catalogService.addAccessoryPackage("Pacchetto Test", null, Set.of(accessoryId));
 
         ArgumentCaptor<AccessoryPackage> packageCaptor = ArgumentCaptor.forClass(AccessoryPackage.class);
         verify(catalogRepository).save(packageCaptor.capture());
@@ -160,11 +137,10 @@ class CatalogServiceTest {
 
     @Test
     void updateAccessoryPackage_WhenItemIsAccessory_ThrowsException() {
-        AccessoryPackageRequest request = new AccessoryPackageRequest("Test", null, null);
         when(catalogRepository.getItemById(accessoryId)).thenReturn(accessory);
 
         assertThrows(ResourceNotFoundException.class, () -> {
-            catalogService.updateAccessoryPackage(accessoryId, request);
+            catalogService.updateAccessoryPackage(accessoryId, "Test", null, null);
         });
 
         verify(catalogRepository, never()).save(any());
@@ -181,16 +157,12 @@ class CatalogServiceTest {
         Accessory newChild = spy(new Accessory("Nuovo", "Desc", BigDecimal.TEN));
         doReturn(newChildId).when(newChild).getId();
 
-        doReturn(packageId).when(accessoryPackage).getId();
-
         accessoryPackage.getItems().add(oldChild);
 
         when(catalogRepository.getItemById(packageId)).thenReturn(accessoryPackage);
         when(catalogRepository.getItemById(newChildId)).thenReturn(newChild);
 
-        AccessoryPackageRequest request = new AccessoryPackageRequest("Nuovo Pacchetto", null, Set.of(newChildId));
-
-        catalogService.updateAccessoryPackage(packageId, request);
+        catalogService.updateAccessoryPackage(packageId, "Nuovo Pacchetto", null, Set.of(newChildId));
 
         assertEquals("Nuovo Pacchetto", accessoryPackage.getName());
         assertEquals(1, accessoryPackage.getItems().size());
@@ -202,14 +174,12 @@ class CatalogServiceTest {
 
     @Test
     void updateAccessoryPackage_NullOrEmptyList_ClearsThePackage() {
-        AccessoryPackageRequest request = new AccessoryPackageRequest("Pacchetto Vuoto", null, Collections.emptySet());
-
         Accessory child = mock(Accessory.class);
         accessoryPackage.getItems().add(child);
 
         when(catalogRepository.getItemById(packageId)).thenReturn(accessoryPackage);
 
-        catalogService.updateAccessoryPackage(packageId, request);
+        catalogService.updateAccessoryPackage(packageId, "Pacchetto Vuoto", null, Collections.emptySet());
 
         assertEquals("Pacchetto Vuoto", accessoryPackage.getName());
         assertTrue(accessoryPackage.getItems().isEmpty());

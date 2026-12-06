@@ -6,15 +6,9 @@ public class Utils {
     }
 
     public static String sanitizeLikeKeyword(String keyword) {
-        if (keyword == null) {
+        if (keyword == null || keyword.isBlank())
             return null;
-        }
 
-        String trimmed = keyword.trim();
-        if (trimmed.isEmpty()) {
-            return null;
-        }
-
-        return trimmed.replace("%", "\\%").replace("_", "\\_");
+        return keyword.trim().replace("%", "\\%").replace("_", "\\_");
     }
 }

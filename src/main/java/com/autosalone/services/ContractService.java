@@ -13,7 +13,7 @@ import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
@@ -55,7 +55,7 @@ public class ContractService {
     private ForStoringCustomers customerRepository;
 
     @Inject
-    private ForStoringCatalog catalogRepository;
+    private ForStoringCatalogItems catalogRepository;
 
     @Inject
     private Clock clock;

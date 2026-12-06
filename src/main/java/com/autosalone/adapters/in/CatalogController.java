@@ -1,4 +1,4 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import java.net.URI;
 import java.util.List;
@@ -7,8 +7,10 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
 import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
 import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
+import com.autosalone.application.ports.in.catalog.ForGettingCatalogItems;
+import com.autosalone.application.ports.in.catalog.ForManagingCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
-import com.autosalone.services.CatalogService;
+import com.autosalone.domain.models.catalog.PurchasableItem;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -26,7 +28,10 @@ import jakarta.ws.rs.core.Response;
 public class CatalogController {
 
     @Inject
-    private CatalogService catalogService;
+    private ForGettingCatalogItems catalogQueries;
+
+    @Inject
+    private ForManagingCatalogItems catalogManagement;
 
     @GET
     @RolesAllowed("OWNER")
@@ -34,15 +39,15 @@ public class CatalogController {
             @QueryParam("keyword") @Size(max = 50, message = "The keyword must not be over 50 characters") String keyword,
             @QueryParam("isArchived") Boolean isArchived,
             @QueryParam("itemType") CatalogItemType itemType) {
-        List<CatalogItemResponse> items = catalogService.getPurchasableItems(keyword, isArchived, itemType);
-        return Response.ok(items).build(); // 200 OK
+        List<PurchasableItem> items = catalogQueries.getPurchasableItems(keyword, isArchived, itemType);
+        return Response.ok(items.stream().map(CatalogItemResponse::fromEntity).toList()).build(); // 200 OK
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response getCatalogItemById(@PathParam("id") UUID id) {
-        CatalogItemResponse item = catalogService.getItemResponseById(id);
+        CatalogItemResponse item = CatalogItemResponse.fromEntity(catalogQueries.getItemById(id));
         return Response.ok(item).build(); // 200 OK
     }
 
@@ -52,7 +57,8 @@ public class CatalogController {
     @Path("/accessories")
     @RolesAllowed("OWNER")
     public Response addAccessory(@Valid AccessoryRequest request) {
-        CatalogItemResponse accessory = catalogService.addAccessory(request);
+        CatalogItemResponse accessory = CatalogItemResponse
+                .fromEntity(catalogManagement.addAccessory(request.name(), request.description(), request.basePrice()));
 
         URI location = URI.create("/catalog/" + accessory.id());
         return Response.created(location).entity(accessory).build(); // 201 Created
@@ -62,7 +68,8 @@ public class CatalogController {
     @Path("/accessories/{id}")
     @RolesAllowed("OWNER")
     public Response updateAccessory(@PathParam("id") UUID id, @Valid AccessoryRequest request) {
-        CatalogItemResponse accessory = catalogService.updateAccessory(id, request);
+        CatalogItemResponse accessory = CatalogItemResponse.fromEntity(
+                catalogManagement.updateAccessory(id, request.name(), request.description(), request.basePrice()));
         return Response.ok(accessory).build(); // 200 OK
     }
 
@@ -72,7 +79,8 @@ public class CatalogController {
     @Path("/accessory-packages")
     @RolesAllowed("OWNER")
     public Response addAccessoryPackage(@Valid AccessoryPackageRequest request) {
-        CatalogItemResponse accessoryPackage = catalogService.addAccessoryPackage(request);
+        CatalogItemResponse accessoryPackage = CatalogItemResponse.fromEntity(catalogManagement
+                .addAccessoryPackage(request.name(), request.description(), request.purchasableItemIds()));
 
         URI location = URI.create("/catalog/" + accessoryPackage.id());
         return Response.created(location).entity(accessoryPackage).build(); // 201 Created
@@ -82,7 +90,9 @@ public class CatalogController {
     @Path("/accessory-packages/{id}")
     @RolesAllowed("OWNER")
     public Response updateAccessoryPackage(@PathParam("id") UUID id, @Valid AccessoryPackageRequest request) {
-        CatalogItemResponse accessoryPackage = catalogService.updateAccessoryPackage(id, request);
+        CatalogItemResponse accessoryPackage = CatalogItemResponse
+                .fromEntity(catalogManagement.updateAccessoryPackage(id, request.name(), request.description(),
+                        request.purchasableItemIds()));
         return Response.ok(accessoryPackage).build(); // 200 OK
     }
 
@@ -90,7 +100,7 @@ public class CatalogController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response removeCatalogItem(@PathParam("id") UUID id) {
-        catalogService.removePurchasableItem(id);
+        catalogManagement.removePurchasableItem(id);
         return Response.noContent().build(); // 204 No Content
     }
 
