@@ -9,10 +9,10 @@ import java.util.UUID;
 
 import com.autosalone.adapters.in.dtos.requests.GeneralTransactionRequest;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
+import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.services.TransactionService;
-import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -39,8 +39,8 @@ public class TransactionController {
             @QueryParam("type") TransactionType type,
             @QueryParam("sortOrder") @DefaultValue("DESC") SortOrder sortOrder) {
 
-        LocalDate dateFrom = Utils.parseDate(dateFromString);
-        LocalDate dateTo = Utils.parseDate(dateToString);
+        LocalDate dateFrom = DateParser.parseDate(dateFromString);
+        LocalDate dateTo = DateParser.parseDate(dateToString);
         List<TransactionResponse> transactions = transactionService.getTransactions(dateFrom, dateTo, type, sortOrder);
         return Response.ok(transactions).build(); // 200 OK
     }
@@ -60,8 +60,8 @@ public class TransactionController {
             @QueryParam("dateFrom") String dateFromString,
             @QueryParam("dateTo") String dateToString) {
 
-        LocalDate dateFrom = Utils.parseDate(dateFromString);
-        LocalDate dateTo = Utils.parseDate(dateToString);
+        LocalDate dateFrom = DateParser.parseDate(dateFromString);
+        LocalDate dateTo = DateParser.parseDate(dateToString);
 
         BigDecimal incomes = transactionService.getSumOfIncomes(dateFrom, dateTo);
         BigDecimal expenses = transactionService.getSumOfExpenses(dateFrom, dateTo);

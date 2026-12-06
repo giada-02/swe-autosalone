@@ -15,10 +15,10 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
+import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.services.ContractService;
-import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -52,8 +52,8 @@ public class ContractController {
             @QueryParam("customerId") UUID customerId,
             @QueryParam("statusList") List<ContractStatus> statusList) {
 
-        LocalDate dateFrom = Utils.parseDate(dateFromString);
-        LocalDate dateTo = Utils.parseDate(dateToString);
+        LocalDate dateFrom = DateParser.parseDate(dateFromString);
+        LocalDate dateTo = DateParser.parseDate(dateToString);
 
         if (securityContext.isUserInRole("CUSTOMER")) {
             customerId = UUID.fromString(securityContext.getUserPrincipal().getName());

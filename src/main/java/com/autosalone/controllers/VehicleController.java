@@ -16,13 +16,13 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
+import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.services.DeadlineService;
 import com.autosalone.services.TransactionService;
 import com.autosalone.services.VehicleService;
-import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -168,7 +168,7 @@ public class VehicleController {
     public Response generateStandardInspection(
             @PathParam("id") UUID id,
             @QueryParam("lastInspection") String lastInspectionDateString) {
-        LocalDate lastInspection = Utils.parseDate(lastInspectionDateString);
+        LocalDate lastInspection = DateParser.parseDate(lastInspectionDateString);
         DeadlineResponse deadline = vehicleService.generateStandardInspection(id, lastInspection);
         URI location = URI.create("/vehicles/" + id + "/deadlines/" + deadline.id());
         return Response.created(location).entity(deadline).build(); // 201 Created

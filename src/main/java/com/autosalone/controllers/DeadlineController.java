@@ -8,12 +8,12 @@ import com.autosalone.adapters.in.dtos.requests.DeadlineCompletionRequest;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
+import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.models.Deadline;
 import com.autosalone.services.DeadlineService;
 import com.autosalone.services.VehicleService;
-import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -44,7 +44,7 @@ public class DeadlineController {
     @Path("/urgent")
     @RolesAllowed("OWNER")
     public Response getUrgentDeadlines(@QueryParam("upToDate") String upToDateString) {
-        LocalDate upToDate = Utils.parseDate(upToDateString);
+        LocalDate upToDate = DateParser.parseDate(upToDateString);
         List<DeadlineResponse> deadlines = deadlineService.getUrgentDeadlines(upToDate);
         return Response.ok(deadlines).build(); // 200 OK
     }

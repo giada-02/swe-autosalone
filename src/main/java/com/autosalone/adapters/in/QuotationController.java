@@ -12,6 +12,7 @@ import com.autosalone.adapters.in.dtos.requests.QuotationUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.QuotationCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.QuotationResponse;
+import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
@@ -20,7 +21,6 @@ import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.utils.Utils;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -66,8 +66,8 @@ public class QuotationController {
             @QueryParam("customerId") UUID customerId,
             @QueryParam("statusList") List<QuotationStatus> statusList) {
         LocalDate today = LocalDate.now(clock);
-        LocalDate dateFrom = Utils.parseDate(dateFromString);
-        LocalDate dateTo = Utils.parseDate(dateToString);
+        LocalDate dateFrom = DateParser.parseDate(dateFromString);
+        LocalDate dateTo = DateParser.parseDate(dateToString);
 
         if (securityContext.isUserInRole("CUSTOMER")) {
             customerId = UUID.fromString(securityContext.getUserPrincipal().getName());
