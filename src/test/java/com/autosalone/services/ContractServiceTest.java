@@ -174,17 +174,6 @@ class ContractServiceTest {
         verify(contractRepository).findContracts(null, null, null, null, null, null);
     }
 
-    @Test
-    void getVisibleContractsForCustomer_Success() {
-        when(contractRepository.findVisibleContractsByCustomerId(customerId))
-                .thenReturn(List.of(mockContract));
-
-        List<ContractResponse> results = contractService.getVisibleContractsForCustomer(customerId);
-        assertFalse(results.isEmpty());
-        assertEquals(1, results.size());
-        verify(contractRepository).findVisibleContractsByCustomerId(customerId);
-    }
-
     // write
 
     @Test

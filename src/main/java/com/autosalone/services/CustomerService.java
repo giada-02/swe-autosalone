@@ -8,11 +8,10 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.domain.enums.TokenType;
-import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Customer;
 import com.autosalone.repositories.AuthTokenRepository;
-import com.autosalone.repositories.CustomerRepository;
 import com.autosalone.repositories.UserRepository;
 import com.autosalone.utils.Utils;
 
@@ -24,7 +23,7 @@ import jakarta.transaction.Transactional;
 public class CustomerService {
 
     @Inject
-    private CustomerRepository customerRepository;
+    private ForStoringCustomers customerRepository;
 
     @Inject
     private UserRepository userRepository;
@@ -38,8 +37,7 @@ public class CustomerService {
     // read
 
     public Customer getCustomerById(UUID id) {
-        return customerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found of id: " + id));
+        return customerRepository.getCustomerById(id);
     }
 
     private boolean hasActiveInvitation(Customer customer) {

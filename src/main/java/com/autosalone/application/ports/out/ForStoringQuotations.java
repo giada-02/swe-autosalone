@@ -1,6 +1,7 @@
 package com.autosalone.application.ports.out;
 
 import com.autosalone.domain.models.Quotation;
+import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.QuotationStatus;
 
 import java.time.LocalDate;
@@ -11,6 +12,10 @@ import java.util.UUID;
 public interface ForStoringQuotations {
 
     public Optional<Quotation> findById(UUID id);
+
+    public default Quotation getQuotationById(UUID id) {
+        return findById(id).orElseThrow(() -> new ResourceNotFoundException("Quotation not found of id: " + id));
+    }
 
     public List<Quotation> findQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
             UUID customerId, List<QuotationStatus> statusList, LocalDate today);

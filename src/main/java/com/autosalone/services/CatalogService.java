@@ -9,13 +9,13 @@ import java.util.stream.Collectors;
 import com.autosalone.adapters.in.dtos.requests.AccessoryPackageRequest;
 import com.autosalone.adapters.in.dtos.requests.AccessoryRequest;
 import com.autosalone.adapters.in.dtos.responses.CatalogItemResponse;
+import com.autosalone.application.ports.out.ForStoringCatalog;
 import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.catalog.Accessory;
 import com.autosalone.models.catalog.AccessoryPackage;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.catalog.visitors.HierarchyValidationVisitor;
-import com.autosalone.repositories.CatalogRepository;
 import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -26,13 +26,12 @@ import jakarta.transaction.Transactional;
 public class CatalogService {
 
     @Inject
-    private CatalogRepository catalogRepository;
+    private ForStoringCatalog catalogRepository;
 
     // read
 
     public PurchasableItem getItemById(UUID id) {
-        return catalogRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Item not found of id: " + id));
+        return catalogRepository.getItemById(id);
     }
 
     public CatalogItemResponse getItemResponseById(UUID id) {

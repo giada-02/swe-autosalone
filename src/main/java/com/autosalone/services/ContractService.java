@@ -12,8 +12,11 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
-import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringContracts;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
@@ -27,9 +30,7 @@ import com.autosalone.models.Vehicle;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.discounts.DiscountStrategy;
-import com.autosalone.repositories.ContractRepository;
 import com.autosalone.repositories.TransactionRepository;
-import com.autosalone.repositories.VehicleRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -42,23 +43,19 @@ public class ContractService {
     private TransactionRepository transactionRepository;
 
     @Inject
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @Inject
     private ForStoringQuotations quotationRepository;
-    @Inject
-    private ForGettingQuotations quotationQueries;
 
     @Inject
-    private VehicleRepository vehicleRepository;
-    @Inject
-    private VehicleService vehicleService;
+    private ForStoringVehicles vehicleRepository;
 
     @Inject
-    private CustomerService customerService;
+    private ForStoringCustomers customerRepository;
 
     @Inject
-    private CatalogService catalogService;
+    private ForStoringCatalog catalogRepository;
 
     @Inject
     private Clock clock;
@@ -66,8 +63,7 @@ public class ContractService {
     // read
 
     public Contract getContractById(UUID id) {
-        return contractRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Contract not found of id: " + id));
+        return contractRepository.getContractById(id);
     }
 
     public ContractResponse getContractResponseById(UUID id) {
@@ -92,18 +88,13 @@ public class ContractService {
                 .stream().map(ContractCustomerResponse::fromEntity).toList();
     }
 
-    public List<ContractResponse> getVisibleContractsForCustomer(UUID customerId) {
-        return contractRepository.findVisibleContractsByCustomerId(customerId)
-                .stream().map(ContractResponse::fromEntity).toList();
-    }
-
     // write
 
     @Transactional
     public ContractResponse addContract(SalesDocumentCreateRequest request) {
         LocalDate today = LocalDate.now(clock);
-        Vehicle vehicle = vehicleService.getVehicleById(request.vehicleId());
-        Customer customer = customerService.getCustomerById(request.customerId());
+        Vehicle vehicle = vehicleRepository.getVehicleById(request.vehicleId());
+        Customer customer = customerRepository.getCustomerById(request.customerId());
 
         Contract contract = new Contract(vehicle, customer, today);
 
@@ -114,7 +105,7 @@ public class ContractService {
     @Transactional
     public ContractResponse createContractFromQuotation(UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
-        Quotation quotation = quotationQueries.getQuotationById(quotationId);
+        Quotation quotation = quotationRepository.getQuotationById(quotationId);
 
         List<Contract> existingDrafts = contractRepository.findDraftContractsBySourceQuotation(quotationId);
         if (!existingDrafts.isEmpty()) {
@@ -257,7 +248,7 @@ public class ContractService {
             return ContractResponse.fromEntity(contract);
 
         for (UUID itemId : catalogItemIds) {
-            PurchasableItem item = catalogService.getItemById(itemId);
+            PurchasableItem item = catalogRepository.getItemById(itemId);
             AppliedItem appliedItem = new AppliedItem(item);
             contract.addItem(appliedItem);
         }
@@ -316,12 +307,12 @@ public class ContractService {
         contract.setVehicleSellingPriceSnapshot(request.vehicleSellingPrice());
 
         if (!contract.getVehicle().getId().equals(request.vehicleId())) {
-            Vehicle vehicle = vehicleService.getVehicleById(request.vehicleId());
+            Vehicle vehicle = vehicleRepository.getVehicleById(request.vehicleId());
             contract.setVehicle(vehicle);
         }
 
         if (!contract.getCustomer().getId().equals(request.customerId())) {
-            Customer customer = customerService.getCustomerById(request.customerId());
+            Customer customer = customerRepository.getCustomerById(request.customerId());
             contract.setCustomer(customer);
         }
 

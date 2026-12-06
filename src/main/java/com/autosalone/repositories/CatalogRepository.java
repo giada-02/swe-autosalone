@@ -1,5 +1,6 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.ports.out.ForStoringCatalog;
 import com.autosalone.models.catalog.PurchasableItem;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,16 +15,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CatalogRepository {
+public class CatalogRepository implements ForStoringCatalog {
 
     @PersistenceContext
     protected EntityManager em;
 
+    @Override
     public Optional<PurchasableItem> findById(UUID id) {
         PurchasableItem purchasableItem = em.find(PurchasableItem.class, id);
         return Optional.ofNullable(purchasableItem);
     }
 
+    @Override
     public List<PurchasableItem> findPurchasableItems(String keyword, Boolean isArchived,
             Class<? extends PurchasableItem> itemType) {
         StringBuilder jpql = new StringBuilder("SELECT p FROM PurchasableItem p WHERE 1=1");
@@ -52,6 +55,7 @@ public class CatalogRepository {
         return query.getResultList();
     }
 
+    @Override
     public boolean isItemInUse(UUID itemId) {
         long documentCount = em.createQuery(
                 "SELECT COUNT(d) FROM SalesDocument d JOIN d.items i WHERE i.item.id = :itemId", Long.class)
@@ -66,6 +70,7 @@ public class CatalogRepository {
         return documentCount > 0 || packageCount > 0;
     }
 
+    @Override
     public PurchasableItem save(PurchasableItem item) {
         if (item.getId() == null) {
             em.persist(item);
@@ -75,6 +80,7 @@ public class CatalogRepository {
         }
     }
 
+    @Override
     public void delete(PurchasableItem item) {
         if (em.contains(item)) {
             em.remove(item);

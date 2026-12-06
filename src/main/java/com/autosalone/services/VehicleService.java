@@ -14,21 +14,20 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
+import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Quotation;
-import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Contract;
 import com.autosalone.models.Deadline;
 import com.autosalone.models.Transaction;
 import com.autosalone.models.TransactionFactory;
 import com.autosalone.models.Vehicle;
-import com.autosalone.repositories.ContractRepository;
 import com.autosalone.repositories.DeadlineRepository;
 import com.autosalone.repositories.TransactionRepository;
-import com.autosalone.repositories.VehicleRepository;
 import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -39,7 +38,7 @@ import jakarta.transaction.Transactional;
 public class VehicleService {
 
     @Inject
-    private VehicleRepository vehicleRepository;
+    private ForStoringVehicles vehicleRepository;
 
     @Inject
     private DeadlineRepository deadlineRepository;
@@ -51,7 +50,7 @@ public class VehicleService {
     private ForStoringQuotations quotationRepository;
 
     @Inject
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @Inject
     private Clock clock;
@@ -59,8 +58,7 @@ public class VehicleService {
     // read
 
     public Vehicle getVehicleById(UUID id) {
-        return vehicleRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found of id: " + id));
+        return vehicleRepository.getVehicleById(id);
     }
 
     public VehicleResponse getVehicleResponseById(UUID id) {

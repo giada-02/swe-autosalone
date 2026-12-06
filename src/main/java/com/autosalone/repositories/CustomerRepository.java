@@ -1,5 +1,6 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.models.Customer;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,19 +15,19 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class CustomerRepository {
+public class CustomerRepository implements ForStoringCustomers {
 
     @PersistenceContext
     protected EntityManager em;
 
+    @Override
     public Optional<Customer> findById(UUID id) {
         Customer customer = em.find(Customer.class, id);
         return Optional.ofNullable(customer);
     }
 
-    public List<Customer> findCustomers(
-            String keyword, Boolean isActive) {
-
+    @Override
+    public List<Customer> findCustomers(String keyword, Boolean isActive) {
         StringBuilder jpql = new StringBuilder("SELECT c FROM Customer c WHERE 1=1");
         Map<String, Object> parameters = new HashMap<>();
 
@@ -49,20 +50,13 @@ public class CustomerRepository {
         return query.getResultList();
     }
 
+    @Override
     public Customer save(Customer customer) {
         if (customer.getId() == null) {
             em.persist(customer);
             return customer;
         } else {
             return em.merge(customer);
-        }
-    }
-
-    public void delete(Customer customer) {
-        if (em.contains(customer)) {
-            em.remove(customer);
-        } else {
-            em.remove(em.merge(customer));
         }
     }
 }

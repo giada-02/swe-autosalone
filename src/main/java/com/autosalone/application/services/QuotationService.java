@@ -15,7 +15,11 @@ import com.autosalone.application.ports.in.quotation.ForExpiringQuotations;
 import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotationItems;
 import com.autosalone.application.ports.in.quotation.ForManagingQuotations;
+import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringContracts;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Quotation;
@@ -26,11 +30,6 @@ import com.autosalone.models.Vehicle;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.discounts.DiscountStrategy;
-import com.autosalone.repositories.ContractRepository;
-import com.autosalone.repositories.VehicleRepository;
-import com.autosalone.services.CatalogService;
-import com.autosalone.services.CustomerService;
-import com.autosalone.services.VehicleService;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -44,18 +43,16 @@ public class QuotationService
     private ForStoringQuotations quotationRepository;
 
     @Inject
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @Inject
-    private VehicleRepository vehicleRepository;
-    @Inject
-    private VehicleService vehicleService;
+    private ForStoringVehicles vehicleRepository;
 
     @Inject
-    private CustomerService customerService;
+    private ForStoringCustomers customerRepository;
 
     @Inject
-    private CatalogService catalogService;
+    private ForStoringCatalog catalogRepository;
 
     @Inject
     private Clock clock;
@@ -64,8 +61,7 @@ public class QuotationService
 
     @Override
     public Quotation getQuotationById(UUID id) {
-        return quotationRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Quotation not found of id: " + id));
+        return quotationRepository.getQuotationById(id);
     }
 
     @Override
@@ -82,8 +78,8 @@ public class QuotationService
     @Transactional
     public Quotation addQuotation(UUID vehicleId, UUID customerId) {
         LocalDate today = LocalDate.now(clock);
-        Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
-        Customer customer = customerService.getCustomerById(customerId);
+        Vehicle vehicle = vehicleRepository.getVehicleById(vehicleId);
+        Customer customer = customerRepository.getCustomerById(customerId);
 
         Quotation quotation = new Quotation(vehicle, customer, today);
 
@@ -157,12 +153,12 @@ public class QuotationService
         quotation.setVehicleSellingPriceSnapshot(input.vehicleSellingPrice());
 
         if (!quotation.getVehicle().getId().equals(input.vehicleId())) {
-            Vehicle vehicle = vehicleService.getVehicleById(input.vehicleId());
+            Vehicle vehicle = vehicleRepository.getVehicleById(input.vehicleId());
             quotation.setVehicle(vehicle);
         }
 
         if (!quotation.getCustomer().getId().equals(input.customerId())) {
-            Customer customer = customerService.getCustomerById(input.customerId());
+            Customer customer = customerRepository.getCustomerById(input.customerId());
             quotation.setCustomer(customer);
         }
 
@@ -227,7 +223,7 @@ public class QuotationService
             return quotation;
 
         for (UUID itemId : catalogItemIds) {
-            PurchasableItem item = catalogService.getItemById(itemId);
+            PurchasableItem item = catalogRepository.getItemById(itemId);
             AppliedItem appliedItem = new AppliedItem(item);
             quotation.addItem(appliedItem);
         }

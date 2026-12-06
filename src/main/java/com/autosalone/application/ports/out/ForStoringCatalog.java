@@ -1,0 +1,26 @@
+package com.autosalone.application.ports.out;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.autosalone.exceptions.ResourceNotFoundException;
+import com.autosalone.models.catalog.PurchasableItem;
+
+public interface ForStoringCatalog {
+
+    public Optional<PurchasableItem> findById(UUID id);
+
+    public default PurchasableItem getItemById(UUID id) {
+        return findById(id).orElseThrow(() -> new ResourceNotFoundException("Item not found of id: " + id));
+    }
+
+    public List<PurchasableItem> findPurchasableItems(String keyword, Boolean isArchived,
+            Class<? extends PurchasableItem> itemType);
+
+    public boolean isItemInUse(UUID itemId);
+
+    public PurchasableItem save(PurchasableItem item);
+
+    public void delete(PurchasableItem item);
+}

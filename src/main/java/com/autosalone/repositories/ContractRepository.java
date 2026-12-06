@@ -1,5 +1,6 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.models.Contract;
 
@@ -16,16 +17,18 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class ContractRepository {
+public class ContractRepository implements ForStoringContracts {
 
     @PersistenceContext
     protected EntityManager em;
 
+    @Override
     public Optional<Contract> findById(UUID id) {
         Contract contract = em.find(Contract.class, id);
         return Optional.ofNullable(contract);
     }
 
+    @Override
     public List<Contract> findContracts(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
             UUID customerId, List<ContractStatus> statusList) {
 
@@ -65,15 +68,7 @@ public class ContractRepository {
         return query.getResultList();
     }
 
-    public List<Contract> findVisibleContractsByCustomerId(UUID customerId) {
-        return em.createQuery(
-                "SELECT c FROM Contract c WHERE c.customer.id = :customerId AND c.status != :draftStatus ORDER BY c.date DESC, c.createdAt DESC",
-                Contract.class)
-                .setParameter("customerId", customerId)
-                .setParameter("draftStatus", ContractStatus.DRAFT)
-                .getResultList();
-    }
-
+    @Override
     public List<Contract> findDraftContractsByVehicle(UUID vehicleId, UUID excludeContractId) {
         StringBuilder jpql = new StringBuilder(
                 "SELECT c FROM Contract c WHERE c.vehicle.id = :vehicleId AND c.status = :draft");
@@ -91,6 +86,7 @@ public class ContractRepository {
         return query.getResultList();
     }
 
+    @Override
     public List<Contract> findDraftContractsBySourceQuotation(UUID quotationId) {
         return em.createQuery(
                 "SELECT c FROM Contract c WHERE c.quotationReference.id = :quotationId AND c.status = :status",
@@ -100,20 +96,13 @@ public class ContractRepository {
                 .getResultList();
     }
 
+    @Override
     public Contract save(Contract contract) {
         if (contract.getId() == null) {
             em.persist(contract);
             return contract;
         } else {
             return em.merge(contract);
-        }
-    }
-
-    public void delete(Contract contract) {
-        if (em.contains(contract)) {
-            em.remove(contract);
-        } else {
-            em.remove(em.merge(contract));
         }
     }
 }

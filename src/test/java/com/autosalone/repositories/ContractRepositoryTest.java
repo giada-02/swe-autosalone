@@ -137,42 +137,6 @@ public class ContractRepositoryTest {
     }
 
     @Test
-    public void findVisibleContractsByCustomerId() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer1 = persistMockCustomer();
-        Customer customer2 = persistMockOtherCustomer();
-
-        Contract c1 = new Contract(vehicle, customer1, TODAY);
-        c1.setDate(LocalDate.of(2026, 4, 2));
-        c1.setEstimatedHandoverDate(TODAY);
-        c1.confirm(null); // CONFIRMED
-        repository.save(c1);
-
-        Contract c2 = new Contract(vehicle, customer2, TODAY); // DRAFT
-        c2.setDate(LocalDate.of(2025, 11, 7));
-        repository.save(c2);
-
-        Contract c3 = new Contract(vehicle, customer2, TODAY);
-        c3.setDate(LocalDate.of(2026, 3, 12));
-        c3.setEstimatedHandoverDate(TODAY);
-        c3.confirm(null);
-        c3.cancel("Ripensamento"); // CANCELED
-        repository.save(c3);
-
-        em.getTransaction().commit();
-        em.clear();
-
-        List<Contract> visibleToCustomer1 = repository.findVisibleContractsByCustomerId(customer1.getId());
-        assertEquals(1, visibleToCustomer1.size(), "Should find 1 contract visible to the first customer");
-        assertEquals(LocalDate.of(2026, 4, 2), visibleToCustomer1.get(0).getDate());
-
-        List<Contract> visibleToCustomer2 = repository.findVisibleContractsByCustomerId(customer2.getId());
-        assertEquals(1, visibleToCustomer2.size(), "Should find 1 contract visible to the second customer");
-        assertEquals(LocalDate.of(2026, 3, 12), visibleToCustomer2.get(0).getDate());
-    }
-
-    @Test
     public void findDraftContractsByVehicle() {
         em.getTransaction().begin();
         Vehicle vehicle = persistMockVehicle();
@@ -250,51 +214,6 @@ public class ContractRepositoryTest {
                 .orElseThrow(() -> new AssertionError("Contract not persisted"));
         assertEquals(DiscountType.PERCENTAGE, contractFromQuotation.getDiscountType());
         assertEquals(0, contractFromQuotation.getDiscountValue().compareTo(new BigDecimal("10")));
-    }
-
-    @Test
-    public void deleteContract_AttachedEntity_Success() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer = persistMockCustomer();
-        Contract contract = new Contract(vehicle, customer, TODAY);
-        repository.save(contract);
-
-        repository.delete(contract); // em.remove(contract)
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Contract> deletedContract = repository.findById(contract.getId());
-        assertTrue(deletedContract.isEmpty(), "Should be empty, the contract has been eliminated");
-    }
-
-    @Test
-    public void deleteContract_DetachedEntity_Success() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer = persistMockCustomer();
-        Contract contract = new Contract(vehicle, customer, TODAY);
-
-        repository.save(contract);
-        em.getTransaction().commit();
-
-        UUID contractId = contract.getId();
-        assertNotNull(contractId);
-
-        em.clear();
-        em.getTransaction().begin();
-
-        Contract contractToDelete = repository.findById(contractId)
-                .orElseThrow(() -> new IllegalStateException("Contract not found"));
-
-        em.clear();
-        repository.delete(contractToDelete); // em.remove(em.merge(contract))
-
-        em.getTransaction().commit();
-        em.clear();
-
-        Optional<Contract> deletedContract = repository.findById(contractId);
-        assertTrue(deletedContract.isEmpty(), "Should be empty, the contract has been eliminated");
     }
 
     // helper methods
