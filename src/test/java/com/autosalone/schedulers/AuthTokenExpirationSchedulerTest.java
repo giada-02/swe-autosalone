@@ -11,7 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.services.AuthTokenService;
+import com.autosalone.application.services.AuthTokenService;
 
 import jakarta.enterprise.context.ContextNotActiveException;
 

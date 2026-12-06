@@ -20,10 +20,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.PasswordUpdateRequest;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.services.AuthTokenService;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
-import com.autosalone.services.AuthTokenService;
 import com.autosalone.services.EmailService;
 import com.autosalone.services.UserService;
 

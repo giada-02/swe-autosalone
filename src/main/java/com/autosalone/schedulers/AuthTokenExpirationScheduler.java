@@ -1,7 +1,7 @@
 package com.autosalone.schedulers;
 
+import com.autosalone.application.services.AuthTokenService;
 import com.autosalone.config.ClockProducer;
-import com.autosalone.services.AuthTokenService;
 
 import jakarta.enterprise.concurrent.Asynchronous;
 import jakarta.enterprise.concurrent.Schedule;
