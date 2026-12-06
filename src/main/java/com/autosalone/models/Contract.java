@@ -188,7 +188,7 @@ public class Contract extends SalesDocument {
             throw new IllegalStateException("The actual handover date must be set before completing the contract");
         }
 
-        if (v.getLicensePlate() == null || v.getLicensePlate().trim().isEmpty()) {
+        if (v.getLicensePlate() == null || v.getLicensePlate().isBlank()) {
             throw new IllegalStateException(
                     "The licence plate of the associated vehicle must be set before completing the contract");
         }

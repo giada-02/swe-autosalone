@@ -47,7 +47,7 @@ public class VehicleRepository implements ForStoringVehicles {
             parameters.put("keyword", "%" + keyword + "%");
         }
 
-        if (brand != null && !brand.trim().isEmpty()) {
+        if (brand != null && !brand.isBlank()) {
             jpql.append(" AND v.brand = :brand");
             parameters.put("brand", brand);
         }

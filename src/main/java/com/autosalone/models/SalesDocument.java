@@ -356,7 +356,7 @@ public abstract class SalesDocument extends AuditableEntity {
 
     protected void validateSecondhandVehicle(String errorTitle) {
         if (this.vehicle.getRegistrationDate() == null || this.vehicle.getLicensePlate() == null
-                || this.vehicle.getLicensePlate().trim().isEmpty()
+                || this.vehicle.getLicensePlate().isBlank()
                 || this.vehicle.getKilometers() == null) {
             throw new IllegalStateException(
                     errorTitle + ": the SECONDHAND vehicle is missing registration data or kilometers");
