@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 import com.autosalone.domain.enums.DiscountType;
+import com.autosalone.domain.utils.TextNormalizer;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
 import com.autosalone.models.catalog.visitors.ActiveItemValidatorVisitor;
@@ -273,7 +274,7 @@ public abstract class SalesDocument extends AuditableEntity {
     }
 
     public void setPublicNotes(String publicNotes) {
-        String normalizedPublicNotes = normalizeNotes(publicNotes);
+        String normalizedPublicNotes = TextNormalizer.normalizeText(publicNotes);
         if (Objects.equals(this.publicNotes, normalizedPublicNotes))
             return;
         validateIsEditable();
@@ -281,7 +282,7 @@ public abstract class SalesDocument extends AuditableEntity {
     }
 
     public void setInternalNotes(String internalNotes) {
-        String normalizedInternalNotes = normalizeNotes(internalNotes);
+        String normalizedInternalNotes = TextNormalizer.normalizeText(internalNotes);
         if (Objects.equals(this.internalNotes, normalizedInternalNotes))
             return;
         this.internalNotes = normalizedInternalNotes;
@@ -381,12 +382,6 @@ public abstract class SalesDocument extends AuditableEntity {
     private static void requireItem(AppliedItem item, String message) {
         if (item == null)
             throw new IllegalArgumentException(message);
-    }
-
-    private static String normalizeNotes(String notes) {
-        if (notes == null || notes.isBlank())
-            return null;
-        return notes.trim();
     }
 
     private static void validateVehicleSellingPriceSnapshot(BigDecimal vehicleSellingPriceSnapshot) {

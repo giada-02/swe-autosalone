@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import com.autosalone.domain.enums.TransactionType;
-import com.autosalone.domain.utils.TextSanitizer;
+import com.autosalone.domain.utils.TextNormalizer;
 
 // static factory method
 public class TransactionFactory {
@@ -57,7 +57,7 @@ public class TransactionFactory {
     }
 
     private static String getFormattedReason(String reason, String description) {
-        String cleanDescription = TextSanitizer.sanitizeText(description);
+        String cleanDescription = TextNormalizer.normalizeText(description);
         if (cleanDescription != null)
             return reason + ": " + cleanDescription;
         return reason;

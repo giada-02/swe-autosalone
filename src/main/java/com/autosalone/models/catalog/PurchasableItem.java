@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
 
-import com.autosalone.domain.utils.TextSanitizer;
+import com.autosalone.domain.utils.TextNormalizer;
 import com.autosalone.models.AuditableEntity;
 import com.autosalone.models.catalog.visitors.PurchasableItemVisitor;
 
@@ -32,7 +32,7 @@ public abstract class PurchasableItem extends AuditableEntity {
 
     public PurchasableItem(String name, String description) {
         this.name = requireName(name);
-        this.description = TextSanitizer.sanitizeText(description);
+        this.description = TextNormalizer.normalizeText(description);
     }
 
     // getters
@@ -67,7 +67,7 @@ public abstract class PurchasableItem extends AuditableEntity {
     }
 
     public void setDescription(String description) {
-        String normalizedDescription = TextSanitizer.sanitizeText(description);
+        String normalizedDescription = TextNormalizer.normalizeText(description);
         if (Objects.equals(this.description, normalizedDescription))
             return;
 
@@ -82,8 +82,8 @@ public abstract class PurchasableItem extends AuditableEntity {
     }
 
     public boolean hasSameDetails(String name, String description) {
-        return Objects.equals(this.name, TextSanitizer.sanitizeText(name))
-                && Objects.equals(this.description, TextSanitizer.sanitizeText(description));
+        return Objects.equals(this.name, TextNormalizer.normalizeText(name))
+                && Objects.equals(this.description, TextNormalizer.normalizeText(description));
     }
 
     // validation and normalization

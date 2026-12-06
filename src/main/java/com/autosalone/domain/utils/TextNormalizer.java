@@ -1,11 +1,11 @@
 package com.autosalone.domain.utils;
 
-public class TextSanitizer {
+public class TextNormalizer {
 
-    private TextSanitizer() {
+    private TextNormalizer() {
     }
 
-    public static String sanitizeText(String text) {
+    public static String normalizeText(String text) {
         return (text == null || text.isBlank()) ? null : text.trim();
     }
 }

@@ -7,6 +7,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.autosalone.domain.utils.TextNormalizer;
 import com.autosalone.utils.PeriodStringConverter;
 
 @Entity
@@ -150,7 +151,7 @@ public class Deadline extends AuditableEntity {
 
         this.isCompleted = true;
         this.completionDate = actualCompletionDate;
-        this.notes = normalizeNotes(notes);
+        this.notes = TextNormalizer.normalizeText(notes);
 
         if (this.recurrence == null) {
             return null; // scadenza singola, non si ripete
@@ -189,12 +190,6 @@ public class Deadline extends AuditableEntity {
         if (vehicle == null)
             throw new IllegalArgumentException("A deadline must be linked to a vehicle");
         return vehicle;
-    }
-
-    private static String normalizeNotes(String notes) {
-        if (notes == null || notes.isBlank())
-            return null;
-        return notes.trim();
     }
 
     private static void validateRecalculateCompletionWithoutRecurrence(boolean recalculateFromCompletion,

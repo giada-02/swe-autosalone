@@ -2,7 +2,7 @@ package com.autosalone.models;
 
 import java.util.Locale;
 
-import com.autosalone.domain.utils.TextSanitizer;
+import com.autosalone.domain.utils.TextNormalizer;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Size;
@@ -33,10 +33,10 @@ public class Customer extends User {
 
     private Customer(CustomerBuilder builder) {
         super(builder);
-        this.residenceCity = TextSanitizer.sanitizeText(builder.residenceCity);
-        this.zipCode = TextSanitizer.sanitizeText(builder.zipCode);
+        this.residenceCity = TextNormalizer.normalizeText(builder.residenceCity);
+        this.zipCode = TextNormalizer.normalizeText(builder.zipCode);
         this.fiscalCode = normalizeFiscalCode(builder.fiscalCode);
-        this.vatNumber = TextSanitizer.sanitizeText(builder.vatNumber);
+        this.vatNumber = TextNormalizer.normalizeText(builder.vatNumber);
     }
 
     // getters
@@ -58,11 +58,11 @@ public class Customer extends User {
 
     // setters
     public void setResidenceCity(String residenceCity) {
-        this.residenceCity = TextSanitizer.sanitizeText(residenceCity);
+        this.residenceCity = TextNormalizer.normalizeText(residenceCity);
     }
 
     public void setZipCode(String zipCode) {
-        this.zipCode = TextSanitizer.sanitizeText(zipCode);
+        this.zipCode = TextNormalizer.normalizeText(zipCode);
     }
 
     public void setFiscalCode(String fiscalCode) {
@@ -70,7 +70,7 @@ public class Customer extends User {
     }
 
     public void setVatNumber(String vatNumber) {
-        this.vatNumber = TextSanitizer.sanitizeText(vatNumber);
+        this.vatNumber = TextNormalizer.normalizeText(vatNumber);
     }
 
     // builder
