@@ -22,13 +22,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.in.dtos.requests.CustomerRequest;
 import com.autosalone.adapters.in.dtos.responses.CustomerListResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.models.AuthToken;
 import com.autosalone.models.Customer;
 import com.autosalone.repositories.AuthTokenRepository;
-import com.autosalone.repositories.CustomerRepository;
 import com.autosalone.repositories.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,7 +45,7 @@ class CustomerServiceTest {
     private AuthTokenRepository authTokenRepository;
 
     @Mock
-    private CustomerRepository customerRepository;
+    private ForStoringCustomers customerRepository;
 
     @InjectMocks
     private CustomerService customerService;
@@ -75,23 +74,15 @@ class CustomerServiceTest {
 
     @Test
     void getCustomerById_Success() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         Customer response = customerService.getCustomerById(customerId);
         assertNotNull(response);
         assertEquals(mockCustomer, response);
     }
 
     @Test
-    void getCustomerById_NotFound() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            customerService.getCustomerById(customerId);
-        });
-    }
-
-    @Test
     void getCustomerResponseById_Success() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.getId()).thenReturn(customerId);
 
@@ -108,7 +99,7 @@ class CustomerServiceTest {
         when(activeToken.isExpired(NOW)).thenReturn(false);
         when(mockCustomer.getId()).thenReturn(customerId);
 
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION))
                 .thenReturn(Optional.of(activeToken));
 
@@ -117,14 +108,6 @@ class CustomerServiceTest {
         assertNotNull(response);
         assertEquals(customerId, response.id());
         assertTrue(response.hasActiveInvitation());
-    }
-
-    @Test
-    void getCustomerResponseById_NotFound() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            customerService.getCustomerResponseById(customerId);
-        });
     }
 
     @Test
@@ -165,7 +148,7 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_Success_SameEmail() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.hasSameEmail(customerRequest.email())).thenReturn(true);
 
@@ -180,7 +163,7 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_Success_DifferentEmail() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.getEmail()).thenReturn("vecchia.email@example.com");
 
@@ -196,7 +179,7 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_WhenDifferentEmailAlreadyInUse_ThrowsException() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.hasSameEmail(customerRequest.email())).thenReturn(false);
 
@@ -211,7 +194,7 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_WhenNullEmailForActiveCustomer_ThrowsException() {
-        when(customerRepository.findById(customerId)).thenReturn(Optional.of(mockCustomer));
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.findByUserAndType(mockCustomer, TokenType.REGISTRATION)).thenReturn(Optional.empty());
         when(mockCustomer.isActive()).thenReturn(true);
         customerRequest = new CustomerRequest(

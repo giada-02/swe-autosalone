@@ -1,6 +1,7 @@
 package com.autosalone.adapters.out;
 
 import com.autosalone.domain.models.Quotation;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.QuotationStatus;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -72,6 +73,26 @@ public class QuotationJpaRepositoryTest {
     public void findById_NotFound() {
         Optional<Quotation> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getQuotationById_Success() {
+        em.getTransaction().begin();
+        Vehicle vehicle = persistMockVehicle();
+        Customer customer = persistMockCustomer();
+        Quotation quotation = new Quotation(vehicle, customer, TODAY);
+
+        repository.save(quotation);
+        em.getTransaction().commit();
+        em.clear();
+
+        Quotation found = repository.getQuotationById(quotation.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getQuotationById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getQuotationById(UUID.randomUUID()));
     }
 
     @Test

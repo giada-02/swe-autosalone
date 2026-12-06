@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -26,8 +25,11 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.in.quotation.ForGettingQuotations;
+import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringContracts;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
@@ -38,9 +40,7 @@ import com.autosalone.models.Transaction;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
-import com.autosalone.repositories.ContractRepository;
 import com.autosalone.repositories.TransactionRepository;
-import com.autosalone.repositories.VehicleRepository;
 
 @ExtendWith(MockitoExtension.class)
 class ContractServiceTest {
@@ -55,23 +55,19 @@ class ContractServiceTest {
     private TransactionRepository transactionRepository;
 
     @Mock
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @Mock
     private ForStoringQuotations quotationRepository;
-    @Mock
-    private ForGettingQuotations quotationQueries;
 
     @Mock
-    private VehicleRepository vehicleRepository;
-    @Mock
-    private VehicleService vehicleService;
+    private ForStoringVehicles vehicleRepository;
 
     @Mock
-    private CustomerService customerService;
+    private ForStoringCustomers customerRepository;
 
     @Mock
-    private CatalogService catalogService;
+    private ForStoringCatalog catalogRepository;
 
     @InjectMocks
     private ContractService contractService;
@@ -101,21 +97,15 @@ class ContractServiceTest {
 
     @Test
     void getContractById_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         Contract result = contractService.getContractById(contractId);
         assertNotNull(result);
         assertEquals(mockContract, result);
     }
 
     @Test
-    void getContractById_NotFound() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> contractService.getContractById(contractId));
-    }
-
-    @Test
     void getContractResponseById_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         ContractResponse response = contractService.getContractResponseById(contractId);
@@ -125,30 +115,14 @@ class ContractServiceTest {
     }
 
     @Test
-    void getContractResponseById_NotFound() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            contractService.getContractResponseById(contractId);
-        });
-    }
-
-    @Test
     void getContractCustomerResponseById_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         ContractCustomerResponse response = contractService.getContractCustomerResponseById(contractId);
 
         assertNotNull(response);
         assertEquals(contractId, response.id());
-    }
-
-    @Test
-    void getContractCustomerResponseById_NotFound() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            contractService.getContractCustomerResponseById(contractId);
-        });
     }
 
     @Test
@@ -180,8 +154,8 @@ class ContractServiceTest {
     void addContract_Success() {
         SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
 
-        when(vehicleService.getVehicleById(vehicleId)).thenReturn(mockVehicle);
-        when(customerService.getCustomerById(customerId)).thenReturn(mockCustomer);
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(mockVehicle.getSellingPrice()).thenReturn(BigDecimal.valueOf(10000));
 
         ContractResponse response = contractService.addContract(request);
@@ -196,7 +170,7 @@ class ContractServiceTest {
         sourceQuotation.updateExpiration(TODAY.plusDays(10));
         sourceQuotation.issue(TODAY);
 
-        when(quotationQueries.getQuotationById(quotationId)).thenReturn(sourceQuotation);
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(sourceQuotation);
 
         contractService.createContractFromQuotation(quotationId);
 
@@ -209,7 +183,7 @@ class ContractServiceTest {
         Quotation conflictQuotation = mock(Quotation.class);
         Contract conflictContract = mock(Contract.class);
 
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getQuotationReference()).thenReturn(linkedQuotation);
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
 
@@ -245,7 +219,7 @@ class ContractServiceTest {
 
     @Test
     void confirmContract_WithoutQuotation_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getQuotationReference()).thenReturn(null);
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
@@ -264,7 +238,7 @@ class ContractServiceTest {
 
     @Test
     void completeContract_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getCondition()).thenReturn(VehicleCondition.NEW);
 
@@ -281,7 +255,7 @@ class ContractServiceTest {
 
     @Test
     void cancelContract_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
 
         contractService.cancelContract(contractId, "Motivo cancellazione");
@@ -296,7 +270,7 @@ class ContractServiceTest {
     @Test
     void archiveContract_Success() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         contractService.archiveContract(contractId);
 
@@ -307,7 +281,7 @@ class ContractServiceTest {
     @Test
     void unarchiveContract_Success() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         contractService.unarchiveContract(contractId);
 
@@ -317,7 +291,7 @@ class ContractServiceTest {
 
     @Test
     void addPaymentToContract_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
 
         when(mockContract.getCustomer()).thenReturn(mockCustomer);
         when(mockCustomer.getFirstName()).thenReturn("Mario");
@@ -332,7 +306,7 @@ class ContractServiceTest {
 
     @Test
     void addRefundToContract_Success() {
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(mockContract));
+        when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
 
         when(mockContract.getCustomer()).thenReturn(mockCustomer);
         when(mockCustomer.getFirstName()).thenReturn("Mario");
@@ -348,12 +322,12 @@ class ContractServiceTest {
     @Test
     void addItemsToContract_Success() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         UUID catalogItemId = UUID.randomUUID();
         PurchasableItem mockItem = mock(PurchasableItem.class);
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
-        when(catalogService.getItemById(catalogItemId)).thenReturn(mockItem);
+        when(catalogRepository.getItemById(catalogItemId)).thenReturn(mockItem);
 
         contractService.addItemsToContract(contractId, Set.of(catalogItemId));
 
@@ -364,7 +338,7 @@ class ContractServiceTest {
     @Test
     void addItemsToContract_NullOrEmptySet_DoesNothing() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         contractService.addItemsToContract(contractId, null);
         contractService.addItemsToContract(contractId, Collections.emptySet());
@@ -381,7 +355,7 @@ class ContractServiceTest {
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
 
         contract.addItem(new AppliedItem(mockItem));
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         contractService.removeItemsFromContract(contractId, Set.of(catalogItemId));
 
@@ -392,7 +366,7 @@ class ContractServiceTest {
     @Test
     void removeItemsFromContract_NullOrEmptySet_DoesNothing() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         contractService.removeItemsFromContract(contractId, null);
         contractService.removeItemsFromContract(contractId, Collections.emptySet());
@@ -409,7 +383,7 @@ class ContractServiceTest {
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
 
         contract.addItem(new AppliedItem(mockItem));
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         BigDecimal newPrice = BigDecimal.valueOf(50);
         contractService.updateAppliedItemPrice(contractId, catalogItemId, newPrice);
@@ -422,7 +396,7 @@ class ContractServiceTest {
     void updateAppliedItemPrice_ItemNotFound() {
         Contract contract = getContract();
         UUID wrongCatalogItemId = UUID.randomUUID();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         assertThrows(ResourceNotFoundException.class, () -> {
             contractService.updateAppliedItemPrice(contractId, wrongCatalogItemId, BigDecimal.TEN);
@@ -434,7 +408,7 @@ class ContractServiceTest {
     @Test
     void updateContract_Success_SameVehicleAndCustomer_NoExtraQueries() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
@@ -456,8 +430,8 @@ class ContractServiceTest {
         assertEquals(TODAY.plusDays(10), contract.getEstimatedHandoverDate());
         assertEquals("Note interne", contract.getInternalNotes());
 
-        verify(vehicleService, never()).getVehicleById(any());
-        verify(customerService, never()).getCustomerById(any());
+        verify(vehicleRepository, never()).getVehicleById(any());
+        verify(customerRepository, never()).getCustomerById(any());
 
         verify(contractRepository).save(contract);
     }
@@ -465,7 +439,7 @@ class ContractServiceTest {
     @Test
     void updateContract_Success_DifferentVehicleAndCustomer_WithQueries() {
         Contract contract = getContract();
-        when(contractRepository.findById(contractId)).thenReturn(Optional.of(contract));
+        when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
@@ -475,8 +449,8 @@ class ContractServiceTest {
         Vehicle newMockVehicle = mock(Vehicle.class);
         Customer newMockCustomer = mock(Customer.class);
 
-        when(vehicleService.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
-        when(customerService.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
+        when(vehicleRepository.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
+        when(customerRepository.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
 
         ContractUpdateRequest request = new ContractUpdateRequest(
                 TODAY.plusDays(10),
@@ -495,8 +469,8 @@ class ContractServiceTest {
         assertEquals(newMockVehicle, contract.getVehicle());
         assertEquals(newMockCustomer, contract.getCustomer());
 
-        verify(vehicleService).getVehicleById(newVehicleId);
-        verify(customerService).getCustomerById(newCustomerId);
+        verify(vehicleRepository).getVehicleById(newVehicleId);
+        verify(customerRepository).getCustomerById(newCustomerId);
 
         verify(contractRepository).save(contract);
     }

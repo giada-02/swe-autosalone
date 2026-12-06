@@ -1,5 +1,6 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.models.Deadline;
@@ -72,6 +73,31 @@ public class VehicleRepositoryTest {
     public void findById_NotFound() {
         Optional<Vehicle> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getVehicleById_Success() {
+        em.getTransaction().begin();
+        Vehicle vehicle = new Vehicle.VehicleBuilder()
+                .setBrand("Fiat")
+                .setModel("Panda")
+                .setColor("Rosso")
+                .setCondition(VehicleCondition.SECONDHAND)
+                .setIsInShowroom(true)
+                .setLicensePlate("AB123CD")
+                .setSellingPrice(new BigDecimal("5000.00")).build();
+
+        repository.save(vehicle);
+        em.getTransaction().commit();
+        em.clear();
+
+        Vehicle found = repository.getVehicleById(vehicle.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getVehicleById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getVehicleById(UUID.randomUUID()));
     }
 
     @Test

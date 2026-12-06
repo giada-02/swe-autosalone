@@ -10,7 +10,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -25,7 +24,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.QuotationUpdateInput;
 import com.autosalone.application.outputs.QuotationCleanupResult;
+import com.autosalone.application.ports.out.ForStoringCatalog;
+import com.autosalone.application.ports.out.ForStoringContracts;
+import com.autosalone.application.ports.out.ForStoringCustomers;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.enums.ExpirationPolicy;
@@ -36,11 +39,6 @@ import com.autosalone.models.Customer;
 import com.autosalone.models.Vehicle;
 import com.autosalone.models.catalog.AppliedItem;
 import com.autosalone.models.catalog.PurchasableItem;
-import com.autosalone.repositories.ContractRepository;
-import com.autosalone.repositories.VehicleRepository;
-import com.autosalone.services.CatalogService;
-import com.autosalone.services.CustomerService;
-import com.autosalone.services.VehicleService;
 
 @ExtendWith(MockitoExtension.class)
 class QuotationServiceTest {
@@ -55,18 +53,16 @@ class QuotationServiceTest {
     private ForStoringQuotations quotationRepository;
 
     @Mock
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @Mock
-    private VehicleRepository vehicleRepository;
-    @Mock
-    private VehicleService vehicleService;
+    private ForStoringVehicles vehicleRepository;
 
     @Mock
-    private CustomerService customerService;
+    private ForStoringCustomers customerRepository;
 
     @Mock
-    private CatalogService catalogService;
+    private ForStoringCatalog catalogRepository;
 
     @InjectMocks
     private QuotationService quotationService;
@@ -95,18 +91,10 @@ class QuotationServiceTest {
 
     @Test
     void getQuotationById_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         Quotation result = quotationService.getQuotationById(quotationId);
         assertNotNull(result);
         assertEquals(quotation, result);
-    }
-
-    @Test
-    void getQuotationById_NotFound() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            quotationService.getQuotationById(quotationId);
-        });
     }
 
     @Test
@@ -124,8 +112,8 @@ class QuotationServiceTest {
 
     @Test
     void addQuotation_Success() {
-        when(vehicleService.getVehicleById(vehicleId)).thenReturn(mockVehicle);
-        when(customerService.getCustomerById(customerId)).thenReturn(mockCustomer);
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
+        when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
 
         Quotation response = quotationService.addQuotation(vehicleId, customerId);
         assertNotNull(response);
@@ -134,7 +122,7 @@ class QuotationServiceTest {
 
     @Test
     void cloneQuotation_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getSellingPrice()).thenReturn(new BigDecimal("10000"));
 
         Quotation response = quotationService.cloneQuotation(quotationId);
@@ -144,7 +132,7 @@ class QuotationServiceTest {
 
     @Test
     void issueQuotation_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.AVAILABLE);
 
         quotation.updateExpiration(TODAY.plusDays(10));
@@ -159,7 +147,7 @@ class QuotationServiceTest {
 
     @Test
     void issueQuotationForQuotedVehicle_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
 
         quotation.updateExpiration(TODAY.plusDays(10));
@@ -174,7 +162,7 @@ class QuotationServiceTest {
 
     @Test
     void issueQuotation_WhenExpirationDateMissing_ThrowsException() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         assertThrows(IllegalStateException.class, () -> {
             quotationService.issueQuotation(quotationId);
@@ -185,7 +173,7 @@ class QuotationServiceTest {
 
     @Test
     void archiveQuotation_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         quotationService.archiveQuotation(quotationId);
 
@@ -195,7 +183,7 @@ class QuotationServiceTest {
 
     @Test
     void unarchiveQuotation_Success() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         quotation.archive(TODAY);
 
         quotationService.unarchiveQuotation(quotationId);
@@ -312,8 +300,8 @@ class QuotationServiceTest {
         PurchasableItem mockItem = mock(PurchasableItem.class);
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
 
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
-        when(catalogService.getItemById(catalogItemId)).thenReturn(mockItem);
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
+        when(catalogRepository.getItemById(catalogItemId)).thenReturn(mockItem);
 
         quotationService.addItemsToQuotation(quotationId, Set.of(catalogItemId));
 
@@ -323,13 +311,13 @@ class QuotationServiceTest {
 
     @Test
     void addItemsToQuotation_NullOrEmptySet_DoesNothing() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         quotationService.addItemsToQuotation(quotationId, null);
         quotationService.addItemsToQuotation(quotationId, Collections.emptySet());
 
         verify(quotationRepository, never()).save(any());
-        verify(catalogService, never()).getItemById(any());
+        verify(catalogRepository, never()).getItemById(any());
     }
 
     @Test
@@ -340,7 +328,7 @@ class QuotationServiceTest {
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
 
         quotation.addItem(new AppliedItem(mockItem));
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         quotationService.removeItemsFromQuotation(quotationId, Set.of(catalogItemId));
 
@@ -350,7 +338,7 @@ class QuotationServiceTest {
 
     @Test
     void removeItemsFromQuotation_NullOrEmptySet_DoesNothing() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         quotationService.removeItemsFromQuotation(quotationId, null);
         quotationService.removeItemsFromQuotation(quotationId, Collections.emptySet());
@@ -366,7 +354,7 @@ class QuotationServiceTest {
         when(mockItem.getPrice()).thenReturn(BigDecimal.TEN);
 
         quotation.addItem(new AppliedItem(mockItem));
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         BigDecimal newPrice = BigDecimal.valueOf(50);
         quotationService.updateAppliedItemPrice(quotationId, catalogItemId, newPrice);
@@ -378,7 +366,7 @@ class QuotationServiceTest {
     @Test
     void updateAppliedItemPrice_ItemNotFound() {
         UUID wrongCatalogItemId = UUID.randomUUID();
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         assertThrows(ResourceNotFoundException.class, () -> {
             quotationService.updateAppliedItemPrice(quotationId, wrongCatalogItemId, BigDecimal.TEN);
@@ -389,7 +377,7 @@ class QuotationServiceTest {
 
     @Test
     void updateQuotation_Success_SameVehicleAndCustomer_NoExtraQueries() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
@@ -412,15 +400,15 @@ class QuotationServiceTest {
         assertEquals("Note pubbliche", quotation.getPublicNotes());
         assertEquals(TODAY, quotation.getDate());
 
-        verify(vehicleService, never()).getVehicleById(any());
-        verify(customerService, never()).getCustomerById(any());
+        verify(vehicleRepository, never()).getVehicleById(any());
+        verify(customerRepository, never()).getCustomerById(any());
 
         verify(quotationRepository).save(quotation);
     }
 
     @Test
     void updateQuotation_Success_DifferentVehicleAndCustomer_WithQueries() {
-        when(quotationRepository.findById(quotationId)).thenReturn(Optional.of(quotation));
+        when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         when(mockVehicle.getId()).thenReturn(vehicleId);
         when(mockCustomer.getId()).thenReturn(customerId);
@@ -430,8 +418,8 @@ class QuotationServiceTest {
         Vehicle newMockVehicle = mock(Vehicle.class);
         Customer newMockCustomer = mock(Customer.class);
 
-        when(vehicleService.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
-        when(customerService.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
+        when(vehicleRepository.getVehicleById(newVehicleId)).thenReturn(newMockVehicle);
+        when(customerRepository.getCustomerById(newCustomerId)).thenReturn(newMockCustomer);
 
         QuotationUpdateInput request = new QuotationUpdateInput(
                 TODAY.plusDays(7),
@@ -451,8 +439,8 @@ class QuotationServiceTest {
         assertEquals(newMockVehicle, quotation.getVehicle());
         assertEquals(newMockCustomer, quotation.getCustomer());
 
-        verify(vehicleService).getVehicleById(newVehicleId);
-        verify(customerService).getCustomerById(newCustomerId);
+        verify(vehicleRepository).getVehicleById(newVehicleId);
+        verify(customerRepository).getCustomerById(newCustomerId);
 
         verify(quotationRepository).save(quotation);
     }

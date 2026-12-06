@@ -1,6 +1,8 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.models.Customer;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -64,6 +66,30 @@ public class CustomerRepositoryTest {
     public void findById_NotFound() {
         Optional<Customer> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getCustomerById_Success() {
+        em.getTransaction().begin();
+        Customer customer = new Customer.CustomerBuilder()
+                .setFirstName("Mario")
+                .setLastName("Rossi")
+                .setEmail("mario@example.com")
+                .setPhoneNumber("123456789")
+                .setResidenceCity("Firenze")
+                .build();
+
+        repository.save(customer);
+        em.getTransaction().commit();
+        em.clear();
+
+        Customer found = repository.getCustomerById(customer.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getCustomerById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getCustomerById(UUID.randomUUID()));
     }
 
     @Test

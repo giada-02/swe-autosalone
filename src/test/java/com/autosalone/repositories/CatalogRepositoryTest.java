@@ -1,5 +1,6 @@
 package com.autosalone.repositories;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.models.catalog.Accessory;
 import com.autosalone.models.catalog.AccessoryPackage;
 import com.autosalone.models.catalog.PurchasableItem;
@@ -71,6 +72,29 @@ public class CatalogRepositoryTest {
     public void findById_NotFound() {
         Optional<PurchasableItem> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getItemById_Success() {
+        em.getTransaction().begin();
+        Accessory accessory = new Accessory("Articolo", null, new BigDecimal("50.00"));
+        AccessoryPackage accessoryPackage = new AccessoryPackage("Pacchetto", "Generico");
+        accessoryPackage.addItem(accessory);
+
+        repository.save(accessory);
+        repository.save(accessoryPackage);
+        em.getTransaction().commit();
+        em.clear();
+
+        PurchasableItem foundAccessory = repository.getItemById(accessory.getId());
+        PurchasableItem foundAccessoryPackage = repository.getItemById(accessoryPackage.getId());
+        assertNotNull(foundAccessory);
+        assertNotNull(foundAccessoryPackage);
+    }
+
+    @Test
+    public void getItemById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getItemById(UUID.randomUUID()));
     }
 
     @Test

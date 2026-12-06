@@ -12,7 +12,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -31,8 +30,9 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
-import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringQuotations;
+import com.autosalone.application.ports.out.ForStoringVehicles;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
@@ -42,10 +42,8 @@ import com.autosalone.models.Contract;
 import com.autosalone.models.Deadline;
 import com.autosalone.models.Transaction;
 import com.autosalone.models.Vehicle;
-import com.autosalone.repositories.ContractRepository;
 import com.autosalone.repositories.DeadlineRepository;
 import com.autosalone.repositories.TransactionRepository;
-import com.autosalone.repositories.VehicleRepository;
 
 @ExtendWith(MockitoExtension.class)
 class VehicleServiceTest {
@@ -57,7 +55,7 @@ class VehicleServiceTest {
             ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private VehicleRepository vehicleRepository;
+    private ForStoringVehicles vehicleRepository;
 
     @Mock
     private DeadlineRepository deadlineRepository;
@@ -69,7 +67,7 @@ class VehicleServiceTest {
     private ForStoringQuotations quotationRepository;
 
     @Mock
-    private ContractRepository contractRepository;
+    private ForStoringContracts contractRepository;
 
     @InjectMocks
     private VehicleService vehicleService;
@@ -87,23 +85,15 @@ class VehicleServiceTest {
 
     @Test
     void getVehicleById_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         Vehicle response = vehicleService.getVehicleById(vehicleId);
         assertNotNull(response);
         assertEquals(mockVehicle, response);
     }
 
     @Test
-    void getVehicleById_NotFound() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            vehicleService.getVehicleById(vehicleId);
-        });
-    }
-
-    @Test
     void getVehicleResponseById_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
 
         VehicleResponse response = vehicleService.getVehicleResponseById(vehicleId);
@@ -113,30 +103,14 @@ class VehicleServiceTest {
     }
 
     @Test
-    void getVehicleResponseById_NotFound() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            vehicleService.getVehicleResponseById(vehicleId);
-        });
-    }
-
-    @Test
     void getVehicleCustomerResponseById_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
 
         VehicleCustomerResponse response = vehicleService.getVehicleCustomerResponseById(vehicleId);
 
         assertNotNull(response);
         assertEquals(vehicleId, response.id());
-    }
-
-    @Test
-    void getVehicleCustomerResponseById_NotFound() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.empty());
-        assertThrows(ResourceNotFoundException.class, () -> {
-            vehicleService.getVehicleCustomerResponseById(vehicleId);
-        });
     }
 
     @Test
@@ -285,7 +259,7 @@ class VehicleServiceTest {
 
     @Test
     void withdrawVehicle_Success_VoidsQuotationsCancelsContractsAndRemovesDeadlines() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Quotation mockQuotation = mock(Quotation.class);
         Contract mockDraftContract = mock(Contract.class);
@@ -326,7 +300,7 @@ class VehicleServiceTest {
 
     @Test
     void addExpense_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(mockVehicle.getBrand()).thenReturn("Audi");
         when(mockVehicle.getModel()).thenReturn("A3");
 
@@ -339,7 +313,7 @@ class VehicleServiceTest {
 
     @Test
     void generateStandardInspection_FromRegistration() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Deadline mockDeadline = mock(Deadline.class);
         when(mockVehicle.generateStandardInspectionDeadline(TODAY)).thenReturn(mockDeadline);
@@ -354,7 +328,7 @@ class VehicleServiceTest {
 
     @Test
     void generateStandardInspection_FromLastInspection() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Deadline mockDeadline = mock(Deadline.class);
         LocalDate lastDate = TODAY.minusYears(2);
@@ -370,7 +344,7 @@ class VehicleServiceTest {
 
     @Test
     void addDeadline_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Deadline mockDeadline = mock(Deadline.class);
 
@@ -390,7 +364,7 @@ class VehicleServiceTest {
 
     @Test
     void addPurchaseTransaction_Success() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(mockVehicle.getPurchaseTransaction()).thenReturn(null);
 
         PurchaseTransactionRequest request = new PurchaseTransactionRequest(BigDecimal.valueOf(10000), TODAY);
@@ -403,7 +377,7 @@ class VehicleServiceTest {
 
     @Test
     void addPurchaseTransaction_AlreadyExists_ThrowsException() {
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Transaction existingTransaction = mock(Transaction.class);
         when(mockVehicle.getPurchaseTransaction()).thenReturn(existingTransaction);
@@ -420,7 +394,7 @@ class VehicleServiceTest {
         VehicleUpdateRequest request = new VehicleUpdateRequest("Fiat", "Panda", "Rosso", VehicleCondition.NEW,
                 BigDecimal.valueOf(12000), null, "AB123CD", TODAY, 0.0, true);
 
-        when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(mockVehicle));
+        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         assertDoesNotThrow(() -> vehicleService.updateVehicle(vehicleId, request));
 

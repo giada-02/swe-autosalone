@@ -1,6 +1,7 @@
 package com.autosalone.repositories;
 
 import com.autosalone.domain.models.Quotation;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.DiscountType;
 import com.autosalone.domain.enums.ExpirationPolicy;
@@ -74,6 +75,26 @@ public class ContractRepositoryTest {
     public void findById_NotFound() {
         Optional<Contract> found = repository.findById(UUID.randomUUID());
         assertTrue(found.isEmpty(), "Should be empty, the ID does not exist");
+    }
+
+    @Test
+    public void getContractById_Success() {
+        em.getTransaction().begin();
+        Vehicle vehicle = persistMockVehicle();
+        Customer customer = persistMockCustomer();
+        Contract contract = new Contract(vehicle, customer, TODAY);
+
+        repository.save(contract);
+        em.getTransaction().commit();
+        em.clear();
+
+        Contract found = repository.getContractById(contract.getId());
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getContractById_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getContractById(UUID.randomUUID()));
     }
 
     @Test
