@@ -162,17 +162,6 @@ class QuotationServiceTest {
         verify(quotationRepository).findQuotations(null, null, null, null, null, null, TODAY);
     }
 
-    @Test
-    void getVisibleQuotationsForCustomer_Success() {
-        when(quotationRepository.findVisibleQuotationsByCustomerId(customerId))
-                .thenReturn(List.of(quotation));
-
-        List<QuotationResponse> results = quotationService.getVisibleQuotationsForCustomer(customerId);
-        assertFalse(results.isEmpty());
-        assertEquals(1, results.size());
-        verify(quotationRepository).findVisibleQuotationsByCustomerId(customerId);
-    }
-
     // write
 
     @Test

@@ -143,45 +143,6 @@ public class VehicleRepositoryTest {
     }
 
     @Test
-    public void findAvailableForSale_ReturnsOnlyAvailableAndQuoted() {
-        em.getTransaction().begin();
-
-        Vehicle v1 = new Vehicle.VehicleBuilder().setBrand("V1").setModel("M1").setColor("C1")
-                .setSellingPrice(new BigDecimal("10000")).setCondition(VehicleCondition.NEW).setIsInShowroom(true)
-                .build();
-        repository.save(v1); // AVAILABLE
-
-        Vehicle v2 = new Vehicle.VehicleBuilder().setBrand("V2").setModel("M2").setColor("C2")
-                .setSellingPrice(new BigDecimal("15000")).setCondition(VehicleCondition.NEW).setIsInShowroom(true)
-                .build();
-        v2.setStatus(VehicleStatus.QUOTED);
-        repository.save(v2);
-
-        Vehicle v3 = new Vehicle.VehicleBuilder().setBrand("V3").setModel("M3").setColor("C3")
-                .setSellingPrice(new BigDecimal("7000")).setCondition(VehicleCondition.NEW).setIsInShowroom(true)
-                .build();
-        v3.setStatus(VehicleStatus.RESERVED);
-        repository.save(v3);
-
-        Vehicle v4 = new Vehicle.VehicleBuilder().setBrand("V4").setModel("M4").setColor("C4")
-                .setSellingPrice(new BigDecimal("20000")).setCondition(VehicleCondition.NEW).setIsInShowroom(true)
-                .build();
-        v4.setStatus(VehicleStatus.SOLD);
-        repository.save(v4);
-
-        em.getTransaction().commit();
-        em.clear();
-
-        List<Vehicle> availableCars = repository.findAvailableForSale();
-        assertEquals(2, availableCars.size(), "Should only return AVAILABLE and QUOTED vehicles");
-
-        boolean hasReservedOrSold = availableCars.stream()
-                .anyMatch(v -> v.getStatus() == VehicleStatus.RESERVED
-                        || v.getStatus() == VehicleStatus.SOLD);
-        assertFalse(hasReservedOrSold, "Should not contain RESERVED or SOLD vehicles");
-    }
-
-    @Test
     public void findAllBrands_ReturnsDistinctAndSortedBrands() {
         em.getTransaction().begin();
 

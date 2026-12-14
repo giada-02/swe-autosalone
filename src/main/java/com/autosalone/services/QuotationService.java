@@ -91,12 +91,6 @@ public class QuotationService {
                 .toList();
     }
 
-    public List<QuotationResponse> getVisibleQuotationsForCustomer(UUID customerId) {
-        LocalDate today = LocalDate.now(clock);
-        return quotationRepository.findVisibleQuotationsByCustomerId(customerId)
-                .stream().map((quotation) -> QuotationResponse.fromEntity(quotation, today)).toList();
-    }
-
     // write
 
     @Transactional

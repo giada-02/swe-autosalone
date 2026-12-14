@@ -91,11 +91,6 @@ public class ContractService {
                 .stream().map(ContractCustomerResponse::fromEntity).toList();
     }
 
-    public List<ContractResponse> getVisibleContractsForCustomer(UUID customerId) {
-        return contractRepository.findVisibleContractsByCustomerId(customerId)
-                .stream().map(ContractResponse::fromEntity).toList();
-    }
-
     // write
 
     @Transactional

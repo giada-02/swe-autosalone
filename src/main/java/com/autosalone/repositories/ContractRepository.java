@@ -65,15 +65,6 @@ public class ContractRepository {
         return query.getResultList();
     }
 
-    public List<Contract> findVisibleContractsByCustomerId(UUID customerId) {
-        return em.createQuery(
-                "SELECT c FROM Contract c WHERE c.customer.id = :customerId AND c.status != :draftStatus ORDER BY c.date DESC, c.createdAt DESC",
-                Contract.class)
-                .setParameter("customerId", customerId)
-                .setParameter("draftStatus", ContractStatus.DRAFT)
-                .getResultList();
-    }
-
     public List<Contract> findDraftContractsByVehicle(UUID vehicleId, UUID excludeContractId) {
         StringBuilder jpql = new StringBuilder(
                 "SELECT c FROM Contract c WHERE c.vehicle.id = :vehicleId AND c.status = :draft");
