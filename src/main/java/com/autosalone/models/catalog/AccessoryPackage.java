@@ -5,6 +5,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.autosalone.models.catalog.visitors.ActiveItemValidatorVisitor;
+import com.autosalone.models.catalog.visitors.HierarchyValidationVisitor;
 import com.autosalone.models.catalog.visitors.PurchasableItemVisitor;
 
 @Entity
@@ -54,7 +56,14 @@ public class AccessoryPackage extends PurchasableItem {
         requireItem(item);
 
         validateAddSelf(item);
-        item.validateIsNotArchived();
+        HierarchyValidationVisitor hierarchyInspector = new HierarchyValidationVisitor(this.getId());
+        for (PurchasableItem packageItem : this.items) {
+            packageItem.accept(hierarchyInspector);
+        }
+        item.accept(hierarchyInspector);
+
+        ActiveItemValidatorVisitor activityInspector = new ActiveItemValidatorVisitor();
+        item.accept(activityInspector);
 
         this.items.add(item);
     }

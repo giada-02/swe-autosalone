@@ -14,7 +14,6 @@ import com.autosalone.exceptions.ResourceNotFoundException;
 import com.autosalone.models.catalog.Accessory;
 import com.autosalone.models.catalog.AccessoryPackage;
 import com.autosalone.models.catalog.PurchasableItem;
-import com.autosalone.models.catalog.visitors.HierarchyValidationVisitor;
 import com.autosalone.repositories.CatalogRepository;
 import com.autosalone.utils.Utils;
 
@@ -92,11 +91,8 @@ public class CatalogService {
             return CatalogItemResponse.fromEntity(accessoryPackage);
         }
 
-        HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(null);
-
         for (UUID itemId : request.purchasableItemIds()) {
             PurchasableItem childItem = getItemById(itemId);
-            childItem.accept(inspector);
             accessoryPackage.addItem(childItem);
         }
 
@@ -121,23 +117,14 @@ public class CatalogService {
         accessoryPackage.setName(request.name());
         accessoryPackage.setDescription(request.description());
 
-        Set<UUID> safeNewItemIds = (request.purchasableItemIds() == null) ? Collections.emptySet()
+        Set<UUID> requestedItemIds = request.purchasableItemIds() == null ? Collections.emptySet()
                 : request.purchasableItemIds();
-
-        if (!safeNewItemIds.isEmpty()) {
-            HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(accessoryPackageId);
-
-            for (UUID itemId : safeNewItemIds) {
-                PurchasableItem childItem = getItemById(itemId);
-                childItem.accept(inspector);
-            }
-        }
 
         Set<UUID> currentItemIds = accessoryPackage.getItems().stream()
                 .map(PurchasableItem::getId)
                 .collect(Collectors.toSet());
 
-        if (safeNewItemIds.equals(currentItemIds)) {
+        if (requestedItemIds.equals(currentItemIds)) {
             catalogRepository.save(accessoryPackage);
             return CatalogItemResponse.fromEntity(accessoryPackage);
         }
@@ -145,7 +132,7 @@ public class CatalogService {
         // rimuovere gli elementi che non sono più nella nuova lista
         // se safeNewItemIds è vuoto rimuoverà tutto
         List<PurchasableItem> itemsToRemove = accessoryPackage.getItems().stream()
-                .filter(child -> !safeNewItemIds.contains(child.getId()))
+                .filter(child -> !requestedItemIds.contains(child.getId()))
                 .toList();
 
         for (PurchasableItem child : itemsToRemove) {
@@ -153,7 +140,7 @@ public class CatalogService {
         }
 
         // aggiungere i nuovi elementi che prima non c'erano
-        for (UUID newId : safeNewItemIds) {
+        for (UUID newId : requestedItemIds) {
             if (!currentItemIds.contains(newId)) {
                 PurchasableItem childToAdd = getItemById(newId);
                 accessoryPackage.addItem(childToAdd);
