@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;

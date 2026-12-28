@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import java.math.BigDecimal;
 import java.time.Clock;
