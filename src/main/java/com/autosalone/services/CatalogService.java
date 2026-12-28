@@ -130,7 +130,7 @@ public class CatalogService {
         }
 
         // rimuovere gli elementi che non sono più nella nuova lista
-        // se safeNewItemIds è vuoto rimuoverà tutto
+        // se vuota rimuoverà tutto
         List<PurchasableItem> itemsToRemove = accessoryPackage.getItems().stream()
                 .filter(child -> !requestedItemIds.contains(child.getId()))
                 .toList();
