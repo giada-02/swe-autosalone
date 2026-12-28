@@ -3,6 +3,8 @@ package com.autosalone.adapters.in.dtos.requests;
 import java.time.LocalDate;
 import java.time.Period;
 
+import com.autosalone.application.inputs.DeadlineInput;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,5 +20,13 @@ public record DeadlineRequest(
             throw new IllegalArgumentException(
                     "Cannot recalculate from completion if there is no recurrence");
         }
+    }
+
+    public DeadlineInput toDeadlineInput() {
+        return new DeadlineInput(
+                this.reason,
+                this.dueDate,
+                this.recurrence,
+                this.recalculateFromCompletion);
     }
 }

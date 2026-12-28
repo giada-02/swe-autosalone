@@ -3,6 +3,7 @@ package com.autosalone.adapters.in.dtos.requests;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import com.autosalone.application.inputs.VehicleCreateInput;
 import com.autosalone.domain.enums.VehicleCondition;
 
 import jakarta.validation.constraints.NotBlank;
@@ -22,4 +23,20 @@ public record VehicleCreateRequest(
         @PositiveOrZero Double kilometers,
         @NotNull boolean inShowroom,
         PurchaseTransactionRequest purchaseTransaction) {
+
+    public VehicleCreateInput toVehicleCreateInput() {
+        return new VehicleCreateInput(
+                this.brand,
+                this.model,
+                this.color,
+                this.condition,
+                this.sellingPrice,
+                this.handoverDate,
+                this.licensePlate,
+                this.registrationDate,
+                this.kilometers,
+                this.inShowroom,
+                this.purchaseTransaction != null ? this.purchaseTransaction.amount() : null,
+                this.purchaseTransaction != null ? this.purchaseTransaction.date() : null);
+    }
 }

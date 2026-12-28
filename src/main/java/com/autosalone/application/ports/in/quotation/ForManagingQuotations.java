@@ -9,7 +9,7 @@ public interface ForManagingQuotations {
 
     public Quotation addQuotation(UUID vehicleId, UUID customerId);
 
-    public Quotation updateQuotation(UUID id, QuotationUpdateInput request);
+    public Quotation updateQuotation(UUID id, QuotationUpdateInput input);
 
     public Quotation cloneQuotation(UUID id);
 

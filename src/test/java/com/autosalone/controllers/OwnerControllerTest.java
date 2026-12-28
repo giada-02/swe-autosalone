@@ -71,7 +71,7 @@ class OwnerControllerTest {
     }
 
     @Test
-    void addOwner_Returns201AndLocationHeaderWithBody() {
+    void addOwner_Returns201AndLocationHeader() {
         OwnerResponse mockOwnerResponse = mock(OwnerResponse.class);
         when(mockOwnerResponse.id()).thenReturn(ownerId);
         when(ownerService.addOwner(ownerRequest)).thenReturn(mockOwnerResponse);

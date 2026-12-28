@@ -1,4 +1,4 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -10,9 +10,11 @@ import java.util.UUID;
 import com.autosalone.adapters.in.dtos.requests.GeneralTransactionRequest;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.adapters.in.utils.DateParser;
+import com.autosalone.application.ports.in.transaction.ForCreatingTransactions;
+import com.autosalone.application.ports.in.transaction.ForGettingTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
-import com.autosalone.services.TransactionService;
+import com.autosalone.domain.models.Transaction;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -29,7 +31,10 @@ import jakarta.ws.rs.core.Response;
 public class TransactionController {
 
     @Inject
-    private TransactionService transactionService;
+    private ForGettingTransactions transactionQueries;
+
+    @Inject
+    private ForCreatingTransactions transactionCreation;
 
     @GET
     @RolesAllowed("OWNER")
@@ -41,16 +46,16 @@ public class TransactionController {
 
         LocalDate dateFrom = DateParser.parseDate(dateFromString);
         LocalDate dateTo = DateParser.parseDate(dateToString);
-        List<TransactionResponse> transactions = transactionService.getTransactions(dateFrom, dateTo, type, sortOrder);
-        return Response.ok(transactions).build(); // 200 OK
+        List<Transaction> transactions = transactionQueries.getTransactions(dateFrom, dateTo, type, sortOrder);
+        return Response.ok(transactions.stream().map(TransactionResponse::fromEntity).toList()).build(); // 200 OK
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response getTransactionById(@PathParam("id") UUID id) {
-        TransactionResponse transaction = transactionService.getTransactionResponseById(id);
-        return Response.ok(transaction).build(); // 200 OK
+        Transaction transaction = transactionQueries.getTransactionById(id);
+        return Response.ok(TransactionResponse.fromEntity(transaction)).build(); // 200 OK
     }
 
     @GET
@@ -63,8 +68,8 @@ public class TransactionController {
         LocalDate dateFrom = DateParser.parseDate(dateFromString);
         LocalDate dateTo = DateParser.parseDate(dateToString);
 
-        BigDecimal incomes = transactionService.getSumOfIncomes(dateFrom, dateTo);
-        BigDecimal expenses = transactionService.getSumOfExpenses(dateFrom, dateTo);
+        BigDecimal incomes = transactionQueries.getSumOfIncomes(dateFrom, dateTo);
+        BigDecimal expenses = transactionQueries.getSumOfExpenses(dateFrom, dateTo);
 
         BigDecimal totalIncomes = incomes != null ? incomes : BigDecimal.ZERO;
         BigDecimal totalExpenses = expenses != null ? expenses : BigDecimal.ZERO;
@@ -79,19 +84,19 @@ public class TransactionController {
     @Path("/expenses")
     @RolesAllowed("OWNER")
     public Response createGeneralExpense(@Valid GeneralTransactionRequest request) {
-        TransactionResponse transaction = transactionService.createGeneralExpense(
-                request.reason(), request.amount(), request.date());
-        URI location = URI.create("/transactions/" + transaction.id());
-        return Response.created(location).entity(transaction).build(); // 201 Created
+        Transaction transaction = transactionCreation.createGeneralExpense(request.reason(), request.amount(),
+                request.date());
+        URI location = URI.create("/transactions/" + transaction.getId());
+        return Response.created(location).entity(TransactionResponse.fromEntity(transaction)).build(); // 201 Created
     }
 
     @POST
     @Path("/incomes")
     @RolesAllowed("OWNER")
     public Response createGeneralIncome(@Valid GeneralTransactionRequest request) {
-        TransactionResponse transaction = transactionService.createGeneralIncome(
-                request.reason(), request.amount(), request.date());
-        URI location = URI.create("/transactions/" + transaction.id());
-        return Response.created(location).entity(transaction).build(); // 201 Created
+        Transaction transaction = transactionCreation.createGeneralIncome(request.reason(), request.amount(),
+                request.date());
+        URI location = URI.create("/transactions/" + transaction.getId());
+        return Response.created(location).entity(TransactionResponse.fromEntity(transaction)).build(); // 201 Created
     }
 }

@@ -44,4 +44,8 @@ public record DeadlineResponse(
                 includeNotes ? deadline.getNotes() : null,
                 deadline.isExpired(today));
     }
+
+    public static DeadlineResponse fromEntity(Deadline deadline, LocalDate today) {
+        return fromEntity(deadline, true, today);
+    }
 }

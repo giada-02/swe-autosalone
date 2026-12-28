@@ -4,8 +4,6 @@ import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.enums.VehicleCondition;
-import com.autosalone.domain.models.Contract;
-import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.TransactionFactory;
 import com.autosalone.domain.models.Vehicle;
@@ -144,29 +142,6 @@ public class TransactionJpaRepositoryTest {
     }
 
     @Test
-    public void findAllPayments_ByContract() {
-        em.getTransaction().begin();
-        Vehicle vehicle = persistMockVehicle();
-        Customer customer = persistMockCustomer();
-        Contract contract = new Contract(vehicle, customer, TODAY);
-        em.persist(contract);
-
-        Transaction payment = TransactionFactory.createContractPayment(contract, "Bonifico", new BigDecimal("500.00"),
-                TODAY);
-        repository.save(payment);
-
-        Transaction unrelated = TransactionFactory.createGeneralIncome("Vendita", new BigDecimal("50.00"), TODAY);
-        repository.save(unrelated);
-
-        em.getTransaction().commit();
-        em.clear();
-
-        List<Transaction> payments = repository.findAllPayments(contract.getId());
-        assertEquals(1, payments.size());
-        assertTrue(payments.get(0).getReason().contains("Bonifico"));
-    }
-
-    @Test
     public void sumTransactions_CalculatesCorrectly() {
         em.getTransaction().begin();
         repository.save(TransactionFactory.createGeneralIncome("Acconto", new BigDecimal("1000.00"),
@@ -201,17 +176,5 @@ public class TransactionJpaRepositoryTest {
                 .build();
         em.persist(v);
         return v;
-    }
-
-    private Customer persistMockCustomer() {
-        Customer c = new Customer.CustomerBuilder()
-                .setFirstName("Mario")
-                .setLastName("Rossi")
-                .setEmail("mario@test.com")
-                .setPhoneNumber("12345")
-                .setResidenceCity("Roma")
-                .build();
-        em.persist(c);
-        return c;
     }
 }

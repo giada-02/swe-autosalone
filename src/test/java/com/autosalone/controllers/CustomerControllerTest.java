@@ -90,7 +90,7 @@ class CustomerControllerTest {
     }
 
     @Test
-    void addCustomer_Returns201AndLocationHeaderWithBody() {
+    void addCustomer_Returns201AndLocationHeader() {
         CustomerResponse mockCustomerResponse = mock(CustomerResponse.class);
         when(mockCustomerResponse.id()).thenReturn(customerId);
         when(customerService.addCustomer(customerRequest)).thenReturn(mockCustomerResponse);

@@ -71,14 +71,6 @@ public class TransactionJpaRepository implements ForStoringTransactions {
     }
 
     @Override
-    public List<Transaction> findAllPayments(UUID contractId) {
-        return em.createQuery("SELECT t FROM Transaction t WHERE t.contract.id = :contractId ORDER BY t.date DESC",
-                Transaction.class)
-                .setParameter("contractId", contractId)
-                .getResultList();
-    }
-
-    @Override
     public BigDecimal sumInTransactions(LocalDate dateFrom, LocalDate dateTo) {
         return calculateSum(dateFrom, dateTo, TransactionType.IN);
     }

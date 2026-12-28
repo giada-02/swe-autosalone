@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -20,13 +20,12 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
+import com.autosalone.application.outputs.DeadlineCompletionResult;
+import com.autosalone.application.outputs.DeadlineOutput;
 import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringOwners;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Deadline;
-import com.autosalone.domain.models.Vehicle;
 
 @ExtendWith(MockitoExtension.class)
 class DeadlineServiceTest {
@@ -46,17 +45,14 @@ class DeadlineServiceTest {
     @InjectMocks
     private DeadlineService deadlineService;
 
-    private UUID deadlineId;
     private UUID vehicleId;
+    private UUID deadlineId;
     private Deadline mockDeadline;
-    private Vehicle mockVehicle;
 
     @BeforeEach
     void setUp() {
-        deadlineId = UUID.randomUUID();
         vehicleId = UUID.randomUUID();
-
-        mockVehicle = mock(Vehicle.class);
+        deadlineId = UUID.randomUUID();
         mockDeadline = mock(Deadline.class);
     }
 
@@ -65,9 +61,8 @@ class DeadlineServiceTest {
     @Test
     void getDeadlineById_Success() {
         when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        Deadline response = deadlineService.getDeadlineById(deadlineId);
-        assertNotNull(response);
-        assertEquals(mockDeadline, response);
+        Deadline deadline = deadlineService.getDeadlineById(deadlineId);
+        assertNotNull(deadline);
     }
 
     @Test
@@ -78,18 +73,14 @@ class DeadlineServiceTest {
         when(deadlineRepository.findHistoryByVehicleId(vehicleId)).thenReturn(List.of(mockDeadline));
         when(mockDeadline.getUpdatedBy()).thenReturn(authorId);
         when(mockDeadline.getNotes()).thenReturn("Note interne");
-
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(mockDeadline.getId()).thenReturn(deadlineId);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-
         when(ownerRepository.filterOwnerIds(Set.of(authorId))).thenReturn(Set.of(authorId));
 
-        List<DeadlineResponse> responses = deadlineService.getDeadlinesByVehicleId(vehicleId, true, currentUserId,
+        List<DeadlineOutput> responses = deadlineService.getDeadlinesByVehicleId(vehicleId, true, currentUserId,
                 true);
 
         assertEquals(1, responses.size());
-        assertEquals("Note interne", responses.get(0).notes(), "The owner can read notes written by other owners");
+        assertEquals("Note interne", responses.get(0).deadline().getNotes(),
+                "The owner can read notes written by other owners");
         verify(deadlineRepository).findHistoryByVehicleId(vehicleId);
         verify(deadlineRepository, never()).findPendingByVehicleId(any());
     }
@@ -102,15 +93,11 @@ class DeadlineServiceTest {
         when(deadlineRepository.findPendingByVehicleId(vehicleId)).thenReturn(List.of(mockDeadline));
         when(mockDeadline.getUpdatedBy()).thenReturn(anotherUserId);
 
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(mockDeadline.getId()).thenReturn(deadlineId);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-
-        List<DeadlineResponse> responses = deadlineService.getDeadlinesByVehicleId(vehicleId, false, currentUserId,
+        List<DeadlineOutput> responses = deadlineService.getDeadlinesByVehicleId(vehicleId, false, currentUserId,
                 false);
 
         assertEquals(1, responses.size());
-        assertNull(responses.get(0).notes(), "The customer cannot read notes written by others");
+        assertNull(responses.get(0).deadline().getNotes(), "The customer cannot read notes written by others");
         verify(deadlineRepository).findPendingByVehicleId(vehicleId);
         verify(deadlineRepository, never()).findHistoryByVehicleId(any());
     }
@@ -120,13 +107,9 @@ class DeadlineServiceTest {
         LocalDate upToDate = TODAY.plusDays(7);
         when(deadlineRepository.findUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
 
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(mockDeadline.getId()).thenReturn(deadlineId);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(upToDate);
 
-        List<DeadlineResponse> responses = deadlineService.getUrgentDeadlines(upToDate);
-
-        assertEquals(1, responses.size());
+        assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(upToDate);
     }
 
@@ -134,13 +117,9 @@ class DeadlineServiceTest {
     void getUrgentDeadlines_WithNullDate_UsesDefaultTo30Days_Success() {
         when(deadlineRepository.findUrgentDeadlines(TODAY.plusDays(30))).thenReturn(List.of(mockDeadline));
 
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(mockDeadline.getId()).thenReturn(deadlineId);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(null);
 
-        List<DeadlineResponse> responses = deadlineService.getUrgentDeadlines(null);
-
-        assertEquals(1, responses.size());
+        assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(TODAY.plusDays(30));
     }
 
@@ -149,48 +128,34 @@ class DeadlineServiceTest {
     @Test
     void completeDeadline_NoRecurrence_SavesOnlyCurrent() {
         when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-
         when(mockDeadline.complete(TODAY, "Tagliando completato")).thenReturn(null);
 
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-
-        DeadlineCompletionResponse response = deadlineService.completeDeadline(deadlineId, TODAY,
+        DeadlineCompletionResult result = deadlineService.completeDeadline(deadlineId, TODAY,
                 "Tagliando completato");
 
         verify(deadlineRepository).save(mockDeadline);
-        verify(deadlineRepository).save(any(Deadline.class));
-        assertNotNull(response.completedDeadline());
-        assertNull(response.nextDeadline());
+        assertNotNull(result.completedDeadline());
+        assertNull(result.nextDeadline());
     }
 
     @Test
     void completeDeadline_WithRecurrence_SavesBoth() {
         when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-
         Deadline mockNextRecurrence = mock(Deadline.class);
-
         when(mockDeadline.complete(TODAY, "Revisione fatta")).thenReturn(mockNextRecurrence);
 
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-        when(mockNextRecurrence.getVehicle()).thenReturn(mockVehicle);
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-
-        DeadlineCompletionResponse response = deadlineService.completeDeadline(deadlineId, TODAY,
+        DeadlineCompletionResult result = deadlineService.completeDeadline(deadlineId, TODAY,
                 "Revisione fatta");
 
         verify(deadlineRepository).save(mockDeadline);
         verify(deadlineRepository).save(mockNextRecurrence);
-        assertNotNull(response.completedDeadline());
-        assertNotNull(response.nextDeadline());
+        assertNotNull(result.completedDeadline());
+        assertNotNull(result.nextDeadline());
     }
 
     @Test
     void updateDeadline_Success() {
         when(deadlineRepository.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(mockDeadline.getId()).thenReturn(deadlineId);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
 
         DeadlineRequest request = new DeadlineRequest(
                 "Bollo",
@@ -198,13 +163,15 @@ class DeadlineServiceTest {
                 Period.ofYears(1),
                 false);
 
-        assertDoesNotThrow(() -> deadlineService.updateDeadline(deadlineId, request));
+        Deadline deadline = assertDoesNotThrow(
+                () -> deadlineService.updateDeadline(deadlineId, request.toDeadlineInput()));
 
         verify(mockDeadline).setReason("Bollo");
         verify(mockDeadline).setDueDate(request.dueDate());
         verify(mockDeadline).setRecurrence(Period.ofYears(1));
         verify(mockDeadline).setRecalculateFromCompletion(false);
 
+        assertNotNull(deadline);
         verify(deadlineRepository).save(mockDeadline);
     }
 

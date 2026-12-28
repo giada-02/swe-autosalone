@@ -239,12 +239,12 @@ class QuotationControllerTest {
     void updateQuotation_Returns200() {
         QuotationUpdateRequest request = new QuotationUpdateRequest(TODAY, ExpirationPolicy.CUSTOM, TODAY, vehicleId,
                 customerId, BigDecimal.ZERO, "Pub", "Int", BigDecimal.TEN, null, null);
-        when(quotationManagement.updateQuotation(quotationId, request.toQuotationUpdate())).thenReturn(quotation);
+        when(quotationManagement.updateQuotation(quotationId, request.toQuotationUpdateInput())).thenReturn(quotation);
 
         Response response = quotationController.updateQuotation(quotationId, request);
 
         assertEquals(200, response.getStatus());
-        verify(quotationManagement).updateQuotation(quotationId, request.toQuotationUpdate());
+        verify(quotationManagement).updateQuotation(quotationId, request.toQuotationUpdateInput());
     }
 
     @Test

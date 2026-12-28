@@ -1,6 +1,7 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -8,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.Principal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -17,17 +19,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.DeadlineCompletionRequest;
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.outputs.DeadlineCompletionResult;
+import com.autosalone.application.ports.in.deadline.ForGettingDeadlines;
+import com.autosalone.application.ports.in.deadline.ForManagingDeadlines;
+import com.autosalone.application.ports.in.vehicle.ForGettingVehicles;
+import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Deadline;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.services.DeadlineService;
-import com.autosalone.services.VehicleService;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
@@ -37,11 +42,18 @@ class DeadlineControllerTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
-    @Mock
-    private DeadlineService deadlineService;
+    @Spy
+    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
+            ClockProducer.TIME_ZONE_ID);
 
     @Mock
-    private VehicleService vehicleService;
+    private ForGettingDeadlines deadlineQueries;
+
+    @Mock
+    private ForManagingDeadlines deadlineManagement;
+
+    @Mock
+    private ForGettingVehicles vehicleQueries;
 
     @Mock
     private SecurityContext securityContext;
@@ -52,144 +64,121 @@ class DeadlineControllerTest {
     private DeadlineController deadlineController;
 
     private UUID deadlineId;
+    private Deadline mockDeadline;
     private DeadlineRequest deadlineRequest;
     private DeadlineCompletionRequest completionRequest;
-    private DeadlineResponse deadlineResponse;
 
     @BeforeEach
     void setUp() {
         deadlineId = UUID.randomUUID();
-
+        mockDeadline = mock(Deadline.class);
         deadlineRequest = new DeadlineRequest("Revisione", TODAY.plusDays(10), null, false);
         completionRequest = new DeadlineCompletionRequest(TODAY, null);
-
-        UUID vehicleId = UUID.randomUUID();
-        deadlineResponse = new DeadlineResponse(deadlineId, "Revisione", TODAY.plusDays(10).toString(),
-                vehicleId, null, false, false, null, null, false);
     }
 
     @Test
     void getUrgentDeadlines_WithDate_Returns200AndList() {
         LocalDate upToDate = TODAY.plusDays(15);
         String upToDateString = upToDate.toString();
-        when(deadlineService.getUrgentDeadlines(upToDate)).thenReturn(List.of(deadlineResponse));
+        when(deadlineQueries.getUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(upToDateString);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineService).getUrgentDeadlines(upToDate);
+        verify(deadlineQueries).getUrgentDeadlines(upToDate);
     }
 
     @Test
     void getUrgentDeadlines_WithNullDate_Returns200AndList() {
-        when(deadlineService.getUrgentDeadlines(null)).thenReturn(List.of(deadlineResponse));
+        when(deadlineQueries.getUrgentDeadlines(null)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(null);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineService).getUrgentDeadlines(null);
+        verify(deadlineQueries).getUrgentDeadlines(null);
     }
 
     @Test
     void updateDeadline_Returns200AndUpdatedDeadline() {
-        when(deadlineService.updateDeadline(deadlineId, deadlineRequest)).thenReturn(deadlineResponse);
+        when(deadlineManagement.updateDeadline(deadlineId, deadlineRequest.toDeadlineInput()))
+                .thenReturn(mockDeadline);
 
         Response response = deadlineController.updateDeadline(deadlineId, deadlineRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(deadlineResponse, response.getEntity());
-        verify(deadlineService).updateDeadline(deadlineId, deadlineRequest);
+        assertNotNull(response.getEntity());
+        verify(deadlineManagement).updateDeadline(deadlineId, deadlineRequest.toDeadlineInput());
     }
 
     @Test
     void completeDeadline_AsOwner_Returns200() {
-        Deadline mockDeadline = mock(Deadline.class);
-        Vehicle mockVehicle = mock(Vehicle.class);
-        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        Vehicle mockVehicle = asOwnerSetUp();
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.AVAILABLE);
+
+        when(deadlineManagement.completeDeadline(deadlineId, completionRequest.completionDate(),
+                completionRequest.notes())).thenReturn(new DeadlineCompletionResult(mockDeadline, null));
 
         Response response = deadlineController.completeDeadline(deadlineId, completionRequest);
 
         assertEquals(200, response.getStatus());
-        verify(deadlineService).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManagement).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
     @Test
     void completeDeadline_AsOwner_WhenVehicleIsSold_ThrowsForbiddenException() {
-        Deadline mockDeadline = mock(Deadline.class);
-        Vehicle mockVehicle = mock(Vehicle.class);
-        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        Vehicle mockVehicle = asOwnerSetUp();
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.SOLD);
 
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineService, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
     @Test
     void completeDeadline_AsOwner_WhenVehicleIsWithdrawn_ThrowsForbiddenException() {
-        Deadline mockDeadline = mock(Deadline.class);
-        Vehicle mockVehicle = mock(Vehicle.class);
-        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        Vehicle mockVehicle = asOwnerSetUp();
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.WITHDRAWN);
 
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineService, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
     @Test
     void completeDeadline_AsCustomer_Returns200() {
-        UUID customerId = UUID.randomUUID();
         UUID vehicleId = UUID.randomUUID();
-        Deadline mockDeadline = mock(Deadline.class);
-        Vehicle mockVehicle = mock(Vehicle.class);
-        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
-        when(securityContext.getUserPrincipal()).thenReturn(principal);
-        when(principal.getName()).thenReturn(customerId.toString());
-        when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(vehicleService.isVehicleSoldToCustomer(mockVehicle.getId(), customerId)).thenReturn(true);
+        UUID customerId = UUID.randomUUID();
+        asCustomerSetUp(vehicleId, customerId);
+        when(vehicleQueries.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(true);
+
+        when(deadlineManagement.completeDeadline(deadlineId, completionRequest.completionDate(),
+                completionRequest.notes())).thenReturn(new DeadlineCompletionResult(mockDeadline, null));
 
         Response response = deadlineController.completeDeadline(deadlineId, completionRequest);
 
         assertEquals(200, response.getStatus());
-        verify(deadlineService).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManagement).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
     @Test
     void completeDeadline_AsCustomer_WhenVehicleNotSoldToCustomer_ThrowsForbiddenException() {
-        UUID customerId = UUID.randomUUID();
         UUID vehicleId = UUID.randomUUID();
-        Deadline mockDeadline = mock(Deadline.class);
-        Vehicle mockVehicle = mock(Vehicle.class);
-        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
-        when(securityContext.getUserPrincipal()).thenReturn(principal);
-        when(principal.getName()).thenReturn(customerId.toString());
-        when(deadlineService.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(vehicleService.isVehicleSoldToCustomer(mockVehicle.getId(), customerId)).thenReturn(false);
+        UUID customerId = UUID.randomUUID();
+        asCustomerSetUp(vehicleId, customerId);
+        when(vehicleQueries.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineService, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -198,6 +187,27 @@ class DeadlineControllerTest {
         Response response = deadlineController.deleteDeadline(deadlineId);
 
         assertEquals(204, response.getStatus());
-        verify(deadlineService).deleteDeadline(deadlineId);
+        verify(deadlineManagement).deleteDeadline(deadlineId);
+    }
+
+    private Vehicle asOwnerSetUp() {
+        when(deadlineQueries.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
+        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
+
+        Vehicle mockVehicle = mock(Vehicle.class);
+        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        return mockVehicle;
+    }
+
+    private Vehicle asCustomerSetUp(UUID vehicleId, UUID customerId) {
+        when(deadlineQueries.getDeadlineById(deadlineId)).thenReturn(mockDeadline);
+        when(securityContext.isUserInRole("CUSTOMER")).thenReturn(true);
+        when(securityContext.getUserPrincipal()).thenReturn(principal);
+        when(principal.getName()).thenReturn(customerId.toString());
+
+        Vehicle mockVehicle = mock(Vehicle.class);
+        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
+        when(mockVehicle.getId()).thenReturn(vehicleId);
+        return mockVehicle;
     }
 }

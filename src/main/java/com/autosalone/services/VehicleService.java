@@ -6,14 +6,12 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
-import com.autosalone.adapters.in.dtos.requests.PurchaseTransactionRequest;
-import com.autosalone.adapters.in.dtos.requests.VehicleCreateRequest;
-import com.autosalone.adapters.in.dtos.requests.VehicleUpdateRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
-import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
+import com.autosalone.application.inputs.DeadlineInput;
+import com.autosalone.application.inputs.VehicleCreateInput;
+import com.autosalone.application.inputs.VehicleUpdateInput;
+import com.autosalone.application.ports.in.vehicle.ForGettingVehicles;
+import com.autosalone.application.ports.in.vehicle.ForManagingVehicleDeadlines;
+import com.autosalone.application.ports.in.vehicle.ForManagingVehicles;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringQuotations;
@@ -35,7 +33,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class VehicleService {
+public class VehicleService implements ForGettingVehicles, ForManagingVehicles, ForManagingVehicleDeadlines {
 
     @Inject
     private ForStoringVehicles vehicleRepository;
@@ -57,49 +55,40 @@ public class VehicleService {
 
     // read
 
+    @Override
     public Vehicle getVehicleById(UUID id) {
         return vehicleRepository.getVehicleById(id);
     }
 
-    public VehicleResponse getVehicleResponseById(UUID id) {
-        Vehicle vehicle = getVehicleById(id);
-        return VehicleResponse.fromEntity(vehicle);
-    }
-
-    public VehicleCustomerResponse getVehicleCustomerResponseById(UUID id) {
-        Vehicle vehicle = getVehicleById(id);
-        return VehicleCustomerResponse.fromEntity(vehicle);
-    }
-
-    public List<VehicleResponse> getVehiclesForOwner(String keyword, String brand, VehicleCondition condition,
+    @Override
+    public List<Vehicle> getVehiclesForOwner(String keyword, String brand, VehicleCondition condition,
             BigDecimal maxPrice, Boolean isInShowroom, List<VehicleStatus> statusList) {
 
         String sanitizedKeyword = Utils.sanitizeLikeKeyword(keyword);
-        return vehicleRepository.findVehicles(sanitizedKeyword, brand, condition, maxPrice, isInShowroom, statusList)
-                .stream().map(VehicleResponse::fromEntity).toList();
+        return vehicleRepository.findVehicles(sanitizedKeyword, brand, condition, maxPrice, isInShowroom, statusList);
     }
 
-    public List<VehicleCustomerResponse> getVehiclesForCustomer(UUID customerId) {
+    @Override
+    public List<Vehicle> getVehiclesForCustomer(UUID customerId) {
         List<Contract> customerContracts = contractRepository.findContracts(
                 null, null, null, null, customerId,
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED));
 
-        return customerContracts.stream()
-                .map(Contract::getVehicle)
-                .distinct()
-                .map(VehicleCustomerResponse::fromEntity)
-                .toList();
+        return customerContracts.stream().map(Contract::getVehicle).distinct().toList();
     }
 
+    @Override
     public List<String> getAllBrands() {
         return vehicleRepository.findAllBrands();
     }
 
+    @Override
     public boolean isVehicleAssignedToCustomer(UUID vehicleId, UUID customerId) {
         return hasContractForVehicle(vehicleId, customerId,
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED));
     }
 
+    @Override
     public boolean isVehicleSoldToCustomer(UUID vehicleId, UUID customerId) {
         return hasContractForVehicle(vehicleId, customerId, List.of(ContractStatus.COMPLETED));
     }
@@ -110,49 +99,51 @@ public class VehicleService {
 
     // write
 
+    @Override
     @Transactional
-    public VehicleResponse addVehicle(VehicleCreateRequest request) {
+    public Vehicle addVehicle(VehicleCreateInput input) {
 
         Vehicle vehicle = new Vehicle.VehicleBuilder()
-                .setBrand(request.brand())
-                .setModel(request.model())
-                .setColor(request.color())
-                .setCondition(request.condition())
-                .setSellingPrice(request.sellingPrice())
-                .setHandoverDate(request.handoverDate())
-                .setLicensePlate(request.licensePlate())
-                .setRegistrationDate(request.registrationDate())
-                .setKilometers(request.kilometers())
-                .setIsInShowroom(request.inShowroom())
+                .setBrand(input.brand())
+                .setModel(input.model())
+                .setColor(input.color())
+                .setCondition(input.condition())
+                .setSellingPrice(input.sellingPrice())
+                .setHandoverDate(input.handoverDate())
+                .setLicensePlate(input.licensePlate())
+                .setRegistrationDate(input.registrationDate())
+                .setKilometers(input.kilometers())
+                .setIsInShowroom(input.inShowroom())
                 .build();
 
-        if (request.purchaseTransaction() != null) {
+        if (input.purchaseTransactionAmount() != null || input.purchaseTransactionDate() != null) {
             Transaction purchase = TransactionFactory.createVehiclePurchase(vehicle,
-                    request.purchaseTransaction().amount(), request.purchaseTransaction().date());
+                    input.purchaseTransactionAmount(), input.purchaseTransactionDate());
             vehicle.setPurchaseTransaction(purchase);
         }
 
         vehicleRepository.save(vehicle);
-        return VehicleResponse.fromEntity(vehicle);
+        return vehicle;
     }
 
+    @Override
     @Transactional
-    public VehicleResponse addPurchaseTransaction(UUID vehicleId, PurchaseTransactionRequest request) {
+    public Vehicle addPurchaseTransaction(UUID vehicleId, BigDecimal amount, LocalDate date) {
         Vehicle vehicle = getVehicleById(vehicleId);
 
         if (vehicle.getPurchaseTransaction() != null)
             throw new IllegalStateException("A purchase transaction already exists for this vehicle");
 
-        Transaction purchase = TransactionFactory.createVehiclePurchase(vehicle,
-                request.amount(), request.date());
+        Transaction purchase = TransactionFactory.createVehiclePurchase(vehicle, amount, date);
         vehicle.setPurchaseTransaction(purchase);
 
         vehicleRepository.save(vehicle);
-        return VehicleResponse.fromEntity(vehicle);
+        return vehicle;
     }
 
+    @Override
     @Transactional
-    public VehicleResponse withdrawVehicle(UUID vehicleId, String reason) {
+    public Vehicle withdrawVehicle(UUID vehicleId, String reason) {
         LocalDate today = LocalDate.now(clock);
         Vehicle vehicle = getVehicleById(vehicleId);
 
@@ -186,63 +177,61 @@ public class VehicleService {
             deadlineRepository.delete(deadline);
         }
 
-        return VehicleResponse.fromEntity(vehicle);
+        return vehicle;
     }
 
+    @Override
     @Transactional
-    public ExpenseResponse addExpense(UUID vehicleId, String description, BigDecimal amount, LocalDate date) {
+    public Transaction addExpense(UUID vehicleId, String description, BigDecimal amount, LocalDate date) {
         Vehicle vehicle = getVehicleById(vehicleId);
         Transaction expense = TransactionFactory.createVehicleExpense(vehicle, description, amount, date);
         vehicle.addExpense(expense);
 
         transactionRepository.save(expense);
-        return ExpenseResponse.fromEntity(expense);
+        return expense;
     }
 
+    @Override
     @Transactional
-    public DeadlineResponse generateStandardInspection(UUID vehicleId, LocalDate lastInspection) {
-        LocalDate today = LocalDate.now(clock);
+    public Deadline generateStandardInspection(UUID vehicleId, LocalDate lastInspection, LocalDate today) {
         Vehicle vehicle = getVehicleById(vehicleId);
-        Deadline inspectionDeadline;
-
-        if (lastInspection != null) {
-            inspectionDeadline = vehicle.generateInspectionFromLastDate(lastInspection);
-        } else {
-            inspectionDeadline = vehicle.generateStandardInspectionDeadline(today);
-        }
+        Deadline inspectionDeadline = lastInspection != null
+                ? vehicle.generateInspectionFromLastDate(lastInspection)
+                : vehicle.generateStandardInspectionDeadline(today);
 
         deadlineRepository.save(inspectionDeadline);
-        return DeadlineResponse.fromEntity(inspectionDeadline, true, today);
+        return inspectionDeadline;
     }
 
+    @Override
     @Transactional
-    public DeadlineResponse addDeadline(UUID vehicleId, DeadlineRequest request) {
-        LocalDate today = LocalDate.now(clock);
+    public Deadline addDeadline(UUID vehicleId, DeadlineInput input) {
         Vehicle vehicle = getVehicleById(vehicleId);
 
-        Deadline deadline = vehicle.addDeadline(request.reason(), request.dueDate(), request.recurrence(),
-                request.recalculateFromCompletion());
+        Deadline deadline = vehicle.addDeadline(input.reason(), input.dueDate(), input.recurrence(),
+                input.recalculateFromCompletion());
 
         deadlineRepository.save(deadline);
-        return DeadlineResponse.fromEntity(deadline, true, today);
+        return deadline;
     }
 
+    @Override
     @Transactional
-    public VehicleResponse updateVehicle(UUID vehicleId, VehicleUpdateRequest request) {
+    public Vehicle updateVehicle(UUID vehicleId, VehicleUpdateInput input) {
         Vehicle vehicle = getVehicleById(vehicleId);
 
-        vehicle.setBrand(request.brand());
-        vehicle.setModel(request.model());
-        vehicle.setColor(request.color());
-        vehicle.setCondition(request.condition());
-        vehicle.setSellingPrice(request.sellingPrice());
-        vehicle.setHandoverDate(request.handoverDate());
-        vehicle.setLicensePlate(request.licensePlate());
-        vehicle.setRegistrationDate(request.registrationDate());
-        vehicle.setKilometers(request.kilometers());
-        vehicle.setIsInShowroom(request.inShowroom());
+        vehicle.setBrand(input.brand());
+        vehicle.setModel(input.model());
+        vehicle.setColor(input.color());
+        vehicle.setCondition(input.condition());
+        vehicle.setSellingPrice(input.sellingPrice());
+        vehicle.setHandoverDate(input.handoverDate());
+        vehicle.setLicensePlate(input.licensePlate());
+        vehicle.setRegistrationDate(input.registrationDate());
+        vehicle.setKilometers(input.kilometers());
+        vehicle.setIsInShowroom(input.inShowroom());
 
         vehicleRepository.save(vehicle);
-        return VehicleResponse.fromEntity(vehicle);
+        return vehicle;
     }
 }

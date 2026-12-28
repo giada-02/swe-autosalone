@@ -26,10 +26,6 @@ import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.in.dtos.requests.PurchaseTransactionRequest;
 import com.autosalone.adapters.in.dtos.requests.VehicleCreateRequest;
 import com.autosalone.adapters.in.dtos.requests.VehicleUpdateRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
-import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringQuotations;
@@ -86,31 +82,8 @@ class VehicleServiceTest {
     @Test
     void getVehicleById_Success() {
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
-        Vehicle response = vehicleService.getVehicleById(vehicleId);
-        assertNotNull(response);
-        assertEquals(mockVehicle, response);
-    }
-
-    @Test
-    void getVehicleResponseById_Success() {
-        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-
-        VehicleResponse response = vehicleService.getVehicleResponseById(vehicleId);
-
-        assertNotNull(response);
-        assertEquals(vehicleId, response.id());
-    }
-
-    @Test
-    void getVehicleCustomerResponseById_Success() {
-        when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
-        when(mockVehicle.getId()).thenReturn(vehicleId);
-
-        VehicleCustomerResponse response = vehicleService.getVehicleCustomerResponseById(vehicleId);
-
-        assertNotNull(response);
-        assertEquals(vehicleId, response.id());
+        Vehicle vehicle = vehicleService.getVehicleById(vehicleId);
+        assertNotNull(vehicle);
     }
 
     @Test
@@ -127,11 +100,11 @@ class VehicleServiceTest {
         when(vehicleRepository.findVehicles(keyword, brand, condition, maxPrice, isInShowroom, statusList))
                 .thenReturn(List.of(mockVehicle));
 
-        List<VehicleResponse> responses = vehicleService.getVehiclesForOwner(
+        List<Vehicle> vehicles = vehicleService.getVehiclesForOwner(
                 keyword, brand, condition, maxPrice, isInShowroom, statusList);
 
-        assertEquals(1, responses.size());
-        assertEquals(vehicleId, responses.get(0).id());
+        assertEquals(1, vehicles.size());
+        assertEquals(vehicleId, vehicles.get(0).getId());
 
         verify(vehicleRepository).findVehicles(keyword, brand, condition, maxPrice, isInShowroom, statusList);
         verifyNoInteractions(contractRepository);
@@ -150,10 +123,10 @@ class VehicleServiceTest {
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getId()).thenReturn(vehicleId);
 
-        List<VehicleCustomerResponse> responses = vehicleService.getVehiclesForCustomer(customerId);
+        List<Vehicle> vehicles = vehicleService.getVehiclesForCustomer(customerId);
 
-        assertEquals(1, responses.size());
-        assertEquals(vehicleId, responses.get(0).id());
+        assertEquals(1, vehicles.size());
+        assertEquals(vehicleId, vehicles.get(0).getId());
 
         verify(contractRepository).findContracts(null, null, null, null, customerId,
                 List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED));
@@ -222,10 +195,10 @@ class VehicleServiceTest {
 
         when(vehicleRepository.findAllBrands()).thenReturn(mockBrands);
 
-        List<String> responses = vehicleService.getAllBrands();
+        List<String> brands = vehicleService.getAllBrands();
 
-        assertEquals(3, responses.size());
-        assertTrue(responses.contains("BMW"));
+        assertEquals(3, brands.size());
+        assertTrue(brands.contains("BMW"));
         verify(vehicleRepository).findAllBrands();
     }
 
@@ -237,10 +210,10 @@ class VehicleServiceTest {
                 BigDecimal.valueOf(12000), null, "AB123CD", TODAY, 0.0, true,
                 new PurchaseTransactionRequest(BigDecimal.valueOf(10000), TODAY));
 
-        VehicleResponse response = vehicleService.addVehicle(request);
+        Vehicle vehicle = vehicleService.addVehicle(request.toVehicleCreateInput());
 
-        assertNotNull(response);
-        assertNotNull(response.purchaseTransaction());
+        assertNotNull(vehicle);
+        assertNotNull(vehicle.getPurchaseTransaction());
         verify(vehicleRepository).save(any(Vehicle.class));
     }
 
@@ -250,10 +223,10 @@ class VehicleServiceTest {
                 "BMW", "X5", "Nero", VehicleCondition.SECONDHAND, BigDecimal.valueOf(30000), null,
                 "ZA999ZZ", TODAY, 50000.0, true, null);
 
-        VehicleResponse response = vehicleService.addVehicle(requestNoPurchase);
+        Vehicle vehicle = vehicleService.addVehicle(requestNoPurchase.toVehicleCreateInput());
 
-        assertNotNull(response);
-        assertNull(response.purchaseTransaction());
+        assertNotNull(vehicle);
+        assertNull(vehicle.getPurchaseTransaction());
         verify(vehicleRepository).save(any(Vehicle.class));
     }
 
@@ -304,9 +277,9 @@ class VehicleServiceTest {
         when(mockVehicle.getBrand()).thenReturn("Audi");
         when(mockVehicle.getModel()).thenReturn("A3");
 
-        ExpenseResponse response = vehicleService.addExpense(vehicleId, "Cambio gomme", BigDecimal.valueOf(400), TODAY);
+        Transaction expense = vehicleService.addExpense(vehicleId, "Cambio gomme", BigDecimal.valueOf(400), TODAY);
 
-        assertNotNull(response);
+        assertNotNull(expense);
         verify(mockVehicle).addExpense(any(Transaction.class));
         verify(transactionRepository).save(any(Transaction.class));
     }
@@ -317,11 +290,10 @@ class VehicleServiceTest {
 
         Deadline mockDeadline = mock(Deadline.class);
         when(mockVehicle.generateStandardInspectionDeadline(TODAY)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
 
-        DeadlineResponse response = vehicleService.generateStandardInspection(vehicleId, null);
+        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, null, TODAY);
 
-        assertNotNull(response);
+        assertNotNull(deadline);
         verify(mockVehicle).generateStandardInspectionDeadline(TODAY);
         verify(deadlineRepository).save(mockDeadline);
     }
@@ -333,11 +305,10 @@ class VehicleServiceTest {
         Deadline mockDeadline = mock(Deadline.class);
         LocalDate lastDate = TODAY.minusYears(2);
         when(mockVehicle.generateInspectionFromLastDate(lastDate)).thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
 
-        DeadlineResponse response = vehicleService.generateStandardInspection(vehicleId, lastDate);
+        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, lastDate, TODAY);
 
-        assertNotNull(response);
+        assertNotNull(deadline);
         verify(mockVehicle).generateInspectionFromLastDate(lastDate);
         verify(deadlineRepository).save(mockDeadline);
     }
@@ -352,11 +323,10 @@ class VehicleServiceTest {
 
         when(mockVehicle.addDeadline(anyString(), any(LocalDate.class), any(Period.class), anyBoolean()))
                 .thenReturn(mockDeadline);
-        when(mockDeadline.getVehicle()).thenReturn(mockVehicle);
 
-        DeadlineResponse response = vehicleService.addDeadline(vehicleId, request);
+        Deadline deadline = vehicleService.addDeadline(vehicleId, request.toDeadlineInput());
 
-        assertNotNull(response);
+        assertNotNull(deadline);
         verify(mockVehicle).addDeadline(request.reason(), request.dueDate(), request.recurrence(),
                 request.recalculateFromCompletion());
         verify(deadlineRepository).save(mockDeadline);
@@ -367,9 +337,7 @@ class VehicleServiceTest {
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(mockVehicle.getPurchaseTransaction()).thenReturn(null);
 
-        PurchaseTransactionRequest request = new PurchaseTransactionRequest(BigDecimal.valueOf(10000), TODAY);
-
-        assertDoesNotThrow(() -> vehicleService.addPurchaseTransaction(vehicleId, request));
+        assertDoesNotThrow(() -> vehicleService.addPurchaseTransaction(vehicleId, BigDecimal.valueOf(10000), TODAY));
 
         verify(mockVehicle).setPurchaseTransaction(any(Transaction.class));
         verify(vehicleRepository).save(mockVehicle);
@@ -382,9 +350,8 @@ class VehicleServiceTest {
         Transaction existingTransaction = mock(Transaction.class);
         when(mockVehicle.getPurchaseTransaction()).thenReturn(existingTransaction);
 
-        PurchaseTransactionRequest request = new PurchaseTransactionRequest(BigDecimal.valueOf(10000), TODAY);
-
-        assertThrows(IllegalStateException.class, () -> vehicleService.addPurchaseTransaction(vehicleId, request));
+        assertThrows(IllegalStateException.class,
+                () -> vehicleService.addPurchaseTransaction(vehicleId, BigDecimal.valueOf(10000), TODAY));
 
         verify(mockVehicle, never()).setPurchaseTransaction(any());
     }
@@ -396,7 +363,7 @@ class VehicleServiceTest {
 
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
-        assertDoesNotThrow(() -> vehicleService.updateVehicle(vehicleId, request));
+        assertDoesNotThrow(() -> vehicleService.updateVehicle(vehicleId, request.toVehicleUpdateInput()));
 
         verify(mockVehicle).setBrand("Fiat");
         verify(mockVehicle).setSellingPrice(BigDecimal.valueOf(12000));

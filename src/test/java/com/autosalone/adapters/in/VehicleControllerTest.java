@@ -1,11 +1,13 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,6 +15,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.security.Principal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
@@ -30,16 +34,21 @@ import com.autosalone.adapters.in.dtos.requests.PurchaseTransactionRequest;
 import com.autosalone.adapters.in.dtos.requests.VehicleCreateRequest;
 import com.autosalone.adapters.in.dtos.requests.VehicleUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.VehicleWithdrawRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
-import com.autosalone.adapters.in.dtos.responses.ExpenseResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.VehicleResponse;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.outputs.DeadlineOutput;
+import com.autosalone.application.ports.in.deadline.ForGettingDeadlines;
+import com.autosalone.application.ports.in.transaction.ForGettingTransactions;
+import com.autosalone.application.ports.in.vehicle.ForGettingVehicles;
+import com.autosalone.application.ports.in.vehicle.ForManagingVehicleDeadlines;
+import com.autosalone.application.ports.in.vehicle.ForManagingVehicles;
+import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
-import com.autosalone.services.DeadlineService;
-import com.autosalone.services.TransactionService;
-import com.autosalone.services.VehicleService;
+import com.autosalone.domain.models.Deadline;
+import com.autosalone.domain.models.Transaction;
+import com.autosalone.domain.models.Vehicle;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
@@ -49,14 +58,24 @@ class VehicleControllerTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
-    @Mock
-    private VehicleService vehicleService;
+    @Spy
+    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
+            ClockProducer.TIME_ZONE_ID);;
 
     @Mock
-    private TransactionService transactionService;
+    private ForGettingVehicles vehicleQueries;
 
     @Mock
-    private DeadlineService deadlineService;
+    private ForManagingVehicles vehicleManagement;
+
+    @Mock
+    private ForManagingVehicleDeadlines vehicleDeadlineManagement;
+
+    @Mock
+    private ForGettingTransactions transactionQueries;
+
+    @Mock
+    private ForGettingDeadlines deadlineQueries;
 
     @Mock
     private SecurityContext securityContext;
@@ -67,45 +86,44 @@ class VehicleControllerTest {
     private VehicleController vehicleController;
 
     private UUID vehicleId;
+    private UUID deadlineId;
+    private UUID expenseId;
+
+    private Vehicle mockVehicle;
+    private Deadline mockDeadline;
+    private Transaction mockExpense;
+
     private VehicleCreateRequest vehicleCreateRequest;
     private VehicleUpdateRequest vehicleUpdateRequest;
-    private VehicleResponse vehicleResponse;
-    private VehicleCustomerResponse vehicleCustomerResponse;
-
-    private UUID deadlineId;
-    private DeadlineResponse deadlineResponse;
-    private UUID expenseId;
-    private ExpenseResponse expenseResponse;
 
     @BeforeEach
     void setUp() {
         vehicleId = UUID.randomUUID();
+        mockVehicle = mock(Vehicle.class);
+
+        deadlineId = UUID.randomUUID();
+        mockDeadline = mock(Deadline.class);
+
+        expenseId = UUID.randomUUID();
+        mockExpense = mock(Transaction.class);
 
         vehicleCreateRequest = buildCreateRequest();
         vehicleUpdateRequest = buildUpdateRequest();
-        vehicleResponse = buildVehicleResponse(vehicleId);
-        vehicleCustomerResponse = buildVehicleCustomerResponse(vehicleId);
-
-        deadlineId = UUID.randomUUID();
-        deadlineResponse = new DeadlineResponse(deadlineId, "Revisione", TODAY.plusDays(10).toString(), vehicleId, null,
-                false, false, null, null, false);
-
-        expenseId = UUID.randomUUID();
-        expenseResponse = new ExpenseResponse(expenseId, "Carrozziere", new BigDecimal("500"), TODAY.toString(),
-                vehicleId);
     }
 
     @Test
     void getVehicles_AsOwner_Returns200AndList() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(vehicleService.getVehiclesForOwner("keyword", "Fiat", VehicleCondition.NEW, new BigDecimal("50000"), true,
-                List.of(VehicleStatus.AVAILABLE))).thenReturn(List.of(vehicleResponse));
+        when(vehicleQueries.getVehiclesForOwner("keyword", "Fiat", VehicleCondition.NEW, new BigDecimal("50000"), true,
+                List.of(VehicleStatus.AVAILABLE))).thenReturn(List.of(mockVehicle));
 
         Response response = vehicleController.getVehicles("keyword", "Fiat", VehicleCondition.NEW,
                 new BigDecimal("50000"), true, List.of(VehicleStatus.AVAILABLE));
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
+        verify(vehicleQueries).getVehiclesForOwner("keyword", "Fiat", VehicleCondition.NEW, new BigDecimal("50000"),
+                true, List.of(VehicleStatus.AVAILABLE));
     }
 
     @Test
@@ -115,18 +133,18 @@ class VehicleControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(vehicleService.getVehiclesForCustomer(customerId)).thenReturn(List.of(vehicleCustomerResponse));
+        when(vehicleQueries.getVehiclesForCustomer(customerId)).thenReturn(List.of(mockVehicle));
 
         Response response = vehicleController.getVehicles(null, null, null, null, null, null);
 
         assertEquals(200, response.getStatus());
-
-        verify(vehicleService).getVehiclesForCustomer(customerId);
+        assertEquals(1, ((List<?>) response.getEntity()).size());
+        verify(vehicleQueries).getVehiclesForCustomer(customerId);
     }
 
     @Test
     void getBrands_Returns200AndList() {
-        when(vehicleService.getAllBrands()).thenReturn(List.of("Fiat", "BMW"));
+        when(vehicleQueries.getAllBrands()).thenReturn(List.of("Fiat", "BMW"));
 
         Response response = vehicleController.getBrands();
 
@@ -137,13 +155,14 @@ class VehicleControllerTest {
     @Test
     void getVehicleById_AsOwner_Returns200AndVehicle() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(vehicleService.getVehicleResponseById(vehicleId)).thenReturn(vehicleResponse);
+        when(vehicleQueries.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Response response = vehicleController.getVehicleById(vehicleId);
 
         assertEquals(200, response.getStatus());
-        assertEquals(vehicleResponse, response.getEntity());
-        verify(vehicleService).getVehicleResponseById(vehicleId);
+        assertNotNull(response.getEntity());
+        assertInstanceOf(VehicleResponse.class, response.getEntity());
+        verify(vehicleQueries).getVehicleById(vehicleId);
     }
 
     @Test
@@ -153,14 +172,15 @@ class VehicleControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(true);
-        when(vehicleService.getVehicleCustomerResponseById(vehicleId)).thenReturn(vehicleCustomerResponse);
+        when(vehicleQueries.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(true);
+        when(vehicleQueries.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Response response = vehicleController.getVehicleById(vehicleId);
 
         assertEquals(200, response.getStatus());
-        assertEquals(vehicleCustomerResponse, response.getEntity());
-        verify(vehicleService).getVehicleCustomerResponseById(vehicleId);
+        assertNotNull(response.getEntity());
+        assertInstanceOf(VehicleCustomerResponse.class, response.getEntity());
+        verify(vehicleQueries).getVehicleById(vehicleId);
     }
 
     @Test
@@ -170,88 +190,96 @@ class VehicleControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(vehicleService.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(false);
+        when(vehicleQueries.isVehicleAssignedToCustomer(vehicleId, customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () -> vehicleController.getVehicleById(vehicleId));
 
-        verify(vehicleService, never()).getVehicleCustomerResponseById(any());
-        verify(vehicleService, never()).getVehicleResponseById(any());
+        verify(vehicleQueries, never()).getVehicleById(any());
+        verify(vehicleQueries, never()).getVehicleById(any());
     }
 
     @Test
-    void addVehicle_Returns201AndLocationHeaderWithBody() {
-        when(vehicleService.addVehicle(vehicleCreateRequest)).thenReturn(vehicleResponse);
+    void addVehicle_Returns201AndLocationHeader() {
+        when(mockVehicle.getId()).thenReturn(vehicleId);
+        when(vehicleManagement.addVehicle(vehicleCreateRequest.toVehicleCreateInput())).thenReturn(mockVehicle);
 
         Response response = vehicleController.addVehicle(vehicleCreateRequest);
 
         assertEquals(201, response.getStatus());
-        assertEquals(vehicleResponse, response.getEntity());
+        assertNotNull(response.getEntity());
+        assertInstanceOf(VehicleResponse.class, response.getEntity());
+        verify(vehicleManagement).addVehicle(vehicleCreateRequest.toVehicleCreateInput());
 
         URI location = response.getLocation();
         assertNotNull(location);
         assertTrue(location.toString().endsWith("/vehicles/" + vehicleId));
-
-        assertEquals(vehicleResponse, response.getEntity());
     }
 
     @Test
     void addPurchaseTransaction_Returns200AndVehicle() {
         PurchaseTransactionRequest purchaseRequest = new PurchaseTransactionRequest(new BigDecimal("10000"), TODAY);
-        when(vehicleService.addPurchaseTransaction(vehicleId, purchaseRequest)).thenReturn(vehicleResponse);
+        when(vehicleManagement.addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date()))
+                .thenReturn(mockVehicle);
 
         Response response = vehicleController.addPurchaseTransaction(vehicleId, purchaseRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(vehicleResponse, response.getEntity());
-        verify(vehicleService).addPurchaseTransaction(vehicleId, purchaseRequest);
+        assertNotNull(response.getEntity());
+        verify(vehicleManagement).addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date());
     }
 
     @Test
     void updateVehicle_Returns200AndUpdatedVehicle() {
-        when(vehicleService.updateVehicle(vehicleId, vehicleUpdateRequest)).thenReturn(vehicleResponse);
+        when(vehicleManagement.updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput()))
+                .thenReturn(mockVehicle);
 
         Response response = vehicleController.updateVehicle(vehicleId, vehicleUpdateRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(vehicleResponse, response.getEntity());
-        verify(vehicleService).updateVehicle(vehicleId, vehicleUpdateRequest);
+        assertNotNull(response.getEntity());
+        verify(vehicleManagement).updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput());
     }
 
     @Test
     void withdrawVehicle_Returns204NoContent() {
         VehicleWithdrawRequest withdrawRequest = new VehicleWithdrawRequest("Danneggiata");
-        when(vehicleService.withdrawVehicle(vehicleId, withdrawRequest.reason())).thenReturn(vehicleResponse);
+        when(vehicleManagement.withdrawVehicle(vehicleId, withdrawRequest.reason())).thenReturn(mockVehicle);
 
         Response response = vehicleController.withdrawVehicle(vehicleId, withdrawRequest);
 
         assertEquals(200, response.getStatus());
-        assertEquals(vehicleResponse, response.getEntity());
-        verify(vehicleService).withdrawVehicle(vehicleId, "Danneggiata");
+        assertNotNull(response.getEntity());
+        verify(vehicleManagement).withdrawVehicle(vehicleId, "Danneggiata");
     }
 
     // expenses
 
     @Test
     void getExpenses_Returns200AndList() {
-        when(transactionService.getExpensesByVehicleId(vehicleId)).thenReturn(List.of(expenseResponse));
+        when(transactionQueries.getExpensesByVehicleId(vehicleId)).thenReturn(List.of(mockExpense));
+        when(mockExpense.getVehicle()).thenReturn(mockVehicle);
+        when(mockExpense.getVehicle().getId()).thenReturn(vehicleId);
 
         Response response = vehicleController.getExpenses(vehicleId);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(transactionService).getExpensesByVehicleId(vehicleId);
+        verify(transactionQueries).getExpensesByVehicleId(vehicleId);
     }
 
     @Test
-    void addExpense_Returns201AndLocationHeaderWithBody() {
+    void addExpense_Returns201AndLocationHeader() {
+        when(mockExpense.getId()).thenReturn(expenseId);
         ExpenseRequest expenseRequest = new ExpenseRequest("Carrozziere", new BigDecimal("500"), TODAY);
-        when(vehicleService.addExpense(vehicleId, "Carrozziere", new BigDecimal("500"), TODAY))
-                .thenReturn(expenseResponse);
+        when(vehicleManagement.addExpense(vehicleId, "Carrozziere", new BigDecimal("500"), TODAY))
+                .thenReturn(mockExpense);
+        when(mockExpense.getVehicle()).thenReturn(mockVehicle);
+        when(mockExpense.getVehicle().getId()).thenReturn(vehicleId);
 
         Response response = vehicleController.addExpense(vehicleId, expenseRequest);
 
         assertEquals(201, response.getStatus());
-        assertEquals(expenseResponse, response.getEntity());
+        assertNotNull(response.getEntity());
 
         URI location = response.getLocation();
         assertNotNull(location);
@@ -261,15 +289,17 @@ class VehicleControllerTest {
     // inspections and deadlines
 
     @Test
-    void generateStandardInspection_Returns201AndLocationHeaderWithBody() {
+    void generateStandardInspection_Returns201AndLocationHeader() {
+        when(mockDeadline.getId()).thenReturn(deadlineId);
         LocalDate lastInspection = TODAY.minusYears(1);
         String lastInspectionDateString = lastInspection.toString();
-        when(vehicleService.generateStandardInspection(vehicleId, lastInspection)).thenReturn(deadlineResponse);
+        when(vehicleDeadlineManagement.generateStandardInspection(vehicleId, lastInspection, TODAY))
+                .thenReturn(mockDeadline);
 
         Response response = vehicleController.generateStandardInspection(vehicleId, lastInspectionDateString);
 
         assertEquals(201, response.getStatus());
-        assertEquals(deadlineResponse, response.getEntity());
+        assertNotNull(response.getEntity());
 
         URI location = response.getLocation();
         assertNotNull(location);
@@ -282,14 +312,15 @@ class VehicleControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(ownerId.toString());
         when(securityContext.isUserInRole("OWNER")).thenReturn(true);
-        when(deadlineService.getDeadlinesByVehicleId(vehicleId, false, ownerId, true))
-                .thenReturn(List.of(deadlineResponse));
+        DeadlineOutput deadlineOutput = new DeadlineOutput(mockDeadline, true);
+        when(deadlineQueries.getDeadlinesByVehicleId(vehicleId, false, ownerId, true))
+                .thenReturn(List.of(deadlineOutput));
 
         Response response = vehicleController.getDeadlines(vehicleId, false);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineService).getDeadlinesByVehicleId(vehicleId, false, ownerId, true);
+        verify(deadlineQueries).getDeadlinesByVehicleId(vehicleId, false, ownerId, true);
     }
 
     @Test
@@ -299,16 +330,17 @@ class VehicleControllerTest {
         when(principal.getName()).thenReturn(customerId.toString());
         when(securityContext.isUserInRole("OWNER")).thenReturn(false);
 
-        when(vehicleService.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(true);
+        when(vehicleQueries.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(true);
 
-        when(deadlineService.getDeadlinesByVehicleId(vehicleId, true, customerId, false))
-                .thenReturn(List.of(deadlineResponse));
+        DeadlineOutput deadlineOutput = new DeadlineOutput(mockDeadline, false);
+        when(deadlineQueries.getDeadlinesByVehicleId(vehicleId, true, customerId, false))
+                .thenReturn(List.of(deadlineOutput));
 
         Response response = vehicleController.getDeadlines(vehicleId, true);
 
         assertEquals(200, response.getStatus());
-        assertEquals(List.of(deadlineResponse), response.getEntity());
-        verify(deadlineService).getDeadlinesByVehicleId(vehicleId, true, customerId, false);
+        assertEquals(1, ((List<?>) response.getEntity()).size());
+        verify(deadlineQueries).getDeadlinesByVehicleId(vehicleId, true, customerId, false);
     }
 
     @Test
@@ -318,22 +350,24 @@ class VehicleControllerTest {
         when(principal.getName()).thenReturn(customerId.toString());
         when(securityContext.isUserInRole("OWNER")).thenReturn(false);
 
-        when(vehicleService.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(false);
+        when(vehicleQueries.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(false);
 
         assertThrows(ForbiddenException.class, () -> vehicleController.getDeadlines(vehicleId, false));
 
-        verify(deadlineService, never()).getDeadlinesByVehicleId(any(), eq(false), any(), eq(false));
+        verify(deadlineQueries, never()).getDeadlinesByVehicleId(any(), anyBoolean(), any(), anyBoolean());
     }
 
     @Test
-    void addDeadline_Returns201AndLocationHeaderWithBody() {
+    void addDeadline_Returns201AndLocationHeader() {
+        when(mockDeadline.getId()).thenReturn(deadlineId);
         DeadlineRequest deadlineRequest = new DeadlineRequest("Tagliando", TODAY, null, false);
-        when(vehicleService.addDeadline(vehicleId, deadlineRequest)).thenReturn(deadlineResponse);
+        when(vehicleDeadlineManagement.addDeadline(vehicleId, deadlineRequest.toDeadlineInput()))
+                .thenReturn(mockDeadline);
 
         Response response = vehicleController.addDeadline(vehicleId, deadlineRequest);
 
         assertEquals(201, response.getStatus());
-        assertEquals(deadlineResponse, response.getEntity());
+        assertNotNull(response.getEntity());
 
         URI location = response.getLocation();
         assertNotNull(location);
@@ -350,15 +384,5 @@ class VehicleControllerTest {
     private VehicleUpdateRequest buildUpdateRequest() {
         return new VehicleUpdateRequest("Fiat", "Panda", "Bianco", VehicleCondition.NEW,
                 new BigDecimal("45000"), null, null, null, null, true);
-    }
-
-    private VehicleResponse buildVehicleResponse(UUID id) {
-        return new VehicleResponse(id, "Fiat", "Panda", "Bianco", VehicleCondition.NEW,
-                new BigDecimal("45000"), null, null, null, null, true, VehicleStatus.AVAILABLE, null, null);
-    }
-
-    private VehicleCustomerResponse buildVehicleCustomerResponse(UUID id) {
-        return new VehicleCustomerResponse(id, "Fiat", "Panda", "Bianco",
-                VehicleCondition.NEW, new BigDecimal("45000"), null, null, null, null);
     }
 }

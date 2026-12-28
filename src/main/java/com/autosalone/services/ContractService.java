@@ -11,8 +11,8 @@ import com.autosalone.adapters.in.dtos.requests.ContractUpdateRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
-import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
 import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
@@ -37,7 +37,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class ContractService {
+public class ContractService implements ForManagingContractTransactions {
 
     @Inject
     private ForStoringContracts contractRepository;
@@ -213,10 +213,10 @@ public class ContractService {
 
     // payments
 
+    @Override
     @Transactional
-    public TransactionResponse addPaymentToContract(UUID contractId, String paymentDescription,
-            BigDecimal paymentAmount,
-            LocalDate paymentDate) {
+    public Transaction addPaymentToContract(UUID contractId, String paymentDescription,
+            BigDecimal paymentAmount, LocalDate paymentDate) {
         Contract contract = getContractById(contractId);
 
         Transaction payment = TransactionFactory.createContractPayment(contract, paymentDescription, paymentAmount,
@@ -224,11 +224,12 @@ public class ContractService {
         contract.registerPayment(payment);
 
         transactionRepository.save(payment);
-        return TransactionResponse.fromEntity(payment);
+        return payment;
     }
 
+    @Override
     @Transactional
-    public TransactionResponse addRefundToContract(UUID contractId, String refundDescription, BigDecimal refundAmount,
+    public Transaction addRefundToContract(UUID contractId, String refundDescription, BigDecimal refundAmount,
             LocalDate refundDate) {
         Contract contract = getContractById(contractId);
 
@@ -237,7 +238,7 @@ public class ContractService {
         contract.registerRefund(refund);
 
         transactionRepository.save(refund);
-        return TransactionResponse.fromEntity(refund);
+        return refund;
     }
 
     @Transactional

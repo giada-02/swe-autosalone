@@ -24,8 +24,6 @@ public interface ForStoringTransactions {
 
     public List<Transaction> findAllExpenses(UUID vehicleId);
 
-    public List<Transaction> findAllPayments(UUID contractId);
-
     public BigDecimal sumInTransactions(LocalDate dateFrom, LocalDate dateTo);
 
     public BigDecimal sumOutTransactions(LocalDate dateFrom, LocalDate dateTo);

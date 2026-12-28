@@ -1,5 +1,6 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -10,10 +11,12 @@ import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
 import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
 import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.outputs.DeadlineCompletionResult;
+import com.autosalone.application.ports.in.deadline.ForGettingDeadlines;
+import com.autosalone.application.ports.in.deadline.ForManagingDeadlines;
+import com.autosalone.application.ports.in.vehicle.ForGettingVehicles;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Deadline;
-import com.autosalone.services.DeadlineService;
-import com.autosalone.services.VehicleService;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -32,10 +35,16 @@ import jakarta.ws.rs.core.SecurityContext;
 public class DeadlineController {
 
     @Inject
-    private DeadlineService deadlineService;
+    Clock clock;
 
     @Inject
-    private VehicleService vehicleService;
+    private ForGettingDeadlines deadlineQueries;
+
+    @Inject
+    private ForManagingDeadlines deadlineManagement;
+
+    @Inject
+    private ForGettingVehicles vehicleQueries;
 
     @Context
     private SecurityContext securityContext;
@@ -44,29 +53,34 @@ public class DeadlineController {
     @Path("/urgent")
     @RolesAllowed("OWNER")
     public Response getUrgentDeadlines(@QueryParam("upToDate") String upToDateString) {
+        LocalDate today = LocalDate.now(clock);
         LocalDate upToDate = DateParser.parseDate(upToDateString);
-        List<DeadlineResponse> deadlines = deadlineService.getUrgentDeadlines(upToDate);
-        return Response.ok(deadlines).build(); // 200 OK
+        List<Deadline> deadlines = deadlineQueries.getUrgentDeadlines(upToDate);
+        return Response.ok(deadlines.stream()
+                .map((deadline) -> DeadlineResponse.fromEntity(deadline, today))
+                .toList()).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateDeadline(@PathParam("id") UUID id, @Valid DeadlineRequest request) {
-        DeadlineResponse deadline = deadlineService.updateDeadline(id, request);
-        return Response.ok(deadline).build(); // 200 OK
+        LocalDate today = LocalDate.now(clock);
+        Deadline deadline = deadlineManagement.updateDeadline(id, request.toDeadlineInput());
+        return Response.ok(DeadlineResponse.fromEntity(deadline, today)).build(); // 200 OK
     }
 
     @POST
     @Path("/{id}/complete")
     @RolesAllowed({ "OWNER", "CUSTOMER" })
     public Response completeDeadline(@PathParam("id") UUID id, @Valid DeadlineCompletionRequest request) {
-        Deadline deadline = deadlineService.getDeadlineById(id);
+        LocalDate today = LocalDate.now(clock);
+        Deadline deadline = deadlineQueries.getDeadlineById(id);
 
         if (securityContext.isUserInRole("CUSTOMER")) {
             UUID customerId = UUID.fromString(securityContext.getUserPrincipal().getName());
 
-            if (!vehicleService.isVehicleSoldToCustomer(deadline.getVehicle().getId(), customerId)) {
+            if (!vehicleQueries.isVehicleSoldToCustomer(deadline.getVehicle().getId(), customerId)) {
                 throw new ForbiddenException("You cannot complete a deadline for a vehicle you do not own");
             }
         } else {
@@ -77,16 +91,17 @@ public class DeadlineController {
             }
         }
 
-        DeadlineCompletionResponse response = deadlineService.completeDeadline(id, request.completionDate(),
+        DeadlineCompletionResult deadlines = deadlineManagement.completeDeadline(id, request.completionDate(),
                 request.notes());
-        return Response.ok(response).build(); // 200 OK
+
+        return Response.ok(DeadlineCompletionResponse.fromResult(deadlines, today)).build(); // 200 OK
     }
 
     @DELETE
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response deleteDeadline(@PathParam("id") UUID id) {
-        deadlineService.deleteDeadline(id);
+        deadlineManagement.deleteDeadline(id);
         return Response.noContent().build(); // 204 No Content
     }
 }

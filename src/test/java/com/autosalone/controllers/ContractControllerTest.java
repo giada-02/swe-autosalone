@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,10 +33,10 @@ import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
 import com.autosalone.domain.enums.ContractStatus;
-import com.autosalone.domain.enums.TransactionType;
+import com.autosalone.domain.models.Transaction;
 import com.autosalone.services.ContractService;
 
 import jakarta.ws.rs.core.Response;
@@ -48,6 +49,8 @@ class ContractControllerTest {
 
     @Mock
     private ContractService contractService;
+    @Mock
+    private ForManagingContractTransactions contractTransactionManagement;
 
     @Mock
     private SecurityContext securityContext;
@@ -64,9 +67,10 @@ class ContractControllerTest {
     private UUID transactionId;
     private UUID itemId;
 
+    private Transaction mockTransaction;
+
     private ContractResponse contractResponse;
     private ContractCustomerResponse contractCustomerResponse;
-    private TransactionResponse transactionResponse;
 
     @BeforeEach
     void setUp() {
@@ -74,12 +78,13 @@ class ContractControllerTest {
         quotationId = UUID.randomUUID();
         vehicleId = UUID.randomUUID();
         customerId = UUID.randomUUID();
-        transactionId = UUID.randomUUID();
         itemId = UUID.randomUUID();
 
         contractResponse = buildContractResponse(contractId);
         contractCustomerResponse = buildContractCustomerResponse(contractId);
-        transactionResponse = buildTransactionResponse(transactionId);
+
+        transactionId = UUID.randomUUID();
+        mockTransaction = mock(Transaction.class);
     }
 
     @Test
@@ -290,9 +295,10 @@ class ContractControllerTest {
 
     @Test
     void addPaymentToContract_Returns201AndLocationHeader() {
+        when(mockTransaction.getId()).thenReturn(transactionId);
         PaymentRecordRequest request = new PaymentRecordRequest("Acconto", BigDecimal.TEN, TODAY);
-        when(contractService.addPaymentToContract(contractId, "Acconto", BigDecimal.TEN, TODAY))
-                .thenReturn(transactionResponse);
+        when(contractTransactionManagement.addPaymentToContract(contractId, "Acconto", BigDecimal.TEN, TODAY))
+                .thenReturn(mockTransaction);
 
         Response response = contractController.addPaymentToContract(contractId, request);
 
@@ -302,9 +308,10 @@ class ContractControllerTest {
 
     @Test
     void addRefundToContract_Returns201AndLocationHeader() {
+        when(mockTransaction.getId()).thenReturn(transactionId);
         PaymentRecordRequest request = new PaymentRecordRequest("Rimborso", BigDecimal.TEN, TODAY);
-        when(contractService.addRefundToContract(contractId, "Rimborso", BigDecimal.TEN, TODAY))
-                .thenReturn(transactionResponse);
+        when(contractTransactionManagement.addRefundToContract(contractId, "Rimborso", BigDecimal.TEN, TODAY))
+                .thenReturn(mockTransaction);
 
         Response response = contractController.addRefundToContract(contractId, request);
 
@@ -357,10 +364,5 @@ class ContractControllerTest {
     private ContractCustomerResponse buildContractCustomerResponse(UUID id) {
         return new ContractCustomerResponse(id, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null);
-    }
-
-    private TransactionResponse buildTransactionResponse(UUID id) {
-        return new TransactionResponse(id, "Pagamento", BigDecimal.TEN, TODAY.toString(),
-                TransactionType.IN, null, contractId);
     }
 }

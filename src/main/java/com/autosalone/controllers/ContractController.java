@@ -17,7 +17,9 @@ import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
 import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.models.Transaction;
 import com.autosalone.services.ContractService;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -38,6 +40,8 @@ public class ContractController {
 
     @Inject
     private ContractService contractService;
+    @Inject
+    private ForManagingContractTransactions contractTransactionManagement;
 
     @Context
     private SecurityContext securityContext;
@@ -170,20 +174,20 @@ public class ContractController {
     @Path("/{id}/payments")
     @RolesAllowed("OWNER")
     public Response addPaymentToContract(@PathParam("id") UUID id, @Valid PaymentRecordRequest request) {
-        TransactionResponse payment = contractService.addPaymentToContract(id, request.description(), request.amount(),
-                request.date());
-        URI location = URI.create("/transactions/" + payment.id());
-        return Response.created(location).entity(payment).build(); // 201 Created
+        Transaction payment = contractTransactionManagement.addPaymentToContract(id, request.description(),
+                request.amount(), request.date());
+        URI location = URI.create("/transactions/" + payment.getId());
+        return Response.created(location).entity(TransactionResponse.fromEntity(payment)).build(); // 201 Created
     }
 
     @POST
     @Path("/{id}/refunds")
     @RolesAllowed("OWNER")
     public Response addRefundToContract(@PathParam("id") UUID id, @Valid PaymentRecordRequest request) {
-        TransactionResponse refund = contractService.addRefundToContract(id, request.description(), request.amount(),
-                request.date());
-        URI location = URI.create("/transactions/" + refund.id());
-        return Response.created(location).entity(refund).build(); // 201 Created
+        Transaction refund = contractTransactionManagement.addRefundToContract(id, request.description(),
+                request.amount(), request.date());
+        URI location = URI.create("/transactions/" + refund.getId());
+        return Response.created(location).entity(TransactionResponse.fromEntity(refund)).build(); // 201 Created
     }
 
     // items

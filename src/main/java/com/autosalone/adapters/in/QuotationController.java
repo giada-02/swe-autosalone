@@ -131,8 +131,7 @@ public class QuotationController {
     public Response updateQuotation(@PathParam("id") UUID id, @Valid QuotationUpdateRequest request) {
         LocalDate today = LocalDate.now(clock);
         QuotationResponse quotation = QuotationResponse.fromEntity(
-                quotationManagement.updateQuotation(id, request.toQuotationUpdate()),
-                today);
+                quotationManagement.updateQuotation(id, request.toQuotationUpdateInput()), today);
         return Response.ok(quotation).build(); // 200 OK
     }
 

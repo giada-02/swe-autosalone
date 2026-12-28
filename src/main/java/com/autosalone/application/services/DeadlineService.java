@@ -1,4 +1,4 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -8,9 +8,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
-import com.autosalone.adapters.in.dtos.responses.DeadlineCompletionResponse;
-import com.autosalone.adapters.in.dtos.responses.DeadlineResponse;
+import com.autosalone.application.inputs.DeadlineInput;
+import com.autosalone.application.outputs.DeadlineCompletionResult;
+import com.autosalone.application.outputs.DeadlineOutput;
+import com.autosalone.application.ports.in.deadline.ForGettingDeadlines;
+import com.autosalone.application.ports.in.deadline.ForManagingDeadlines;
 import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringOwners;
 import com.autosalone.domain.models.Deadline;
@@ -20,7 +22,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class DeadlineService {
+public class DeadlineService implements ForGettingDeadlines, ForManagingDeadlines {
 
     @Inject
     private ForStoringDeadlines deadlineRepository;
@@ -33,14 +35,14 @@ public class DeadlineService {
 
     // read
 
+    @Override
     public Deadline getDeadlineById(UUID id) {
         return deadlineRepository.getDeadlineById(id);
     }
 
-    public List<DeadlineResponse> getDeadlinesByVehicleId(UUID vehicleId, boolean completed, UUID currentUserId,
+    @Override
+    public List<DeadlineOutput> getDeadlinesByVehicleId(UUID vehicleId, boolean completed, UUID currentUserId,
             boolean isOwner) {
-        LocalDate today = LocalDate.now(clock);
-
         List<Deadline> deadlines = completed
                 ? deadlineRepository.findHistoryByVehicleId(vehicleId)
                 : deadlineRepository.findPendingByVehicleId(vehicleId);
@@ -55,33 +57,27 @@ public class DeadlineService {
                 : Set.of();
 
         return deadlines.stream().map(deadline -> {
-            boolean includeNotes = false;
             UUID updatedBy = deadline.getUpdatedBy();
-
-            if (isOwner) {
-                includeNotes = updatedBy == null || ownerAuthorIds.contains(updatedBy);
-            } else {
-                includeNotes = currentUserId.equals(updatedBy);
-            }
-
-            return DeadlineResponse.fromEntity(deadline, includeNotes, today);
+            boolean includeNotes = isOwner ? updatedBy == null || ownerAuthorIds.contains(updatedBy)
+                    : currentUserId.equals(updatedBy);
+            return new DeadlineOutput(deadline, includeNotes);
         }).toList();
     }
 
-    public List<DeadlineResponse> getUrgentDeadlines(LocalDate upToDate) {
+    @Override
+    public List<Deadline> getUrgentDeadlines(LocalDate upToDate) {
         LocalDate today = LocalDate.now(clock);
         if (upToDate == null) {
             upToDate = today.plusDays(30); // default: scadenze dei prossimi 30 giorni
         }
-        return deadlineRepository.findUrgentDeadlines(upToDate).stream().map(deadline -> DeadlineResponse.fromEntity(
-                deadline, true, today)).toList();
+        return deadlineRepository.findUrgentDeadlines(upToDate);
     }
 
     // write
 
+    @Override
     @Transactional
-    public DeadlineCompletionResponse completeDeadline(UUID deadlineId, LocalDate completionDate, String notes) {
-        LocalDate today = LocalDate.now(clock);
+    public DeadlineCompletionResult completeDeadline(UUID deadlineId, LocalDate completionDate, String notes) {
         Deadline deadline = getDeadlineById(deadlineId);
 
         Deadline nextRecurrence = deadline.complete(completionDate, notes);
@@ -91,25 +87,24 @@ public class DeadlineService {
             deadlineRepository.save(nextRecurrence);
         }
 
-        return new DeadlineCompletionResponse(
-                DeadlineResponse.fromEntity(deadline, true, today),
-                DeadlineResponse.fromEntity(nextRecurrence, true, today));
+        return new DeadlineCompletionResult(deadline, nextRecurrence);
     }
 
+    @Override
     @Transactional
-    public DeadlineResponse updateDeadline(UUID deadlineId, DeadlineRequest request) {
-        LocalDate today = LocalDate.now(clock);
+    public Deadline updateDeadline(UUID deadlineId, DeadlineInput input) {
         Deadline deadline = getDeadlineById(deadlineId);
 
-        deadline.setReason(request.reason());
-        deadline.setDueDate(request.dueDate());
-        deadline.setRecurrence(request.recurrence());
-        deadline.setRecalculateFromCompletion(request.recalculateFromCompletion());
+        deadline.setReason(input.reason());
+        deadline.setDueDate(input.dueDate());
+        deadline.setRecurrence(input.recurrence());
+        deadline.setRecalculateFromCompletion(input.recalculateFromCompletion());
 
         deadlineRepository.save(deadline);
-        return DeadlineResponse.fromEntity(deadline, true, today);
+        return deadline;
     }
 
+    @Override
     @Transactional
     public void deleteDeadline(UUID id) {
         Deadline deadline = getDeadlineById(id);
