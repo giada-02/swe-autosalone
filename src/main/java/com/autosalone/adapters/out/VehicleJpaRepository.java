@@ -77,16 +77,6 @@ public class VehicleJpaRepository implements ForStoringVehicles {
     }
 
     @Override
-    public List<Vehicle> findAvailableForSale() {
-        return em.createQuery(
-                "SELECT v FROM Vehicle v WHERE v.status IN (:available, :quoted)",
-                Vehicle.class)
-                .setParameter("available", VehicleStatus.AVAILABLE)
-                .setParameter("quoted", VehicleStatus.QUOTED)
-                .getResultList();
-    }
-
-    @Override
     public List<String> findAllBrands() {
         return em.createQuery("SELECT DISTINCT v.brand FROM Vehicle v ORDER BY v.brand ASC", String.class)
                 .getResultList();

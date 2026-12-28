@@ -21,8 +21,6 @@ public interface ForStoringVehicles {
     public List<Vehicle> findVehicles(String keyword, String brand, VehicleCondition condition, BigDecimal maxPrice,
             Boolean isInShowroom, List<VehicleStatus> statusList);
 
-    public List<Vehicle> findAvailableForSale();
-
     public List<String> findAllBrands();
 
     public Vehicle save(Vehicle vehicle);
