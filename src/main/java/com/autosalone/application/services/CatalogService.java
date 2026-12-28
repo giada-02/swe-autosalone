@@ -15,7 +15,6 @@ import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;
 import com.autosalone.domain.models.catalog.PurchasableItem;
-import com.autosalone.domain.models.catalog.visitors.HierarchyValidationVisitor;
 import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -89,11 +88,8 @@ public class CatalogService implements ForGettingCatalogItems, ForManagingCatalo
             return accessoryPackage;
         }
 
-        HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(null);
-
         for (UUID itemId : purchasableItemIds) {
             PurchasableItem childItem = getItemById(itemId);
-            childItem.accept(inspector);
             accessoryPackage.addItem(childItem);
         }
 
@@ -120,30 +116,21 @@ public class CatalogService implements ForGettingCatalogItems, ForManagingCatalo
         accessoryPackage.setName(name);
         accessoryPackage.setDescription(description);
 
-        Set<UUID> safeNewItemIds = (purchasableItemIds == null) ? Collections.emptySet() : purchasableItemIds;
-
-        if (!safeNewItemIds.isEmpty()) {
-            HierarchyValidationVisitor inspector = new HierarchyValidationVisitor(accessoryPackageId);
-
-            for (UUID itemId : safeNewItemIds) {
-                PurchasableItem childItem = getItemById(itemId);
-                childItem.accept(inspector);
-            }
-        }
+        Set<UUID> requestedItemIds = purchasableItemIds == null ? Collections.emptySet() : purchasableItemIds;
 
         Set<UUID> currentItemIds = accessoryPackage.getItems().stream()
                 .map(PurchasableItem::getId)
                 .collect(Collectors.toSet());
 
-        if (safeNewItemIds.equals(currentItemIds)) {
+        if (requestedItemIds.equals(currentItemIds)) {
             catalogRepository.save(accessoryPackage);
             return accessoryPackage;
         }
 
         // rimuovere gli elementi che non sono più nella nuova lista
-        // se safeNewItemIds è vuoto rimuoverà tutto
+        // se vuota rimuoverà tutto
         List<PurchasableItem> itemsToRemove = accessoryPackage.getItems().stream()
-                .filter(child -> !safeNewItemIds.contains(child.getId()))
+                .filter(child -> !requestedItemIds.contains(child.getId()))
                 .toList();
 
         for (PurchasableItem child : itemsToRemove) {
@@ -151,7 +138,7 @@ public class CatalogService implements ForGettingCatalogItems, ForManagingCatalo
         }
 
         // aggiungere i nuovi elementi che prima non c'erano
-        for (UUID newId : safeNewItemIds) {
+        for (UUID newId : requestedItemIds) {
             if (!currentItemIds.contains(newId)) {
                 PurchasableItem childToAdd = getItemById(newId);
                 accessoryPackage.addItem(childToAdd);

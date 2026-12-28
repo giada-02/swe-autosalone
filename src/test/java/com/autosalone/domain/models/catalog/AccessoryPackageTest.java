@@ -54,7 +54,8 @@ public class AccessoryPackageTest {
         Accessory accessory = new Accessory("Accessorio", "Descrizione", new BigDecimal("50.00"));
         accessory.archive();
 
-        assertThrows(IllegalStateException.class, () -> pack.addItem(accessory));
+        assertThrows(IllegalArgumentException.class, () -> pack.addItem(accessory));
+        assertTrue(pack.getItems().isEmpty());
     }
 
     @Test

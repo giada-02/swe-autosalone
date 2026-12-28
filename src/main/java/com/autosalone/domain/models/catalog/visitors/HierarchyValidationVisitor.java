@@ -20,7 +20,7 @@ public class HierarchyValidationVisitor implements PurchasableItemVisitor {
 
     @Override
     public void visit(Accessory accessory) {
-        if (!visitedIds.add(accessory.getId())) {
+        if (accessory.getId() != null && !visitedIds.add(accessory.getId())) {
             throw new IllegalArgumentException(
                     "Duplicate detected: the accessory '" + accessory.getName() + "' is included multiple times.");
         }
@@ -28,7 +28,7 @@ public class HierarchyValidationVisitor implements PurchasableItemVisitor {
 
     @Override
     public void visit(AccessoryPackage accessoryPackage) {
-        if (!visitedIds.add(accessoryPackage.getId())) {
+        if (accessoryPackage.getId() != null && !visitedIds.add(accessoryPackage.getId())) {
             throw new IllegalArgumentException(
                     "Circular reference or duplicate package detected: '" + accessoryPackage.getName() + "'");
         }
