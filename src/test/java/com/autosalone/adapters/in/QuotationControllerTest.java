@@ -81,7 +81,7 @@ class QuotationControllerTest {
     private UUID customerId;
     private UUID itemId;
 
-    private Quotation quotation;
+    private Quotation mockQuotation;
 
     @BeforeEach
     void setUp() {
@@ -90,7 +90,7 @@ class QuotationControllerTest {
         customerId = UUID.randomUUID();
         itemId = UUID.randomUUID();
 
-        quotation = mock(Quotation.class);
+        mockQuotation = mock(Quotation.class);
     }
 
     @Test
@@ -98,7 +98,7 @@ class QuotationControllerTest {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
         List<QuotationStatus> statusList = List.of(QuotationStatus.DRAFT, QuotationStatus.ISSUED);
         when(quotationQueries.getQuotations(TODAY, TODAY, false, vehicleId, customerId, statusList))
-                .thenReturn(List.of(quotation));
+                .thenReturn(List.of(mockQuotation));
 
         Response response = quotationController.getQuotations(TODAY.toString(), TODAY.toString(), false, vehicleId,
                 customerId, statusList);
@@ -122,7 +122,7 @@ class QuotationControllerTest {
                 QuotationStatus.EXPIRED, QuotationStatus.VOIDED);
 
         when(quotationQueries.getQuotations(TODAY, TODAY, false, vehicleId, customerId, statusList))
-                .thenReturn(List.of(quotation));
+                .thenReturn(List.of(mockQuotation));
 
         Response response = quotationController.getQuotations(TODAY.toString(), TODAY.toString(), false, vehicleId,
                 null,
@@ -147,7 +147,7 @@ class QuotationControllerTest {
         List<QuotationStatus> expectedStatusList = List.of(QuotationStatus.ISSUED);
 
         when(quotationQueries.getQuotations(TODAY, TODAY, false, vehicleId, customerId, expectedStatusList))
-                .thenReturn(List.of(quotation));
+                .thenReturn(List.of(mockQuotation));
 
         Response response = quotationController.getQuotations(TODAY.toString(), TODAY.toString(), false, vehicleId,
                 null, statusList);
@@ -165,7 +165,7 @@ class QuotationControllerTest {
     @Test
     void getQuotationById_AsOwner_Returns200AndQuotation() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(quotationQueries.getQuotationById(quotationId)).thenReturn(quotation);
+        when(quotationQueries.getQuotationById(quotationId)).thenReturn(mockQuotation);
 
         Response response = quotationController.getQuotationById(quotationId);
 
@@ -180,10 +180,10 @@ class QuotationControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(quotationQueries.getQuotationById(quotationId)).thenReturn(quotation);
-        when(quotation.getCustomer()).thenReturn(mock(Customer.class));
-        when(quotation.getCustomer().getId()).thenReturn(customerId);
-        when(quotation.getStatus(TODAY)).thenReturn(QuotationStatus.ISSUED);
+        when(quotationQueries.getQuotationById(quotationId)).thenReturn(mockQuotation);
+        when(mockQuotation.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockQuotation.getCustomer().getId()).thenReturn(customerId);
+        when(mockQuotation.getStatus(TODAY)).thenReturn(QuotationStatus.ISSUED);
 
         Response response = quotationController.getQuotationById(quotationId);
 
@@ -198,9 +198,9 @@ class QuotationControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(quotationQueries.getQuotationById(quotationId)).thenReturn(quotation);
-        when(quotation.getCustomer()).thenReturn(mock(Customer.class));
-        when(quotation.getCustomer().getId()).thenReturn(anotherCustomerId);
+        when(quotationQueries.getQuotationById(quotationId)).thenReturn(mockQuotation);
+        when(mockQuotation.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockQuotation.getCustomer().getId()).thenReturn(anotherCustomerId);
 
         assertThrows(ForbiddenException.class, () -> quotationController.getQuotationById(quotationId));
 
@@ -213,10 +213,10 @@ class QuotationControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        when(quotationQueries.getQuotationById(quotationId)).thenReturn(quotation);
-        when(quotation.getCustomer()).thenReturn(mock(Customer.class));
-        when(quotation.getCustomer().getId()).thenReturn(customerId);
-        when(quotation.getStatus(TODAY)).thenReturn(QuotationStatus.DRAFT);
+        when(quotationQueries.getQuotationById(quotationId)).thenReturn(mockQuotation);
+        when(mockQuotation.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockQuotation.getCustomer().getId()).thenReturn(customerId);
+        when(mockQuotation.getStatus(TODAY)).thenReturn(QuotationStatus.DRAFT);
 
         assertThrows(ForbiddenException.class, () -> quotationController.getQuotationById(quotationId));
     }
@@ -224,8 +224,8 @@ class QuotationControllerTest {
     @Test
     void addQuotation_Returns201AndLocationHeader() {
         SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
-        when(quotationManagement.addQuotation(vehicleId, customerId)).thenReturn(quotation);
-        when(quotation.getId()).thenReturn(quotationId);
+        when(quotationManagement.addQuotation(vehicleId, customerId)).thenReturn(mockQuotation);
+        when(mockQuotation.getId()).thenReturn(quotationId);
 
         Response response = quotationController.addQuotation(request);
 
@@ -239,44 +239,45 @@ class QuotationControllerTest {
     void updateQuotation_Returns200() {
         QuotationUpdateRequest request = new QuotationUpdateRequest(TODAY, ExpirationPolicy.CUSTOM, TODAY, vehicleId,
                 customerId, BigDecimal.ZERO, "Pub", "Int", BigDecimal.TEN, null, null);
-        when(quotationManagement.updateQuotation(quotationId, request.toQuotationUpdateInput())).thenReturn(quotation);
+        when(quotationManagement.updateQuotation(quotationId, request.toInput())).thenReturn(mockQuotation);
 
         Response response = quotationController.updateQuotation(quotationId, request);
 
         assertEquals(200, response.getStatus());
-        verify(quotationManagement).updateQuotation(quotationId, request.toQuotationUpdateInput());
+        verify(quotationManagement).updateQuotation(quotationId, request.toInput());
     }
 
     @Test
     void cloneQuotation_Returns201AndLocationHeader() {
-        when(quotationManagement.cloneQuotation(quotationId)).thenReturn(quotation);
-        when(quotation.getId()).thenReturn(quotationId);
-
+        when(quotationManagement.cloneQuotation(quotationId)).thenReturn(mockQuotation);
+        when(mockQuotation.getId()).thenReturn(quotationId);
         Response response = quotationController.cloneQuotation(quotationId);
-
         assertEquals(201, response.getStatus());
         assertTrue(response.getLocation().toString().endsWith("/quotations/" + quotationId));
     }
 
     @Test
     void issueQuotation_Returns200() {
-        when(quotationManagement.issueQuotation(quotationId)).thenReturn(quotation);
+        when(quotationManagement.issueQuotation(quotationId)).thenReturn(mockQuotation);
         Response response = quotationController.issueQuotation(quotationId);
         assertEquals(200, response.getStatus());
+        verify(quotationManagement).issueQuotation(quotationId);
     }
 
     @Test
     void archiveQuotation_Returns200() {
-        when(quotationManagement.archiveQuotation(quotationId)).thenReturn(quotation);
+        when(quotationManagement.archiveQuotation(quotationId)).thenReturn(mockQuotation);
         Response response = quotationController.archiveQuotation(quotationId);
         assertEquals(200, response.getStatus());
+        verify(quotationManagement).archiveQuotation(quotationId);
     }
 
     @Test
     void unarchiveQuotation_Returns200() {
-        when(quotationManagement.unarchiveQuotation(quotationId)).thenReturn(quotation);
+        when(quotationManagement.unarchiveQuotation(quotationId)).thenReturn(mockQuotation);
         Response response = quotationController.unarchiveQuotation(quotationId);
         assertEquals(200, response.getStatus());
+        verify(quotationManagement).unarchiveQuotation(quotationId);
     }
 
     // items
@@ -284,7 +285,7 @@ class QuotationControllerTest {
     @Test
     void addItemsToQuotation_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(quotationItems.addItemsToQuotation(quotationId, Set.of(itemId))).thenReturn(quotation);
+        when(quotationItems.addItemsToQuotation(quotationId, Set.of(itemId))).thenReturn(mockQuotation);
 
         Response response = quotationController.addItemsToQuotation(quotationId, request);
 
@@ -296,7 +297,7 @@ class QuotationControllerTest {
     void updateAppliedItemPrice_Returns200() {
         CatalogItemPriceUpdateRequest request = new CatalogItemPriceUpdateRequest(BigDecimal.TEN);
         when(quotationItems.updateAppliedItemPrice(quotationId, itemId, BigDecimal.TEN))
-                .thenReturn(quotation);
+                .thenReturn(mockQuotation);
 
         Response response = quotationController.updateAppliedItemPrice(quotationId, itemId, request);
 
@@ -307,7 +308,7 @@ class QuotationControllerTest {
     @Test
     void removeItemsFromQuotation_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(quotationItems.removeItemsFromQuotation(quotationId, Set.of(itemId))).thenReturn(quotation);
+        when(quotationItems.removeItemsFromQuotation(quotationId, Set.of(itemId))).thenReturn(mockQuotation);
 
         Response response = quotationController.removeItemsFromQuotation(quotationId, request);
 

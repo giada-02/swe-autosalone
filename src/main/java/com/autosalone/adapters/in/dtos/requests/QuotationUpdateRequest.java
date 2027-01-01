@@ -42,7 +42,7 @@ public record QuotationUpdateRequest(
         }
     }
 
-    public QuotationUpdateInput toQuotationUpdateInput() {
+    public QuotationUpdateInput toInput() {
         return new QuotationUpdateInput(
                 this.expirationDate,
                 this.expirationPolicy,

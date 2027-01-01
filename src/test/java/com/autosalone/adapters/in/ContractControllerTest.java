@@ -1,6 +1,7 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.security.Principal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.CatalogItemIdsRequest;
@@ -32,12 +35,16 @@ import com.autosalone.adapters.in.dtos.requests.PaymentRecordRequest;
 import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
 import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
 import com.autosalone.adapters.in.dtos.responses.ContractResponse;
-import com.autosalone.adapters.in.dtos.responses.CustomerResponse;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.ports.in.contract.ForGettingContracts;
+import com.autosalone.application.ports.in.contract.ForManagingContractItems;
 import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
+import com.autosalone.application.ports.in.contract.ForManagingContracts;
+import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.models.Contract;
+import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Transaction;
-import com.autosalone.services.ContractService;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
@@ -47,10 +54,21 @@ class ContractControllerTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
 
+    @Spy
+    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
+            ClockProducer.TIME_ZONE_ID);
+
     @Mock
-    private ContractService contractService;
+    private ForGettingContracts contractQueries;
+
     @Mock
-    private ForManagingContractTransactions contractTransactionManagement;
+    private ForManagingContracts contractManagement;
+
+    @Mock
+    private ForManagingContractTransactions contractTransactions;
+
+    @Mock
+    private ForManagingContractItems contractItems;
 
     @Mock
     private SecurityContext securityContext;
@@ -67,10 +85,8 @@ class ContractControllerTest {
     private UUID transactionId;
     private UUID itemId;
 
+    private Contract mockContract;
     private Transaction mockTransaction;
-
-    private ContractResponse contractResponse;
-    private ContractCustomerResponse contractCustomerResponse;
 
     @BeforeEach
     void setUp() {
@@ -79,11 +95,9 @@ class ContractControllerTest {
         vehicleId = UUID.randomUUID();
         customerId = UUID.randomUUID();
         itemId = UUID.randomUUID();
-
-        contractResponse = buildContractResponse(contractId);
-        contractCustomerResponse = buildContractCustomerResponse(contractId);
-
         transactionId = UUID.randomUUID();
+
+        mockContract = mock(Contract.class);
         mockTransaction = mock(Transaction.class);
     }
 
@@ -91,15 +105,19 @@ class ContractControllerTest {
     void getContracts_AsOwner_Returns200AndList() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
         List<ContractStatus> statusList = List.of(ContractStatus.DRAFT, ContractStatus.CONFIRMED);
-        when(contractService.getContractsForOwner(TODAY, TODAY, false, vehicleId, customerId, statusList))
-                .thenReturn(List.of(contractResponse));
+        when(contractQueries.getContracts(TODAY, TODAY, false, vehicleId, customerId, statusList))
+                .thenReturn(List.of(mockContract));
 
         Response response = contractController.getContracts(TODAY.toString(), TODAY.toString(), false, vehicleId,
                 customerId, statusList);
 
         assertEquals(200, response.getStatus());
-        assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(contractService).getContractsForOwner(TODAY, TODAY, false, vehicleId, customerId, statusList);
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(ContractResponse.class, body.get(0));
+
+        verify(contractQueries).getContracts(TODAY, TODAY, false, vehicleId, customerId, statusList);
     }
 
     @Test
@@ -111,15 +129,19 @@ class ContractControllerTest {
         List<ContractStatus> statusList = List.of(ContractStatus.CONFIRMED, ContractStatus.COMPLETED,
                 ContractStatus.CANCELED, ContractStatus.VOIDED);
 
-        when(contractService.getContractsForCustomer(TODAY, TODAY, false, vehicleId, customerId, statusList))
-                .thenReturn(List.of(contractCustomerResponse));
+        when(contractQueries.getContracts(TODAY, TODAY, false, vehicleId, customerId, statusList))
+                .thenReturn(List.of(mockContract));
 
         Response response = contractController.getContracts(TODAY.toString(), TODAY.toString(), false, vehicleId, null,
                 List.of());
 
         assertEquals(200, response.getStatus());
-        assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(contractService).getContractsForCustomer(TODAY, TODAY, false, vehicleId, customerId, statusList);
+
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(ContractCustomerResponse.class, body.get(0));
+
+        verify(contractQueries).getContracts(TODAY, TODAY, false, vehicleId, customerId, statusList);
     }
 
     @Test
@@ -131,27 +153,29 @@ class ContractControllerTest {
         List<ContractStatus> statusList = List.of(ContractStatus.DRAFT, ContractStatus.CONFIRMED);
         List<ContractStatus> expectedStatusList = List.of(ContractStatus.CONFIRMED);
 
-        when(contractService.getContractsForCustomer(TODAY, TODAY, false, vehicleId, customerId, expectedStatusList))
-                .thenReturn(List.of(contractCustomerResponse));
+        when(contractQueries.getContracts(TODAY, TODAY, false, vehicleId, customerId, expectedStatusList))
+                .thenReturn(List.of(mockContract));
 
         Response response = contractController.getContracts(TODAY.toString(), TODAY.toString(), false, vehicleId, null,
                 statusList);
 
-        assertEquals(200, response.getStatus());
-        assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(contractService).getContractsForCustomer(TODAY, TODAY, false, vehicleId, customerId, expectedStatusList);
+        List<?> body = (List<?>) response.getEntity();
+        assertEquals(1, body.size());
+        assertInstanceOf(ContractCustomerResponse.class, body.get(0));
+
+        verify(contractQueries).getContracts(TODAY, TODAY, false, vehicleId, customerId, expectedStatusList);
     }
 
     @Test
     void getContractById_AsOwner_Returns200AndContract() {
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
-        when(contractService.getContractResponseById(contractId)).thenReturn(contractResponse);
+        when(contractQueries.getContractById(contractId)).thenReturn(mockContract);
 
         Response response = contractController.getContractById(contractId);
 
         assertEquals(200, response.getStatus());
-        assertEquals(contractResponse, response.getEntity());
-        verify(contractService).getContractResponseById(contractId);
+        assertInstanceOf(ContractResponse.class, response.getEntity());
+        verify(contractQueries).getContractById(contractId);
     }
 
     @Test
@@ -160,19 +184,15 @@ class ContractControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        CustomerResponse customerResponse = new CustomerResponse(customerId, "Mario", "Rossi", "0123456789", null,
-                false, null, null, null, null, false);
-
-        ContractCustomerResponse contractCustomerResponse = new ContractCustomerResponse(contractId, TODAY.toString(),
-                ContractStatus.CONFIRMED, null, customerResponse, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
-
-        when(contractService.getContractCustomerResponseById(contractId)).thenReturn(contractCustomerResponse);
+        when(contractQueries.getContractById(contractId)).thenReturn(mockContract);
+        when(mockContract.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockContract.getCustomer().getId()).thenReturn(customerId);
+        when(mockContract.getStatus()).thenReturn(ContractStatus.COMPLETED);
 
         Response response = contractController.getContractById(contractId);
 
         assertEquals(200, response.getStatus());
-        assertEquals(contractCustomerResponse, response.getEntity());
+        assertInstanceOf(ContractCustomerResponse.class, response.getEntity());
     }
 
     @Test
@@ -182,18 +202,13 @@ class ContractControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        CustomerResponse customerResponse = new CustomerResponse(anotherCustomerId, "Luigi", "Verdi", "1234567890",
-                null, false, null, null, null, null, false);
-
-        ContractCustomerResponse contractCustomerResponse = new ContractCustomerResponse(contractId, TODAY.toString(),
-                ContractStatus.CONFIRMED, null, customerResponse, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
-
-        when(contractService.getContractCustomerResponseById(contractId)).thenReturn(contractCustomerResponse);
+        when(contractQueries.getContractById(contractId)).thenReturn(mockContract);
+        when(mockContract.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockContract.getCustomer().getId()).thenReturn(anotherCustomerId);
 
         assertThrows(ForbiddenException.class, () -> contractController.getContractById(contractId));
 
-        verify(contractService).getContractCustomerResponseById(contractId);
+        verify(contractQueries).getContractById(contractId);
     }
 
     @Test
@@ -202,14 +217,10 @@ class ContractControllerTest {
         when(securityContext.getUserPrincipal()).thenReturn(principal);
         when(principal.getName()).thenReturn(customerId.toString());
 
-        CustomerResponse customerResponse = new CustomerResponse(customerId, "Mario", "Rossi", "0123456789", null,
-                false, null, null, null, null, false);
-
-        ContractCustomerResponse contractCustomerResponse = new ContractCustomerResponse(contractId, TODAY.toString(),
-                ContractStatus.DRAFT, null, customerResponse, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
-
-        when(contractService.getContractCustomerResponseById(contractId)).thenReturn(contractCustomerResponse);
+        when(contractQueries.getContractById(contractId)).thenReturn(mockContract);
+        when(mockContract.getCustomer()).thenReturn(mock(Customer.class));
+        when(mockContract.getCustomer().getId()).thenReturn(customerId);
+        when(mockContract.getStatus()).thenReturn(ContractStatus.DRAFT);
 
         assertThrows(ForbiddenException.class, () -> contractController.getContractById(contractId));
     }
@@ -217,7 +228,8 @@ class ContractControllerTest {
     @Test
     void addContract_Returns201AndLocationHeader() {
         SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
-        when(contractService.addContract(request)).thenReturn(contractResponse);
+        when(contractManagement.addContract(vehicleId, customerId, TODAY)).thenReturn(mockContract);
+        when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.addContract(request);
 
@@ -229,7 +241,8 @@ class ContractControllerTest {
 
     @Test
     void createContractFromQuotation_Returns201AndLocationHeader() {
-        when(contractService.createContractFromQuotation(quotationId)).thenReturn(contractResponse);
+        when(contractManagement.createContractFromQuotation(quotationId, TODAY)).thenReturn(mockContract);
+        when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.createContractFromQuotation(quotationId);
 
@@ -243,52 +256,54 @@ class ContractControllerTest {
     void updateContract_Returns200() {
         ContractUpdateRequest request = new ContractUpdateRequest(TODAY, TODAY, vehicleId, customerId, BigDecimal.ZERO,
                 "Pub", "Int", BigDecimal.TEN, null, null);
-        when(contractService.updateContract(contractId, request)).thenReturn(contractResponse);
+        when(contractManagement.updateContract(contractId, request.toInput())).thenReturn(mockContract);
 
         Response response = contractController.updateContract(contractId, request);
 
         assertEquals(200, response.getStatus());
-        verify(contractService).updateContract(contractId, request);
+        verify(contractManagement).updateContract(contractId, request.toInput());
     }
 
     @Test
     void confirmContract_Returns200() {
         ContractConfirmRequest request = new ContractConfirmRequest(BigDecimal.TEN, TODAY);
-        when(contractService.confirmContract(contractId, BigDecimal.TEN, TODAY)).thenReturn(contractResponse);
-
+        when(contractManagement.confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY)).thenReturn(mockContract);
         Response response = contractController.confirmContract(contractId, request);
-
         assertEquals(200, response.getStatus());
-        verify(contractService).confirmContract(contractId, BigDecimal.TEN, TODAY);
+        verify(contractManagement).confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY);
     }
 
     @Test
     void completeContract_Returns200() {
-        when(contractService.completeContract(contractId)).thenReturn(contractResponse);
+        when(contractManagement.completeContract(contractId, TODAY)).thenReturn(mockContract);
         Response response = contractController.completeContract(contractId);
         assertEquals(200, response.getStatus());
+        verify(contractManagement).completeContract(contractId, TODAY);
     }
 
     @Test
     void cancelContract_Returns200() {
-        ContractCancelRequest request = new ContractCancelRequest("Ritirato dal cliente");
-        when(contractService.cancelContract(contractId, "Ritirato dal cliente")).thenReturn(contractResponse);
-        Response response = contractController.cancelContract(contractId, request);
+        String cancelationReason = "Ritirato dal cliente";
+        when(contractManagement.cancelContract(contractId, cancelationReason)).thenReturn(mockContract);
+        Response response = contractController.cancelContract(contractId, new ContractCancelRequest(cancelationReason));
         assertEquals(200, response.getStatus());
+        verify(contractManagement).cancelContract(contractId, cancelationReason);
     }
 
     @Test
     void archiveContract_Returns200() {
-        when(contractService.archiveContract(contractId)).thenReturn(contractResponse);
+        when(contractManagement.archiveContract(contractId, TODAY)).thenReturn(mockContract);
         Response response = contractController.archiveContract(contractId);
         assertEquals(200, response.getStatus());
+        verify(contractManagement).archiveContract(contractId, TODAY);
     }
 
     @Test
     void unarchiveContract_Returns200() {
-        when(contractService.unarchiveContract(contractId)).thenReturn(contractResponse);
+        when(contractManagement.unarchiveContract(contractId)).thenReturn(mockContract);
         Response response = contractController.unarchiveContract(contractId);
         assertEquals(200, response.getStatus());
+        verify(contractManagement).unarchiveContract(contractId);
     }
 
     // payments
@@ -297,7 +312,7 @@ class ContractControllerTest {
     void addPaymentToContract_Returns201AndLocationHeader() {
         when(mockTransaction.getId()).thenReturn(transactionId);
         PaymentRecordRequest request = new PaymentRecordRequest("Acconto", BigDecimal.TEN, TODAY);
-        when(contractTransactionManagement.addPaymentToContract(contractId, "Acconto", BigDecimal.TEN, TODAY))
+        when(contractTransactions.addPaymentToContract(contractId, "Acconto", BigDecimal.TEN, TODAY))
                 .thenReturn(mockTransaction);
 
         Response response = contractController.addPaymentToContract(contractId, request);
@@ -310,7 +325,7 @@ class ContractControllerTest {
     void addRefundToContract_Returns201AndLocationHeader() {
         when(mockTransaction.getId()).thenReturn(transactionId);
         PaymentRecordRequest request = new PaymentRecordRequest("Rimborso", BigDecimal.TEN, TODAY);
-        when(contractTransactionManagement.addRefundToContract(contractId, "Rimborso", BigDecimal.TEN, TODAY))
+        when(contractTransactions.addRefundToContract(contractId, "Rimborso", BigDecimal.TEN, TODAY))
                 .thenReturn(mockTransaction);
 
         Response response = contractController.addRefundToContract(contractId, request);
@@ -324,45 +339,33 @@ class ContractControllerTest {
     @Test
     void addItemsToContract_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(contractService.addItemsToContract(contractId, Set.of(itemId))).thenReturn(contractResponse);
+        when(contractItems.addItemsToContract(contractId, Set.of(itemId))).thenReturn(mockContract);
 
         Response response = contractController.addItemsToContract(contractId, request);
 
         assertEquals(200, response.getStatus());
-        verify(contractService).addItemsToContract(contractId, Set.of(itemId));
+        verify(contractItems).addItemsToContract(contractId, Set.of(itemId));
     }
 
     @Test
     void updateAppliedItemPrice_Returns200() {
         CatalogItemPriceUpdateRequest request = new CatalogItemPriceUpdateRequest(BigDecimal.TEN);
-        when(contractService.updateAppliedItemPrice(contractId, itemId, BigDecimal.TEN)).thenReturn(contractResponse);
+        when(contractItems.updateAppliedItemPrice(contractId, itemId, BigDecimal.TEN)).thenReturn(mockContract);
 
         Response response = contractController.updateAppliedItemPrice(contractId, itemId, request);
 
         assertEquals(200, response.getStatus());
-        verify(contractService).updateAppliedItemPrice(contractId, itemId, BigDecimal.TEN);
+        verify(contractItems).updateAppliedItemPrice(contractId, itemId, BigDecimal.TEN);
     }
 
     @Test
     void removeItemsFromContract_Returns200() {
         CatalogItemIdsRequest request = new CatalogItemIdsRequest(Set.of(itemId));
-        when(contractService.removeItemsFromContract(contractId, Set.of(itemId))).thenReturn(contractResponse);
+        when(contractItems.removeItemsFromContract(contractId, Set.of(itemId))).thenReturn(mockContract);
 
         Response response = contractController.removeItemsFromContract(contractId, request);
 
         assertEquals(200, response.getStatus());
-        verify(contractService).removeItemsFromContract(contractId, Set.of(itemId));
-    }
-
-    // helper methods
-
-    private ContractResponse buildContractResponse(UUID id) {
-        return new ContractResponse(id, null, null, null, null, null, null, false, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null);
-    }
-
-    private ContractCustomerResponse buildContractCustomerResponse(UUID id) {
-        return new ContractCustomerResponse(id, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null, null);
+        verify(contractItems).removeItemsFromContract(contractId, Set.of(itemId));
     }
 }

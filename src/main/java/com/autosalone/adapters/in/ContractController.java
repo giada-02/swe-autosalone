@@ -1,6 +1,7 @@
-package com.autosalone.controllers;
+package com.autosalone.adapters.in;
 
 import java.net.URI;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -17,10 +18,13 @@ import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.adapters.in.dtos.responses.TransactionResponse;
 import com.autosalone.adapters.in.utils.DateParser;
 import com.autosalone.application.exceptions.ForbiddenException;
+import com.autosalone.application.ports.in.contract.ForGettingContracts;
+import com.autosalone.application.ports.in.contract.ForManagingContractItems;
 import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
+import com.autosalone.application.ports.in.contract.ForManagingContracts;
 import com.autosalone.domain.enums.ContractStatus;
+import com.autosalone.domain.models.Contract;
 import com.autosalone.domain.models.Transaction;
-import com.autosalone.services.ContractService;
 
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -39,9 +43,19 @@ import jakarta.ws.rs.core.SecurityContext;
 public class ContractController {
 
     @Inject
-    private ContractService contractService;
+    private Clock clock;
+
     @Inject
-    private ForManagingContractTransactions contractTransactionManagement;
+    private ForGettingContracts contractQueries;
+
+    @Inject
+    private ForManagingContracts contractManagement;
+
+    @Inject
+    private ForManagingContractTransactions contractTransactions;
+
+    @Inject
+    private ForManagingContractItems contractItems;
 
     @Context
     private SecurityContext securityContext;
@@ -55,7 +69,6 @@ public class ContractController {
             @QueryParam("vehicleId") UUID vehicleId,
             @QueryParam("customerId") UUID customerId,
             @QueryParam("statusList") List<ContractStatus> statusList) {
-
         LocalDate dateFrom = DateParser.parseDate(dateFromString);
         LocalDate dateTo = DateParser.parseDate(dateToString);
 
@@ -71,101 +84,107 @@ public class ContractController {
                 return Response.ok(List.of()).build(); // 200 OK
             }
 
-            List<ContractCustomerResponse> contracts = contractService.getContractsForCustomer(
-                    dateFrom, dateTo, isArchived, vehicleId, customerId, filteredStatusList);
-            return Response.ok(contracts).build(); // 200 OK
+            List<Contract> contracts = contractQueries.getContracts(dateFrom, dateTo, isArchived, vehicleId, customerId,
+                    filteredStatusList);
+            return Response
+                    .ok(contracts.stream().map((contract) -> ContractCustomerResponse.fromEntity((contract))).toList())
+                    .build(); // 200 OK
         }
 
-        List<ContractResponse> contracts = contractService.getContractsForOwner(dateFrom, dateTo, isArchived, vehicleId,
-                customerId, statusList);
-        return Response.ok(contracts).build(); // 200 OK
+        List<Contract> contracts = contractQueries.getContracts(dateFrom, dateTo, isArchived, vehicleId, customerId,
+                statusList);
+        return Response.ok(contracts.stream().map((contract) -> ContractResponse.fromEntity((contract))).toList())
+                .build(); // 200 OK
     }
 
     @GET
     @Path("/{id}")
     @RolesAllowed({ "OWNER", "CUSTOMER" })
     public Response getContractById(@PathParam("id") UUID id) {
+        Contract contract = contractQueries.getContractById(id);
 
         if (securityContext.isUserInRole("CUSTOMER")) {
             String loggedInUserId = securityContext.getUserPrincipal().getName();
 
-            ContractCustomerResponse contract = contractService.getContractCustomerResponseById(id);
-
-            if (!contract.customer().id().toString().equals(loggedInUserId)
-                    || contract.status() == ContractStatus.DRAFT) {
+            if (!contract.getCustomer().getId().toString().equals(loggedInUserId)
+                    || contract.getStatus() == ContractStatus.DRAFT) {
                 throw new ForbiddenException("You do not have access to this contract");
             }
 
-            return Response.ok(contract).build();// 200 OK
+            return Response.ok(ContractCustomerResponse.fromEntity(contract)).build();// 200 OK
         }
-
-        ContractResponse contract = contractService.getContractResponseById(id);
-        return Response.ok(contract).build(); // 200 OK
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @POST
     @RolesAllowed("OWNER")
     public Response addContract(@Valid SalesDocumentCreateRequest request) {
-        ContractResponse contract = contractService.addContract(request);
-        URI location = URI.create("/contracts/" + contract.id());
-        return Response.created(location).entity(contract).build(); // 201 Created
+        LocalDate today = LocalDate.now(clock);
+        Contract contract = contractManagement.addContract(request.vehicleId(), request.customerId(), today);
+        URI location = URI.create("/contracts/" + contract.getId());
+        return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
 
     @POST
     @Path("/from-quotation/{quotationId}")
     @RolesAllowed("OWNER")
     public Response createContractFromQuotation(@PathParam("quotationId") UUID quotationId) {
-        ContractResponse contract = contractService.createContractFromQuotation(quotationId);
-        URI location = URI.create("/contracts/" + contract.id());
-        return Response.created(location).entity(contract).build(); // 201 Created
+        LocalDate today = LocalDate.now(clock);
+        Contract contract = contractManagement.createContractFromQuotation(quotationId, today);
+        URI location = URI.create("/contracts/" + contract.getId());
+        return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
 
     @PUT
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateContract(@PathParam("id") UUID id, @Valid ContractUpdateRequest request) {
-        ContractResponse contract = contractService.updateContract(id, request);
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractManagement.updateContract(id, request.toInput());
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}/confirm")
     @RolesAllowed("OWNER")
     public Response confirmContract(@PathParam("id") UUID id, @Valid ContractConfirmRequest request) {
-        ContractResponse contract = contractService.confirmContract(id, request.depositAmount(), request.depositDate());
-        return Response.ok(contract).build(); // 200 OK
+        LocalDate today = LocalDate.now(clock);
+        Contract contract = contractManagement.confirmContract(id, request.depositAmount(),
+                request.depositDate(), today);
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}/complete")
     @RolesAllowed("OWNER")
     public Response completeContract(@PathParam("id") UUID id) {
-        ContractResponse contract = contractService.completeContract(id);
-        return Response.ok(contract).build(); // 200 OK
+        LocalDate today = LocalDate.now(clock);
+        Contract contract = contractManagement.completeContract(id, today);
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}/cancel")
     @RolesAllowed("OWNER")
     public Response cancelContract(@PathParam("id") UUID id, @Valid ContractCancelRequest request) {
-        ContractResponse contract = contractService.cancelContract(id, request.reason());
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractManagement.cancelContract(id, request.reason());
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}/archive")
     @RolesAllowed("OWNER")
     public Response archiveContract(@PathParam("id") UUID id) {
-        ContractResponse contract = contractService.archiveContract(id);
-        return Response.ok(contract).build(); // 200 OK
+        LocalDate today = LocalDate.now(clock);
+        Contract contract = contractManagement.archiveContract(id, today);
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
     @Path("/{id}/unarchive")
     @RolesAllowed("OWNER")
     public Response unarchiveContract(@PathParam("id") UUID id) {
-        ContractResponse contract = contractService.unarchiveContract(id);
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractManagement.unarchiveContract(id);
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     // payments
@@ -174,7 +193,7 @@ public class ContractController {
     @Path("/{id}/payments")
     @RolesAllowed("OWNER")
     public Response addPaymentToContract(@PathParam("id") UUID id, @Valid PaymentRecordRequest request) {
-        Transaction payment = contractTransactionManagement.addPaymentToContract(id, request.description(),
+        Transaction payment = contractTransactions.addPaymentToContract(id, request.description(),
                 request.amount(), request.date());
         URI location = URI.create("/transactions/" + payment.getId());
         return Response.created(location).entity(TransactionResponse.fromEntity(payment)).build(); // 201 Created
@@ -184,7 +203,7 @@ public class ContractController {
     @Path("/{id}/refunds")
     @RolesAllowed("OWNER")
     public Response addRefundToContract(@PathParam("id") UUID id, @Valid PaymentRecordRequest request) {
-        Transaction refund = contractTransactionManagement.addRefundToContract(id, request.description(),
+        Transaction refund = contractTransactions.addRefundToContract(id, request.description(),
                 request.amount(), request.date());
         URI location = URI.create("/transactions/" + refund.getId());
         return Response.created(location).entity(TransactionResponse.fromEntity(refund)).build(); // 201 Created
@@ -196,8 +215,8 @@ public class ContractController {
     @Path("/{id}/items")
     @RolesAllowed("OWNER")
     public Response addItemsToContract(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        ContractResponse contract = contractService.addItemsToContract(id, request.catalogItemIds());
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractItems.addItemsToContract(id, request.catalogItemIds());
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @PUT
@@ -207,15 +226,15 @@ public class ContractController {
             @PathParam("id") UUID contractId,
             @PathParam("itemId") UUID itemId,
             @Valid CatalogItemPriceUpdateRequest request) {
-        ContractResponse contract = contractService.updateAppliedItemPrice(contractId, itemId, request.newPrice());
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractItems.updateAppliedItemPrice(contractId, itemId, request.newPrice());
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
     @POST
     @Path("/{id}/items/remove")
     @RolesAllowed("OWNER")
     public Response removeItemsFromContract(@PathParam("id") UUID id, @Valid CatalogItemIdsRequest request) {
-        ContractResponse contract = contractService.removeItemsFromContract(id, request.catalogItemIds());
-        return Response.ok(contract).build(); // 200 OK
+        Contract contract = contractItems.removeItemsFromContract(id, request.catalogItemIds());
+        return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 }

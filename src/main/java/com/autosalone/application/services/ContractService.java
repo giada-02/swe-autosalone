@@ -1,18 +1,17 @@
-package com.autosalone.services;
+package com.autosalone.application.services;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.autosalone.adapters.in.dtos.requests.ContractUpdateRequest;
-import com.autosalone.adapters.in.dtos.requests.SalesDocumentCreateRequest;
-import com.autosalone.adapters.in.dtos.responses.ContractCustomerResponse;
-import com.autosalone.adapters.in.dtos.responses.ContractResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.inputs.ContractUpdateInput;
+import com.autosalone.application.ports.in.contract.ForGettingContracts;
+import com.autosalone.application.ports.in.contract.ForManagingContractItems;
 import com.autosalone.application.ports.in.contract.ForManagingContractTransactions;
+import com.autosalone.application.ports.in.contract.ForManagingContracts;
 import com.autosalone.application.ports.out.ForStoringCatalogItems;
 import com.autosalone.application.ports.out.ForStoringContracts;
 import com.autosalone.application.ports.out.ForStoringCustomers;
@@ -37,7 +36,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class ContractService implements ForManagingContractTransactions {
+public class ContractService implements ForGettingContracts, ForManagingContracts,
+        ForManagingContractTransactions, ForManagingContractItems {
 
     @Inject
     private ForStoringContracts contractRepository;
@@ -57,54 +57,36 @@ public class ContractService implements ForManagingContractTransactions {
     @Inject
     private ForStoringCatalogItems catalogRepository;
 
-    @Inject
-    private Clock clock;
-
     // read
 
+    @Override
     public Contract getContractById(UUID id) {
         return contractRepository.getContractById(id);
     }
 
-    public ContractResponse getContractResponseById(UUID id) {
-        Contract contract = getContractById(id);
-        return ContractResponse.fromEntity(contract);
-    }
-
-    public ContractCustomerResponse getContractCustomerResponseById(UUID id) {
-        Contract contract = getContractById(id);
-        return ContractCustomerResponse.fromEntity(contract);
-    }
-
-    public List<ContractResponse> getContractsForOwner(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived,
+    @Override
+    public List<Contract> getContracts(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived,
             UUID vehicleId, UUID customerId, List<ContractStatus> statusList) {
-        return contractRepository.findContracts(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList)
-                .stream().map(ContractResponse::fromEntity).toList();
-    }
-
-    public List<ContractCustomerResponse> getContractsForCustomer(LocalDate dateFrom, LocalDate dateTo,
-            Boolean isArchived, UUID vehicleId, UUID customerId, List<ContractStatus> statusList) {
-        return contractRepository.findContracts(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList)
-                .stream().map(ContractCustomerResponse::fromEntity).toList();
+        return contractRepository.findContracts(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList);
     }
 
     // write
 
+    @Override
     @Transactional
-    public ContractResponse addContract(SalesDocumentCreateRequest request) {
-        LocalDate today = LocalDate.now(clock);
-        Vehicle vehicle = vehicleRepository.getVehicleById(request.vehicleId());
-        Customer customer = customerRepository.getCustomerById(request.customerId());
+    public Contract addContract(UUID vehicleId, UUID customerId, LocalDate today) {
+        Vehicle vehicle = vehicleRepository.getVehicleById(vehicleId);
+        Customer customer = customerRepository.getCustomerById(customerId);
 
         Contract contract = new Contract(vehicle, customer, today);
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse createContractFromQuotation(UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
+    public Contract createContractFromQuotation(UUID quotationId, LocalDate today) {
         Quotation quotation = quotationRepository.getQuotationById(quotationId);
 
         List<Contract> existingDrafts = contractRepository.findDraftContractsBySourceQuotation(quotationId);
@@ -115,12 +97,12 @@ public class ContractService implements ForManagingContractTransactions {
         Contract contract = new Contract(quotation, today);
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse confirmContract(UUID contractId, BigDecimal depositAmount, LocalDate depositDate) {
-        LocalDate today = LocalDate.now(clock);
+    public Contract confirmContract(UUID contractId, BigDecimal depositAmount, LocalDate depositDate, LocalDate today) {
         Contract contract = getContractById(contractId);
 
         Transaction deposit = null;
@@ -156,12 +138,12 @@ public class ContractService implements ForManagingContractTransactions {
         }
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse completeContract(UUID contractId) {
-        LocalDate today = LocalDate.now(clock);
+    public Contract completeContract(UUID contractId, LocalDate today) {
         Contract contract = getContractById(contractId);
 
         contract.complete();
@@ -173,11 +155,12 @@ public class ContractService implements ForManagingContractTransactions {
         vehicleRepository.save(vehicle);
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse cancelContract(UUID contractId, String reason) {
+    public Contract cancelContract(UUID contractId, String reason) {
         Contract contract = getContractById(contractId);
 
         contract.cancel(reason);
@@ -187,28 +170,58 @@ public class ContractService implements ForManagingContractTransactions {
         vehicleRepository.save(vehicle);
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse archiveContract(UUID contractId) {
-        LocalDate today = LocalDate.now(clock);
+    public Contract archiveContract(UUID contractId, LocalDate today) {
         Contract contract = getContractById(contractId);
-
         contract.archive(today);
-
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse unarchiveContract(UUID contractId) {
+    public Contract unarchiveContract(UUID contractId) {
+        Contract contract = getContractById(contractId);
+        contract.unarchive();
+        contractRepository.save(contract);
+        return contract;
+    }
+
+    @Override
+    @Transactional
+    public Contract updateContract(UUID contractId, ContractUpdateInput input) {
         Contract contract = getContractById(contractId);
 
-        contract.unarchive();
+        contract.setEstimatedHandoverDate(input.estimatedHandoverDate());
+        contract.setDate(input.date());
+        contract.setAdditionalFees(input.additionalFees());
+        contract.setPublicNotes(input.publicNotes());
+        contract.setInternalNotes(input.internalNotes());
+        contract.setVehicleSellingPriceSnapshot(input.vehicleSellingPrice());
+
+        if (!contract.getVehicle().getId().equals(input.vehicleId())) {
+            Vehicle vehicle = vehicleRepository.getVehicleById(input.vehicleId());
+            contract.setVehicle(vehicle);
+        }
+
+        if (!contract.getCustomer().getId().equals(input.customerId())) {
+            Customer customer = customerRepository.getCustomerById(input.customerId());
+            contract.setCustomer(customer);
+        }
+
+        if (input.discountType() != null) {
+            DiscountStrategy newStrategy = input.discountType().createStrategy(input.discountValue());
+            contract.setDiscountStrategy(newStrategy);
+        } else {
+            contract.setDiscountStrategy(null);
+        }
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
     // payments
@@ -241,12 +254,15 @@ public class ContractService implements ForManagingContractTransactions {
         return refund;
     }
 
+    // items
+
+    @Override
     @Transactional
-    public ContractResponse addItemsToContract(UUID contractId, Set<UUID> catalogItemIds) {
+    public Contract addItemsToContract(UUID contractId, Set<UUID> catalogItemIds) {
         Contract contract = getContractById(contractId);
 
         if (catalogItemIds == null || catalogItemIds.isEmpty())
-            return ContractResponse.fromEntity(contract);
+            return contract;
 
         for (UUID itemId : catalogItemIds) {
             PurchasableItem item = catalogRepository.getItemById(itemId);
@@ -255,12 +271,13 @@ public class ContractService implements ForManagingContractTransactions {
         }
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
 
     }
 
+    @Override
     @Transactional
-    public ContractResponse updateAppliedItemPrice(UUID contractId, UUID catalogItemId, BigDecimal newPrice) {
+    public Contract updateAppliedItemPrice(UUID contractId, UUID catalogItemId, BigDecimal newPrice) {
         Contract contract = getContractById(contractId);
 
         AppliedItem targetItem = contract.getItems().stream()
@@ -274,15 +291,16 @@ public class ContractService implements ForManagingContractTransactions {
         contract.setAppliedItemPrice(targetItem, newPrice);
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 
+    @Override
     @Transactional
-    public ContractResponse removeItemsFromContract(UUID contractId, Set<UUID> catalogItemIds) {
+    public Contract removeItemsFromContract(UUID contractId, Set<UUID> catalogItemIds) {
         Contract contract = getContractById(contractId);
 
         if (catalogItemIds == null || catalogItemIds.isEmpty())
-            return ContractResponse.fromEntity(contract);
+            return contract;
 
         List<AppliedItem> itemsToRemove = contract.getItems().stream()
                 .filter(applied -> catalogItemIds.contains(applied.getItem().getId()))
@@ -293,38 +311,6 @@ public class ContractService implements ForManagingContractTransactions {
         }
 
         contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
-    }
-
-    @Transactional
-    public ContractResponse updateContract(UUID contractId, ContractUpdateRequest request) {
-        Contract contract = getContractById(contractId);
-
-        contract.setEstimatedHandoverDate(request.estimatedHandoverDate());
-        contract.setDate(request.date());
-        contract.setAdditionalFees(request.additionalFees());
-        contract.setPublicNotes(request.publicNotes());
-        contract.setInternalNotes(request.internalNotes());
-        contract.setVehicleSellingPriceSnapshot(request.vehicleSellingPrice());
-
-        if (!contract.getVehicle().getId().equals(request.vehicleId())) {
-            Vehicle vehicle = vehicleRepository.getVehicleById(request.vehicleId());
-            contract.setVehicle(vehicle);
-        }
-
-        if (!contract.getCustomer().getId().equals(request.customerId())) {
-            Customer customer = customerRepository.getCustomerById(request.customerId());
-            contract.setCustomer(customer);
-        }
-
-        if (request.discountType() != null) {
-            DiscountStrategy newStrategy = request.discountType().createStrategy(request.discountValue());
-            contract.setDiscountStrategy(newStrategy);
-        } else {
-            contract.setDiscountStrategy(null);
-        }
-
-        contractRepository.save(contract);
-        return ContractResponse.fromEntity(contract);
+        return contract;
     }
 }

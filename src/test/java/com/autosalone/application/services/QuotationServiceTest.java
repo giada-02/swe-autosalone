@@ -95,6 +95,7 @@ class QuotationServiceTest {
         Quotation result = quotationService.getQuotationById(quotationId);
         assertNotNull(result);
         assertEquals(quotation, result);
+        verify(quotationRepository).getQuotationById(quotationId);
     }
 
     @Test

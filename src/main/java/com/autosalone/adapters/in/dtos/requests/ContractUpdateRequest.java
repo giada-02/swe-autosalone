@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import com.autosalone.application.inputs.ContractUpdateInput;
 import com.autosalone.domain.enums.DiscountType;
 
 import jakarta.validation.constraints.NotNull;
@@ -32,5 +33,19 @@ public record ContractUpdateRequest(
             throw new IllegalArgumentException(
                     "A discount type was specified, but the discount value is missing.");
         }
+    }
+
+    public ContractUpdateInput toInput() {
+        return new ContractUpdateInput(
+                this.estimatedHandoverDate,
+                this.date,
+                this.vehicleId,
+                this.customerId,
+                this.additionalFees,
+                this.publicNotes,
+                this.internalNotes,
+                this.vehicleSellingPrice,
+                this.discountType,
+                this.discountValue);
     }
 }
