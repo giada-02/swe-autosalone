@@ -4,7 +4,7 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.services.UserService;
+import com.autosalone.application.ports.in.user.ForGettingUsers;
 import com.autosalone.domain.models.User;
 import com.autosalone.utils.AuditContext;
 
@@ -32,7 +32,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
     private JwtTokenProvider jwtService;
 
     @Inject
-    private UserService userService;
+    private ForGettingUsers userQueries;
 
     @Override
     public void filter(ContainerRequestContext requestContext) {
@@ -51,7 +51,7 @@ public class AuthenticationFilter implements ContainerRequestFilter {
             UUID userUuid = UUID.fromString(userId);
             String role = decodedJWT.getClaim("role").asString();
 
-            User user = userService.getUserById(userUuid);
+            User user = userQueries.getUserById(userUuid);
             if (!user.isActive() || !user.acceptsTokenIssuedAt(decodedJWT.getIssuedAtAsInstant())) {
                 abortUnauthorized(requestContext, "Session is no longer valid, please log in again");
                 return;
