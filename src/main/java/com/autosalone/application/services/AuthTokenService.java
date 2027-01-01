@@ -7,7 +7,6 @@ import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.ports.in.auth_token.ForManagingAuthTokens;
 import com.autosalone.application.ports.out.ForSendingEmails;
 import com.autosalone.application.ports.out.ForStoringAuthTokens;
@@ -101,28 +100,6 @@ public class AuthTokenService implements ForManagingAuthTokens {
         authTokenRepository.save(token);
 
         emailSender.sendPasswordReset(user.getEmail(), token.getToken());
-    }
-
-    @Override
-    public AuthToken validateToken(String tokenString, TokenType expectedType, Instant now) {
-        AuthToken token = authTokenRepository.findByToken(tokenString)
-                .orElseThrow(() -> new ResourceNotFoundException("Invalid or non-existent token"));
-
-        if (token.getType() != expectedType) {
-            throw new IllegalArgumentException("Invalid token type");
-        }
-
-        if (token.isExpired(now)) {
-            throw new IllegalArgumentException("Expired token");
-        }
-
-        return token;
-    }
-
-    @Override
-    @Transactional
-    public void deleteToken(AuthToken token) {
-        authTokenRepository.delete(token);
     }
 
     @Override

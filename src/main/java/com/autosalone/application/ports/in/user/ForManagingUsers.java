@@ -9,8 +9,6 @@ public interface ForManagingUsers {
 
     public void updatePassword(UUID userId, String rawCurrentPassword, String rawNewPassword, Instant now);
 
-    public void activateUser(UUID userId, String rawNewPassword);
-
     public void deactivateUser(UUID userId, Instant now);
 
     public boolean verifyPassword(String rawPassword, String hashedDatabasePassword);

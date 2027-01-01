@@ -19,15 +19,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
-import com.autosalone.application.ports.in.auth_token.ForManagingAuthTokens;
+import com.autosalone.application.ports.out.ForHashingPasswords;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.application.ports.out.ForStoringUsers;
-import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Owner;
 import com.autosalone.domain.models.User;
-
-import jakarta.security.enterprise.identitystore.PasswordHash;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -38,10 +36,10 @@ class UserServiceTest {
     private ForStoringUsers userRepository;
 
     @Mock
-    private ForManagingAuthTokens authoTokenManager;
+    private ForStoringAuthTokens authTokenRepository;
 
     @Mock
-    private PasswordHash passwordHash;
+    private ForHashingPasswords passwordHasher;
 
     @InjectMocks
     private UserService userService;
@@ -82,8 +80,8 @@ class UserServiceTest {
         when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
-        when(passwordHash.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(true);
-        when(passwordHash.generate(any(char[].class))).thenReturn("hashed_new_password");
+        when(passwordHasher.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(true);
+        when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_new_password");
 
         userService.updatePassword(userId, "current_password", "new_password", NOW);
 
@@ -97,7 +95,7 @@ class UserServiceTest {
         when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
-        when(passwordHash.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(false);
+        when(passwordHasher.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(false);
 
         assertThrows(
                 ForbiddenException.class,
@@ -105,33 +103,6 @@ class UserServiceTest {
 
         verify(mockUser, never()).setPassword(anyString());
         verify(mockUser, never()).invalidateTokens(any());
-        verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    void activateUser_Success() {
-        String rawPassword = "password";
-        String hashedPassword = "hashed_password";
-
-        when(userRepository.getUserById(userId)).thenReturn(mockUser);
-        when(passwordHash.generate(any())).thenReturn(hashedPassword);
-
-        userService.activateUser(userId, rawPassword);
-
-        verify(mockUser).setPassword(hashedPassword);
-        verify(mockUser).activate();
-        verify(userRepository).save(mockUser);
-    }
-
-    @Test
-    void activateUser_WhenAlreadyActive_ThrowsException() {
-        when(userRepository.getUserById(userId)).thenReturn(mockUser);
-        when(mockUser.getPassword()).thenReturn("existing_hashed_password");
-
-        assertThrows(IllegalStateException.class, () -> {
-            userService.activateUser(userId, "password");
-        });
-
         verify(userRepository, never()).save(any());
     }
 
@@ -195,7 +166,7 @@ class UserServiceTest {
         String rawPassword = "password";
         String hashedPassword = "hashed_password";
 
-        when(passwordHash.verify(any(), eq(hashedPassword))).thenReturn(true);
+        when(passwordHasher.verify(any(), eq(hashedPassword))).thenReturn(true);
 
         boolean isCorrect = userService.verifyPassword(rawPassword, hashedPassword);
 
@@ -210,7 +181,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.isActive()).thenReturn(true);
         when(mockUser.getPassword()).thenReturn(hashedPassword);
-        when(passwordHash.verify(any(), eq(hashedPassword))).thenReturn(true);
+        when(passwordHasher.verify(any(), eq(hashedPassword))).thenReturn(true);
 
         User loggedUser = userService.login(email, rawPassword);
 
@@ -249,7 +220,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.getPassword()).thenReturn(hashedPassword);
 
-        when(passwordHash.verify(any(char[].class), eq(hashedPassword))).thenReturn(false);
+        when(passwordHasher.verify(any(char[].class), eq(hashedPassword))).thenReturn(false);
 
         UnauthorizedException exception = assertThrows(UnauthorizedException.class, () -> {
             userService.login(email, rawPassword);
@@ -266,7 +237,7 @@ class UserServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.isActive()).thenReturn(false);
         when(mockUser.getPassword()).thenReturn(hashedPassword);
-        when(passwordHash.verify(any(), eq(hashedPassword))).thenReturn(true);
+        when(passwordHasher.verify(any(), eq(hashedPassword))).thenReturn(true);
 
         assertThrows(ForbiddenException.class, () -> {
             userService.login(email, rawPassword);
@@ -276,40 +247,35 @@ class UserServiceTest {
     @Test
     void completeRegistration_Success() {
         String tokenString = "valid_token";
-        when(mockUser.getId()).thenReturn(userId);
-        when(userRepository.getUserById(userId)).thenReturn(mockUser);
-
         AuthToken mockToken = mock(AuthToken.class);
+        when(authTokenRepository.getToken(tokenString)).thenReturn(mockToken);
         when(mockToken.getUser()).thenReturn(mockUser);
-
-        when(authoTokenManager.validateToken(tokenString, TokenType.REGISTRATION, NOW)).thenReturn(mockToken);
-        when(passwordHash.generate(any(char[].class))).thenReturn("hashed_password!");
+        when(mockToken.getUser().getId()).thenReturn(userId);
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
+        when(mockUser.getPassword()).thenReturn(null);
+        when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_password!");
 
         userService.completeRegistration(tokenString, "new_password", NOW);
 
-        verify(authoTokenManager).validateToken(tokenString, TokenType.REGISTRATION, NOW);
         verify(mockUser).setPassword(anyString());
         verify(mockUser).activate();
         verify(userRepository).save(mockUser);
-        verify(authoTokenManager).deleteToken(mockToken);
+        verify(authTokenRepository).delete(mockToken);
     }
 
     @Test
     void completePasswordReset_Success() {
         String tokenString = "valid_token";
-
         AuthToken mockToken = mock(AuthToken.class);
+        when(authTokenRepository.getToken(tokenString)).thenReturn(mockToken);
         when(mockToken.getUser()).thenReturn(mockUser);
-
-        when(authoTokenManager.validateToken(tokenString, TokenType.PASSWORD_RESET, NOW)).thenReturn(mockToken);
-        when(passwordHash.generate(any(char[].class))).thenReturn("hashed_password");
+        when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_password");
 
         userService.completePasswordReset(tokenString, "new_password", NOW);
 
-        verify(authoTokenManager).validateToken(tokenString, TokenType.PASSWORD_RESET, NOW);
         verify(mockUser).setPassword(anyString());
         verify(mockUser).invalidateTokens(NOW);
         verify(userRepository).save(mockUser);
-        verify(authoTokenManager).deleteToken(mockToken);
+        verify(authTokenRepository).delete(mockToken);
     }
 }

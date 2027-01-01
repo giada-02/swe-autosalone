@@ -74,4 +74,13 @@ public class AuthToken extends AuditableEntity {
     public boolean isExpired(Instant now) {
         return now.isAfter(this.expiryDate);
     }
+
+    public void validateToken(TokenType expectedType, Instant now) {
+        if (this.getType() != expectedType) {
+            throw new IllegalArgumentException("Invalid token type");
+        }
+        if (this.isExpired(now)) {
+            throw new IllegalArgumentException("Expired token");
+        }
+    }
 }

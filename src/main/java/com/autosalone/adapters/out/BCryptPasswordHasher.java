@@ -1,16 +1,16 @@
-package com.autosalone.adapters.in.security;
+package com.autosalone.adapters.out;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.security.enterprise.identitystore.PasswordHash;
 import java.util.Map;
 
+import com.autosalone.application.ports.out.ForHashingPasswords;
+
 @ApplicationScoped
-public class BCryptPasswordHash implements PasswordHash {
+public class BCryptPasswordHasher implements ForHashingPasswords {
 
     private static final int COST_FACTOR = 12;
 
-    @Override
     public void initialize(Map<String, String> parameters) {
         // No external configuration needed
     }

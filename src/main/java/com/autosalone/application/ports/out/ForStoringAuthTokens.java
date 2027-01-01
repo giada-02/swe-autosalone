@@ -3,6 +3,7 @@ package com.autosalone.application.ports.out;
 import java.time.Instant;
 import java.util.Optional;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
@@ -10,6 +11,10 @@ import com.autosalone.domain.models.User;
 public interface ForStoringAuthTokens {
 
     public Optional<AuthToken> findByToken(String token);
+
+    public default AuthToken getToken(String token) {
+        return findByToken(token).orElseThrow(() -> new ResourceNotFoundException("Invalid or non-existent token"));
+    }
 
     public Optional<AuthToken> findByUserAndType(User user, TokenType type);
 

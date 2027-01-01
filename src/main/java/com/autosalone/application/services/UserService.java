@@ -5,9 +5,10 @@ import java.util.UUID;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
-import com.autosalone.application.ports.in.auth_token.ForManagingAuthTokens;
 import com.autosalone.application.ports.in.user.ForGettingUsers;
 import com.autosalone.application.ports.in.user.ForManagingUsers;
+import com.autosalone.application.ports.out.ForHashingPasswords;
+import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
@@ -16,7 +17,6 @@ import com.autosalone.domain.models.User;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.security.enterprise.identitystore.PasswordHash;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
@@ -26,10 +26,10 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
     private ForStoringUsers userRepository;
 
     @Inject
-    private ForManagingAuthTokens authoTokenManager;
+    private ForStoringAuthTokens authTokenRepository;
 
     @Inject
-    private PasswordHash passwordHash;
+    private ForHashingPasswords passwordHasher;
 
     // read
 
@@ -48,7 +48,7 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
     @Override
     @Transactional
     public void updatePassword(UUID userId, String rawCurrentPassword, String rawNewPassword, Instant now) {
-        User user = getUserById(userId);
+        User user = userRepository.getUserById(userId);
 
         boolean isCurrentPasswordCorrect = verifyPassword(rawCurrentPassword, user.getPassword());
 
@@ -56,7 +56,7 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
             throw new ForbiddenException("The current password is wrong");
         }
 
-        String hashedPassword = passwordHash.generate(rawNewPassword.toCharArray());
+        String hashedPassword = passwordHasher.generate(rawNewPassword.toCharArray());
         user.setPassword(hashedPassword);
         user.invalidateTokens(now);
         userRepository.save(user);
@@ -64,24 +64,8 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     @Transactional
-    public void activateUser(UUID userId, String rawNewPassword) {
-        User user = getUserById(userId);
-
-        if (user.getPassword() != null) {
-            throw new IllegalStateException("The user has already been configured");
-        }
-
-        String hashedPassword = passwordHash.generate(rawNewPassword.toCharArray());
-        user.setPassword(hashedPassword);
-        user.activate();
-
-        userRepository.save(user);
-    }
-
-    @Override
-    @Transactional
     public void deactivateUser(UUID userId, Instant now) {
-        User user = getUserById(userId);
+        User user = userRepository.getUserById(userId);
         if (user instanceof Owner && user.isActive() && userRepository.countActiveOwners() <= 1) {
             throw new IllegalStateException("Cannot deactivate the last active owner");
         }
@@ -96,7 +80,7 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     public boolean verifyPassword(String rawPassword, String hashedDatabasePassword) {
-        return passwordHash.verify(rawPassword.toCharArray(), hashedDatabasePassword);
+        return passwordHasher.verify(rawPassword.toCharArray(), hashedDatabasePassword);
     }
 
     @Override
@@ -124,24 +108,36 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
     @Override
     @Transactional
     public void completeRegistration(String tokenString, String newPassword, Instant now) {
-        AuthToken token = authoTokenManager.validateToken(tokenString, TokenType.REGISTRATION, now);
+        AuthToken token = authTokenRepository.getToken(tokenString);
+        token.validateToken(TokenType.REGISTRATION, now);
 
-        activateUser(token.getUser().getId(), newPassword);
+        User user = userRepository.getUserById(token.getUser().getId());
 
-        authoTokenManager.deleteToken(token);
+        if (user.getPassword() != null) {
+            throw new IllegalStateException("The user has already been configured");
+        }
+
+        String hashedPassword = passwordHasher.generate(newPassword.toCharArray());
+        user.setPassword(hashedPassword);
+        user.activate();
+
+        userRepository.save(user);
+
+        authTokenRepository.delete(token);
     }
 
     @Override
     @Transactional
     public void completePasswordReset(String tokenString, String newPassword, Instant now) {
-        AuthToken token = authoTokenManager.validateToken(tokenString, TokenType.PASSWORD_RESET, now);
+        AuthToken token = authTokenRepository.getToken(tokenString);
+        token.validateToken(TokenType.PASSWORD_RESET, now);
 
         User user = token.getUser();
-        String hashedPassword = passwordHash.generate(newPassword.toCharArray());
+        String hashedPassword = passwordHasher.generate(newPassword.toCharArray());
         user.setPassword(hashedPassword);
         user.invalidateTokens(now);
         userRepository.save(user);
 
-        authoTokenManager.deleteToken(token);
+        authTokenRepository.delete(token);
     }
 }

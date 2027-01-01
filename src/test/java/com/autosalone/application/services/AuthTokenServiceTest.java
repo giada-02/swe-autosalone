@@ -1,7 +1,6 @@
 package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -22,7 +21,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.ports.out.ForSendingEmails;
 import com.autosalone.application.ports.out.ForStoringAuthTokens;
 import com.autosalone.application.ports.out.ForStoringUsers;
@@ -125,61 +123,6 @@ class AuthTokenServiceTest {
 
         verify(authTokenRepository).delete(existingToken);
         verify(authTokenRepository).save(any(AuthToken.class));
-    }
-
-    @Test
-    void validateToken_WhenValid_Success() {
-        String tokenString = "secure_token_123";
-        AuthToken validToken = new AuthToken(tokenString, mockUser, TokenType.PASSWORD_RESET,
-                NOW.plus(2, ChronoUnit.HOURS));
-
-        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(validToken));
-
-        AuthToken result = authTokenService.validateToken(tokenString, TokenType.PASSWORD_RESET, NOW);
-
-        assertEquals(validToken, result);
-    }
-
-    @Test
-    void validateToken_WhenInvalid_NotFound() {
-        String tokenString = "invalid_token";
-        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.empty());
-
-        assertThrows(ResourceNotFoundException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
-    }
-
-    @Test
-    void validateToken_WhenTokenTypeIsInvalid_ThrowsException() {
-        String tokenString = "secure_token_123";
-        AuthToken resetToken = new AuthToken(tokenString, mockUser, TokenType.PASSWORD_RESET,
-                NOW.plus(2, ChronoUnit.HOURS));
-
-        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(resetToken));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
-    }
-
-    @Test
-    void validateToken_WhenExpired_ThrowsException() {
-        String tokenString = "secure_token_123";
-        AuthToken expiredToken = new AuthToken(tokenString, mockUser, TokenType.REGISTRATION,
-                NOW.minus(1, ChronoUnit.HOURS));
-
-        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(expiredToken));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
-    }
-
-    @Test
-    void deleteToken_Success() {
-        AuthToken mockToken = mock(AuthToken.class);
-
-        authTokenService.deleteToken(mockToken);
-
-        verify(authTokenRepository).delete(mockToken);
     }
 
     @Test

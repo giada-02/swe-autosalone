@@ -1,5 +1,6 @@
 package com.autosalone.adapters.out;
 
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Customer;
@@ -40,6 +41,33 @@ public class AuthTokenJpaRepositoryTest {
             em.close();
         if (emf != null)
             emf.close();
+    }
+
+    @Test
+    public void findByToken_NotFound() {
+        Optional<AuthToken> found = repository.findByToken("non_existing_token");
+        assertTrue(found.isEmpty(), "Should be empty, the token does not exist");
+    }
+
+    @Test
+    public void getToken_Success() {
+        em.getTransaction().begin();
+        User user = persistMockUser();
+
+        AuthToken token = new AuthToken("secure_token_123", user, TokenType.REGISTRATION,
+                NOW.plus(48, ChronoUnit.HOURS));
+
+        repository.save(token);
+        em.getTransaction().commit();
+        em.clear();
+
+        AuthToken found = repository.getToken("secure_token_123");
+        assertNotNull(found);
+    }
+
+    @Test
+    public void getToken_NotFound_ThrowsException() {
+        assertThrows(ResourceNotFoundException.class, () -> repository.getToken("non_existing_token"));
     }
 
     @Test
