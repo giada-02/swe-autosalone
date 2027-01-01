@@ -15,7 +15,7 @@ public interface ForManagingVehicles {
 
     public Vehicle addPurchaseTransaction(UUID vehicleId, BigDecimal amount, LocalDate date);
 
-    public Vehicle withdrawVehicle(UUID vehicleId, String reason);
+    public Vehicle withdrawVehicle(UUID vehicleId, String reason, LocalDate today);
 
     public Transaction addExpense(UUID vehicleId, String description, BigDecimal amount, LocalDate date);
 

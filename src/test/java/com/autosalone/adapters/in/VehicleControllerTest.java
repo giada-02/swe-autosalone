@@ -60,16 +60,16 @@ class VehicleControllerTest {
 
     @Spy
     private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
-            ClockProducer.TIME_ZONE_ID);;
+            ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForGettingVehicles vehicleQueries;
 
     @Mock
-    private ForManagingVehicles vehicleManagement;
+    private ForManagingVehicles vehicleManager;
 
     @Mock
-    private ForManagingVehicleDeadlines vehicleDeadlineManagement;
+    private ForManagingVehicleDeadlines vehicleDeadlineManager;
 
     @Mock
     private ForGettingTransactions transactionQueries;
@@ -201,14 +201,14 @@ class VehicleControllerTest {
     @Test
     void addVehicle_Returns201AndLocationHeader() {
         when(mockVehicle.getId()).thenReturn(vehicleId);
-        when(vehicleManagement.addVehicle(vehicleCreateRequest.toVehicleCreateInput())).thenReturn(mockVehicle);
+        when(vehicleManager.addVehicle(vehicleCreateRequest.toVehicleCreateInput())).thenReturn(mockVehicle);
 
         Response response = vehicleController.addVehicle(vehicleCreateRequest);
 
         assertEquals(201, response.getStatus());
         assertNotNull(response.getEntity());
         assertInstanceOf(VehicleResponse.class, response.getEntity());
-        verify(vehicleManagement).addVehicle(vehicleCreateRequest.toVehicleCreateInput());
+        verify(vehicleManager).addVehicle(vehicleCreateRequest.toVehicleCreateInput());
 
         URI location = response.getLocation();
         assertNotNull(location);
@@ -218,38 +218,39 @@ class VehicleControllerTest {
     @Test
     void addPurchaseTransaction_Returns200AndVehicle() {
         PurchaseTransactionRequest purchaseRequest = new PurchaseTransactionRequest(new BigDecimal("10000"), TODAY);
-        when(vehicleManagement.addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date()))
+        when(vehicleManager.addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date()))
                 .thenReturn(mockVehicle);
 
         Response response = vehicleController.addPurchaseTransaction(vehicleId, purchaseRequest);
 
         assertEquals(200, response.getStatus());
         assertNotNull(response.getEntity());
-        verify(vehicleManagement).addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date());
+        verify(vehicleManager).addPurchaseTransaction(vehicleId, purchaseRequest.amount(), purchaseRequest.date());
     }
 
     @Test
     void updateVehicle_Returns200AndUpdatedVehicle() {
-        when(vehicleManagement.updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput()))
+        when(vehicleManager.updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput()))
                 .thenReturn(mockVehicle);
 
         Response response = vehicleController.updateVehicle(vehicleId, vehicleUpdateRequest);
 
         assertEquals(200, response.getStatus());
         assertNotNull(response.getEntity());
-        verify(vehicleManagement).updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput());
+        verify(vehicleManager).updateVehicle(vehicleId, vehicleUpdateRequest.toVehicleUpdateInput());
     }
 
     @Test
     void withdrawVehicle_Returns204NoContent() {
-        VehicleWithdrawRequest withdrawRequest = new VehicleWithdrawRequest("Danneggiata");
-        when(vehicleManagement.withdrawVehicle(vehicleId, withdrawRequest.reason())).thenReturn(mockVehicle);
+        String withdrawalReason = "Danneggiata";
+        VehicleWithdrawRequest withdrawRequest = new VehicleWithdrawRequest(withdrawalReason);
+        when(vehicleManager.withdrawVehicle(vehicleId, withdrawRequest.reason(), TODAY)).thenReturn(mockVehicle);
 
         Response response = vehicleController.withdrawVehicle(vehicleId, withdrawRequest);
 
         assertEquals(200, response.getStatus());
         assertNotNull(response.getEntity());
-        verify(vehicleManagement).withdrawVehicle(vehicleId, "Danneggiata");
+        verify(vehicleManager).withdrawVehicle(vehicleId, withdrawalReason, TODAY);
     }
 
     // expenses
@@ -271,7 +272,7 @@ class VehicleControllerTest {
     void addExpense_Returns201AndLocationHeader() {
         when(mockExpense.getId()).thenReturn(expenseId);
         ExpenseRequest expenseRequest = new ExpenseRequest("Carrozziere", new BigDecimal("500"), TODAY);
-        when(vehicleManagement.addExpense(vehicleId, "Carrozziere", new BigDecimal("500"), TODAY))
+        when(vehicleManager.addExpense(vehicleId, "Carrozziere", new BigDecimal("500"), TODAY))
                 .thenReturn(mockExpense);
         when(mockExpense.getVehicle()).thenReturn(mockVehicle);
         when(mockExpense.getVehicle().getId()).thenReturn(vehicleId);
@@ -293,7 +294,7 @@ class VehicleControllerTest {
         when(mockDeadline.getId()).thenReturn(deadlineId);
         LocalDate lastInspection = TODAY.minusYears(1);
         String lastInspectionDateString = lastInspection.toString();
-        when(vehicleDeadlineManagement.generateStandardInspection(vehicleId, lastInspection, TODAY))
+        when(vehicleDeadlineManager.generateStandardInspection(vehicleId, lastInspection, TODAY))
                 .thenReturn(mockDeadline);
 
         Response response = vehicleController.generateStandardInspection(vehicleId, lastInspectionDateString);
@@ -361,7 +362,7 @@ class VehicleControllerTest {
     void addDeadline_Returns201AndLocationHeader() {
         when(mockDeadline.getId()).thenReturn(deadlineId);
         DeadlineRequest deadlineRequest = new DeadlineRequest("Tagliando", TODAY, null, false);
-        when(vehicleDeadlineManagement.addDeadline(vehicleId, deadlineRequest.toDeadlineInput()))
+        when(vehicleDeadlineManager.addDeadline(vehicleId, deadlineRequest.toDeadlineInput()))
                 .thenReturn(mockDeadline);
 
         Response response = vehicleController.addDeadline(vehicleId, deadlineRequest);

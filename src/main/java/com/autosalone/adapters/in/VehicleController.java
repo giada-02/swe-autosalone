@@ -55,10 +55,10 @@ public class VehicleController {
     private ForGettingVehicles vehicleQueries;
 
     @Inject
-    private ForManagingVehicles vehicleManagement;
+    private ForManagingVehicles vehicleManager;
 
     @Inject
-    private ForManagingVehicleDeadlines vehicleDeadlineManagement;
+    private ForManagingVehicleDeadlines vehicleDeadlineManager;
 
     @Inject
     private ForGettingTransactions transactionQueries;
@@ -121,7 +121,7 @@ public class VehicleController {
     @POST
     @RolesAllowed("OWNER")
     public Response addVehicle(@Valid VehicleCreateRequest request) {
-        Vehicle vehicle = vehicleManagement.addVehicle(request.toVehicleCreateInput());
+        Vehicle vehicle = vehicleManager.addVehicle(request.toVehicleCreateInput());
         URI location = URI.create("/vehicles/" + vehicle.getId());
         return Response.created(location).entity(VehicleResponse.fromEntity(vehicle)).build(); // 201 Created
     }
@@ -132,7 +132,7 @@ public class VehicleController {
     public Response addPurchaseTransaction(
             @PathParam("id") UUID vehicleId,
             @Valid PurchaseTransactionRequest request) {
-        Vehicle vehicle = vehicleManagement.addPurchaseTransaction(vehicleId, request.amount(), request.date());
+        Vehicle vehicle = vehicleManager.addPurchaseTransaction(vehicleId, request.amount(), request.date());
         return Response.ok(VehicleResponse.fromEntity(vehicle)).build(); // 200 OK
     }
 
@@ -140,7 +140,7 @@ public class VehicleController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateVehicle(@PathParam("id") UUID id, @Valid VehicleUpdateRequest request) {
-        Vehicle vehicle = vehicleManagement.updateVehicle(id, request.toVehicleUpdateInput());
+        Vehicle vehicle = vehicleManager.updateVehicle(id, request.toVehicleUpdateInput());
         return Response.ok(VehicleResponse.fromEntity(vehicle)).build(); // 200 OK
     }
 
@@ -149,7 +149,8 @@ public class VehicleController {
     @RolesAllowed("OWNER")
     public Response withdrawVehicle(
             @PathParam("id") UUID id, @Valid VehicleWithdrawRequest request) {
-        Vehicle vehicle = vehicleManagement.withdrawVehicle(id, request.reason());
+        LocalDate today = LocalDate.now(clock);
+        Vehicle vehicle = vehicleManager.withdrawVehicle(id, request.reason(), today);
         return Response.ok(VehicleResponse.fromEntity(vehicle)).build(); // 200 OK
     }
 
@@ -170,7 +171,7 @@ public class VehicleController {
     public Response addExpense(
             @PathParam("id") UUID id,
             @Valid ExpenseRequest request) {
-        Transaction expense = vehicleManagement.addExpense(id, request.description(), request.amount(),
+        Transaction expense = vehicleManager.addExpense(id, request.description(), request.amount(),
                 request.date());
         URI location = URI.create("/vehicles/" + id + "/expenses/" + expense.getId());
         return Response.created(location).entity(ExpenseResponse.fromEntity(expense)).build(); // 201 Created
@@ -186,7 +187,7 @@ public class VehicleController {
             @QueryParam("lastInspection") String lastInspectionDateString) {
         LocalDate today = LocalDate.now(clock);
         LocalDate lastInspection = DateParser.parseDate(lastInspectionDateString);
-        Deadline deadline = vehicleDeadlineManagement.generateStandardInspection(id, lastInspection, today);
+        Deadline deadline = vehicleDeadlineManager.generateStandardInspection(id, lastInspection, today);
         URI location = URI.create("/vehicles/" + id + "/deadlines/" + deadline.getId());
         return Response.created(location)
                 .entity(DeadlineResponse.fromEntity(deadline, today))
@@ -221,7 +222,7 @@ public class VehicleController {
     @RolesAllowed("OWNER")
     public Response addDeadline(@PathParam("id") UUID id, @Valid DeadlineRequest request) {
         LocalDate today = LocalDate.now(clock);
-        Deadline deadline = vehicleDeadlineManagement.addDeadline(id, request.toDeadlineInput());
+        Deadline deadline = vehicleDeadlineManager.addDeadline(id, request.toDeadlineInput());
         URI location = URI.create("/vehicles/" + id + "/deadlines/" + deadline.getId());
         return Response.created(location)
                 .entity(DeadlineResponse.fromEntity(deadline, today))

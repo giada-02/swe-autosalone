@@ -1,7 +1,6 @@
 package com.autosalone.application.services;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -54,9 +53,6 @@ public class QuotationService
     @Inject
     private ForStoringCatalogItems catalogRepository;
 
-    @Inject
-    private Clock clock;
-
     // read
 
     @Override
@@ -66,8 +62,7 @@ public class QuotationService
 
     @Override
     public List<Quotation> getQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
-            UUID customerId, List<QuotationStatus> statusList) {
-        LocalDate today = LocalDate.now(clock);
+            UUID customerId, List<QuotationStatus> statusList, LocalDate today) {
         return quotationRepository.findQuotations(dateFrom, dateTo, isArchived, vehicleId, customerId, statusList,
                 today);
     }
@@ -76,8 +71,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation addQuotation(UUID vehicleId, UUID customerId) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation addQuotation(UUID vehicleId, UUID customerId, LocalDate today) {
         Vehicle vehicle = vehicleRepository.getVehicleById(vehicleId);
         Customer customer = customerRepository.getCustomerById(customerId);
 
@@ -89,8 +83,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation cloneQuotation(UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation cloneQuotation(UUID quotationId, LocalDate today) {
         Quotation quotation = getQuotationById(quotationId);
 
         Quotation clonedQuotation = new Quotation(quotation, today);
@@ -101,8 +94,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation issueQuotation(UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation issueQuotation(UUID quotationId, LocalDate today) {
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.issue(today);
@@ -119,8 +111,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public Quotation archiveQuotation(UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
+    public Quotation archiveQuotation(UUID quotationId, LocalDate today) {
         Quotation quotation = getQuotationById(quotationId);
 
         quotation.archive(today);
@@ -175,8 +166,7 @@ public class QuotationService
 
     @Override
     @Transactional
-    public QuotationCleanupResult expireOutdatedQuotations() {
-        LocalDate today = LocalDate.now(clock);
+    public QuotationCleanupResult expireOutdatedQuotations(LocalDate today) {
         List<Quotation> expiredQuotations = quotationRepository.findExpiredQuotations(today);
 
         Set<Vehicle> affectedVehicles = new HashSet<>();

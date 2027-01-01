@@ -41,7 +41,7 @@ public class DeadlineController {
     private ForGettingDeadlines deadlineQueries;
 
     @Inject
-    private ForManagingDeadlines deadlineManagement;
+    private ForManagingDeadlines deadlineManager;
 
     @Inject
     private ForGettingVehicles vehicleQueries;
@@ -55,7 +55,7 @@ public class DeadlineController {
     public Response getUrgentDeadlines(@QueryParam("upToDate") String upToDateString) {
         LocalDate today = LocalDate.now(clock);
         LocalDate upToDate = DateParser.parseDate(upToDateString);
-        List<Deadline> deadlines = deadlineQueries.getUrgentDeadlines(upToDate);
+        List<Deadline> deadlines = deadlineQueries.getUrgentDeadlines(upToDate, today);
         return Response.ok(deadlines.stream()
                 .map((deadline) -> DeadlineResponse.fromEntity(deadline, today))
                 .toList()).build(); // 200 OK
@@ -66,7 +66,7 @@ public class DeadlineController {
     @RolesAllowed("OWNER")
     public Response updateDeadline(@PathParam("id") UUID id, @Valid DeadlineRequest request) {
         LocalDate today = LocalDate.now(clock);
-        Deadline deadline = deadlineManagement.updateDeadline(id, request.toDeadlineInput());
+        Deadline deadline = deadlineManager.updateDeadline(id, request.toDeadlineInput());
         return Response.ok(DeadlineResponse.fromEntity(deadline, today)).build(); // 200 OK
     }
 
@@ -91,7 +91,7 @@ public class DeadlineController {
             }
         }
 
-        DeadlineCompletionResult deadlines = deadlineManagement.completeDeadline(id, request.completionDate(),
+        DeadlineCompletionResult deadlines = deadlineManager.completeDeadline(id, request.completionDate(),
                 request.notes());
 
         return Response.ok(DeadlineCompletionResponse.fromResult(deadlines, today)).build(); // 200 OK
@@ -101,7 +101,7 @@ public class DeadlineController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response deleteDeadline(@PathParam("id") UUID id) {
-        deadlineManagement.deleteDeadline(id);
+        deadlineManager.deleteDeadline(id);
         return Response.noContent().build(); // 204 No Content
     }
 }

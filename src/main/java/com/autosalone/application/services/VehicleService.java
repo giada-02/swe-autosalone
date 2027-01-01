@@ -1,7 +1,6 @@
 package com.autosalone.application.services;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -49,9 +48,6 @@ public class VehicleService implements ForGettingVehicles, ForManagingVehicles, 
 
     @Inject
     private ForStoringContracts contractRepository;
-
-    @Inject
-    private Clock clock;
 
     // read
 
@@ -143,8 +139,7 @@ public class VehicleService implements ForGettingVehicles, ForManagingVehicles, 
 
     @Override
     @Transactional
-    public Vehicle withdrawVehicle(UUID vehicleId, String reason) {
-        LocalDate today = LocalDate.now(clock);
+    public Vehicle withdrawVehicle(UUID vehicleId, String reason, LocalDate today) {
         Vehicle vehicle = getVehicleById(vehicleId);
 
         vehicle.withdraw(reason);

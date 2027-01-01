@@ -2,6 +2,7 @@ package com.autosalone.adapters.in.dtos.responses;
 
 import java.util.UUID;
 
+import com.autosalone.application.outputs.UserOutput;
 import com.autosalone.domain.models.Owner;
 
 public record OwnerResponse(
@@ -13,7 +14,9 @@ public record OwnerResponse(
         boolean isActive,
         boolean hasActiveInvitation) {
 
-    public static OwnerResponse fromEntity(Owner owner, boolean hasActiveInvitation) {
+    public static OwnerResponse fromOutput(UserOutput<Owner> output) {
+        Owner owner = output.user();
+
         if (owner == null)
             return null;
 
@@ -24,6 +27,6 @@ public record OwnerResponse(
                 owner.getPhoneNumber(),
                 owner.getEmail(),
                 owner.isActive(),
-                hasActiveInvitation);
+                output.hasActiveInvitation());
     }
 }

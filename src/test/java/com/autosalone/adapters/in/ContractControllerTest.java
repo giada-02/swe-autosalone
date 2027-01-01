@@ -62,7 +62,7 @@ class ContractControllerTest {
     private ForGettingContracts contractQueries;
 
     @Mock
-    private ForManagingContracts contractManagement;
+    private ForManagingContracts contractManager;
 
     @Mock
     private ForManagingContractTransactions contractTransactions;
@@ -228,7 +228,7 @@ class ContractControllerTest {
     @Test
     void addContract_Returns201AndLocationHeader() {
         SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
-        when(contractManagement.addContract(vehicleId, customerId, TODAY)).thenReturn(mockContract);
+        when(contractManager.addContract(vehicleId, customerId, TODAY)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.addContract(request);
@@ -241,7 +241,7 @@ class ContractControllerTest {
 
     @Test
     void createContractFromQuotation_Returns201AndLocationHeader() {
-        when(contractManagement.createContractFromQuotation(quotationId, TODAY)).thenReturn(mockContract);
+        when(contractManager.createContractFromQuotation(quotationId, TODAY)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.createContractFromQuotation(quotationId);
@@ -256,54 +256,54 @@ class ContractControllerTest {
     void updateContract_Returns200() {
         ContractUpdateRequest request = new ContractUpdateRequest(TODAY, TODAY, vehicleId, customerId, BigDecimal.ZERO,
                 "Pub", "Int", BigDecimal.TEN, null, null);
-        when(contractManagement.updateContract(contractId, request.toInput())).thenReturn(mockContract);
+        when(contractManager.updateContract(contractId, request.toInput())).thenReturn(mockContract);
 
         Response response = contractController.updateContract(contractId, request);
 
         assertEquals(200, response.getStatus());
-        verify(contractManagement).updateContract(contractId, request.toInput());
+        verify(contractManager).updateContract(contractId, request.toInput());
     }
 
     @Test
     void confirmContract_Returns200() {
         ContractConfirmRequest request = new ContractConfirmRequest(BigDecimal.TEN, TODAY);
-        when(contractManagement.confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY)).thenReturn(mockContract);
+        when(contractManager.confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY)).thenReturn(mockContract);
         Response response = contractController.confirmContract(contractId, request);
         assertEquals(200, response.getStatus());
-        verify(contractManagement).confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY);
+        verify(contractManager).confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY);
     }
 
     @Test
     void completeContract_Returns200() {
-        when(contractManagement.completeContract(contractId, TODAY)).thenReturn(mockContract);
+        when(contractManager.completeContract(contractId, TODAY)).thenReturn(mockContract);
         Response response = contractController.completeContract(contractId);
         assertEquals(200, response.getStatus());
-        verify(contractManagement).completeContract(contractId, TODAY);
+        verify(contractManager).completeContract(contractId, TODAY);
     }
 
     @Test
     void cancelContract_Returns200() {
         String cancelationReason = "Ritirato dal cliente";
-        when(contractManagement.cancelContract(contractId, cancelationReason)).thenReturn(mockContract);
+        when(contractManager.cancelContract(contractId, cancelationReason)).thenReturn(mockContract);
         Response response = contractController.cancelContract(contractId, new ContractCancelRequest(cancelationReason));
         assertEquals(200, response.getStatus());
-        verify(contractManagement).cancelContract(contractId, cancelationReason);
+        verify(contractManager).cancelContract(contractId, cancelationReason);
     }
 
     @Test
     void archiveContract_Returns200() {
-        when(contractManagement.archiveContract(contractId, TODAY)).thenReturn(mockContract);
+        when(contractManager.archiveContract(contractId, TODAY)).thenReturn(mockContract);
         Response response = contractController.archiveContract(contractId);
         assertEquals(200, response.getStatus());
-        verify(contractManagement).archiveContract(contractId, TODAY);
+        verify(contractManager).archiveContract(contractId, TODAY);
     }
 
     @Test
     void unarchiveContract_Returns200() {
-        when(contractManagement.unarchiveContract(contractId)).thenReturn(mockContract);
+        when(contractManager.unarchiveContract(contractId)).thenReturn(mockContract);
         Response response = contractController.unarchiveContract(contractId);
         assertEquals(200, response.getStatus());
-        verify(contractManagement).unarchiveContract(contractId);
+        verify(contractManager).unarchiveContract(contractId);
     }
 
     // payments

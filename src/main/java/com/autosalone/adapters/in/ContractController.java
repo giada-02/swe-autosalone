@@ -49,7 +49,7 @@ public class ContractController {
     private ForGettingContracts contractQueries;
 
     @Inject
-    private ForManagingContracts contractManagement;
+    private ForManagingContracts contractManager;
 
     @Inject
     private ForManagingContractTransactions contractTransactions;
@@ -120,7 +120,7 @@ public class ContractController {
     @RolesAllowed("OWNER")
     public Response addContract(@Valid SalesDocumentCreateRequest request) {
         LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManagement.addContract(request.vehicleId(), request.customerId(), today);
+        Contract contract = contractManager.addContract(request.vehicleId(), request.customerId(), today);
         URI location = URI.create("/contracts/" + contract.getId());
         return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
@@ -130,7 +130,7 @@ public class ContractController {
     @RolesAllowed("OWNER")
     public Response createContractFromQuotation(@PathParam("quotationId") UUID quotationId) {
         LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManagement.createContractFromQuotation(quotationId, today);
+        Contract contract = contractManager.createContractFromQuotation(quotationId, today);
         URI location = URI.create("/contracts/" + contract.getId());
         return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
@@ -139,7 +139,7 @@ public class ContractController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateContract(@PathParam("id") UUID id, @Valid ContractUpdateRequest request) {
-        Contract contract = contractManagement.updateContract(id, request.toInput());
+        Contract contract = contractManager.updateContract(id, request.toInput());
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -148,7 +148,7 @@ public class ContractController {
     @RolesAllowed("OWNER")
     public Response confirmContract(@PathParam("id") UUID id, @Valid ContractConfirmRequest request) {
         LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManagement.confirmContract(id, request.depositAmount(),
+        Contract contract = contractManager.confirmContract(id, request.depositAmount(),
                 request.depositDate(), today);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
@@ -158,7 +158,7 @@ public class ContractController {
     @RolesAllowed("OWNER")
     public Response completeContract(@PathParam("id") UUID id) {
         LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManagement.completeContract(id, today);
+        Contract contract = contractManager.completeContract(id, today);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -166,7 +166,7 @@ public class ContractController {
     @Path("/{id}/cancel")
     @RolesAllowed("OWNER")
     public Response cancelContract(@PathParam("id") UUID id, @Valid ContractCancelRequest request) {
-        Contract contract = contractManagement.cancelContract(id, request.reason());
+        Contract contract = contractManager.cancelContract(id, request.reason());
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -175,7 +175,7 @@ public class ContractController {
     @RolesAllowed("OWNER")
     public Response archiveContract(@PathParam("id") UUID id) {
         LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManagement.archiveContract(id, today);
+        Contract contract = contractManager.archiveContract(id, today);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -183,7 +183,7 @@ public class ContractController {
     @Path("/{id}/unarchive")
     @RolesAllowed("OWNER")
     public Response unarchiveContract(@PathParam("id") UUID id) {
-        Contract contract = contractManagement.unarchiveContract(id);
+        Contract contract = contractManager.unarchiveContract(id);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 

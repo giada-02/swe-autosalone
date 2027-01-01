@@ -1,6 +1,5 @@
 package com.autosalone.application.services;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
@@ -29,9 +28,6 @@ public class DeadlineService implements ForGettingDeadlines, ForManagingDeadline
 
     @Inject
     private ForStoringOwners ownerRepository;
-
-    @Inject
-    private Clock clock;
 
     // read
 
@@ -65,8 +61,7 @@ public class DeadlineService implements ForGettingDeadlines, ForManagingDeadline
     }
 
     @Override
-    public List<Deadline> getUrgentDeadlines(LocalDate upToDate) {
-        LocalDate today = LocalDate.now(clock);
+    public List<Deadline> getUrgentDeadlines(LocalDate upToDate, LocalDate today) {
         if (upToDate == null) {
             upToDate = today.plusDays(30); // default: scadenze dei prossimi 30 giorni
         }

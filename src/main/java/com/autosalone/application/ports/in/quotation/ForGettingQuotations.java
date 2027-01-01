@@ -12,5 +12,5 @@ public interface ForGettingQuotations {
     public Quotation getQuotationById(UUID id);
 
     public List<Quotation> getQuotations(LocalDate dateFrom, LocalDate dateTo, Boolean isArchived, UUID vehicleId,
-            UUID customerId, List<QuotationStatus> statusList);
+            UUID customerId, List<QuotationStatus> statusList, LocalDate today);
 }

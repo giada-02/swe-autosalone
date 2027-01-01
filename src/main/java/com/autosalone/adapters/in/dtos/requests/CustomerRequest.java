@@ -1,5 +1,7 @@
 package com.autosalone.adapters.in.dtos.requests;
 
+import com.autosalone.application.inputs.CustomerInput;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -14,4 +16,15 @@ public record CustomerRequest(
         @Pattern(regexp = "^[0-9]{5}$", message = "must be exactly 5 digits") String zipCode,
         @Pattern(regexp = "^([a-zA-Z0-9]{16}|[0-9]{11})$", message = "must be 16 alphanumeric characters or 11 digits") String fiscalCode,
         @Pattern(regexp = "^[0-9]{11}$", message = "must be exactly 11 digits") String vatNumber) {
+
+    public CustomerInput toInput() {
+        return new CustomerInput(this.firstName,
+                this.lastName,
+                this.phoneNumber,
+                this.email,
+                this.residenceCity,
+                this.zipCode,
+                this.fiscalCode,
+                this.vatNumber);
+    }
 }

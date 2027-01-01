@@ -8,7 +8,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
@@ -19,7 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
@@ -31,7 +29,6 @@ import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringQuotations;
 import com.autosalone.application.ports.out.ForStoringTransactions;
 import com.autosalone.application.ports.out.ForStoringVehicles;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
@@ -45,10 +42,6 @@ import com.autosalone.domain.models.Vehicle;
 class VehicleServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
-
-    @Spy
-    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
-            ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForStoringVehicles vehicleRepository;
@@ -251,7 +244,7 @@ class VehicleServiceTest {
         when(deadlineRepository.findPendingByVehicleId(vehicleId))
                 .thenReturn(List.of(mockPendingDeadline));
 
-        vehicleService.withdrawVehicle(vehicleId, "Danno irreparabile");
+        vehicleService.withdrawVehicle(vehicleId, "Danno irreparabile", TODAY);
 
         verify(mockVehicle).withdraw("Danno irreparabile");
         verify(vehicleRepository).save(mockVehicle);

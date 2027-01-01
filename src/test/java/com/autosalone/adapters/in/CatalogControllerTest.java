@@ -38,7 +38,7 @@ class CatalogControllerTest {
     private ForGettingCatalogItems catalogQueries;
 
     @Mock
-    private ForManagingCatalogItems catalogManagement;
+    private ForManagingCatalogItems catalogManager;
 
     @InjectMocks
     private CatalogController catalogController;
@@ -91,7 +91,7 @@ class CatalogControllerTest {
 
     @Test
     void addAccessory_Returns201AndLocationHeaderWithBody() {
-        when(catalogManagement.addAccessory(accessoryRequest.name(), accessoryRequest.description(),
+        when(catalogManager.addAccessory(accessoryRequest.name(), accessoryRequest.description(),
                 accessoryRequest.basePrice())).thenReturn(accessory);
         when(accessory.getId()).thenReturn(accessoryId);
 
@@ -105,13 +105,13 @@ class CatalogControllerTest {
 
     @Test
     void updateAccessory_Returns200AndUpdatedAccessory() {
-        when(catalogManagement.updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
+        when(catalogManager.updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
                 accessoryRequest.basePrice())).thenReturn(accessory);
 
         Response response = catalogController.updateAccessory(accessoryId, accessoryRequest);
 
         assertEquals(200, response.getStatus());
-        verify(catalogManagement).updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
+        verify(catalogManager).updateAccessory(accessoryId, accessoryRequest.name(), accessoryRequest.description(),
                 accessoryRequest.basePrice());
     }
 
@@ -119,7 +119,7 @@ class CatalogControllerTest {
 
     @Test
     void addAccessoryPackage_Returns201AndLocationHeaderWithBody() {
-        when(catalogManagement.addAccessoryPackage(accessoryPackageRequest.name(),
+        when(catalogManager.addAccessoryPackage(accessoryPackageRequest.name(),
                 accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds()))
                 .thenReturn(accessoryPackage);
         when(accessoryPackage.getId()).thenReturn(accessoryPackageId);
@@ -134,7 +134,7 @@ class CatalogControllerTest {
 
     @Test
     void updateAccessoryPackage_Returns200AndUpdatedAccessoryPackage() {
-        when(catalogManagement.updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
+        when(catalogManager.updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
                 accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds()))
                 .thenReturn(accessoryPackage);
 
@@ -142,7 +142,7 @@ class CatalogControllerTest {
                 accessoryPackageRequest);
 
         assertEquals(200, response.getStatus());
-        verify(catalogManagement).updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
+        verify(catalogManager).updateAccessoryPackage(accessoryPackageId, accessoryPackageRequest.name(),
                 accessoryPackageRequest.description(), accessoryPackageRequest.purchasableItemIds());
     }
 
@@ -151,6 +151,6 @@ class CatalogControllerTest {
         Response response = catalogController.removeCatalogItem(accessoryId);
 
         assertEquals(204, response.getStatus());
-        verify(catalogManagement).removePurchasableItem(accessoryId);
+        verify(catalogManager).removePurchasableItem(accessoryId);
     }
 }

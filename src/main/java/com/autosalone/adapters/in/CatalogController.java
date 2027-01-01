@@ -31,7 +31,7 @@ public class CatalogController {
     private ForGettingCatalogItems catalogQueries;
 
     @Inject
-    private ForManagingCatalogItems catalogManagement;
+    private ForManagingCatalogItems catalogManager;
 
     @GET
     @RolesAllowed("OWNER")
@@ -58,7 +58,7 @@ public class CatalogController {
     @RolesAllowed("OWNER")
     public Response addAccessory(@Valid AccessoryRequest request) {
         CatalogItemResponse accessory = CatalogItemResponse
-                .fromEntity(catalogManagement.addAccessory(request.name(), request.description(), request.basePrice()));
+                .fromEntity(catalogManager.addAccessory(request.name(), request.description(), request.basePrice()));
 
         URI location = URI.create("/catalog/" + accessory.id());
         return Response.created(location).entity(accessory).build(); // 201 Created
@@ -69,7 +69,7 @@ public class CatalogController {
     @RolesAllowed("OWNER")
     public Response updateAccessory(@PathParam("id") UUID id, @Valid AccessoryRequest request) {
         CatalogItemResponse accessory = CatalogItemResponse.fromEntity(
-                catalogManagement.updateAccessory(id, request.name(), request.description(), request.basePrice()));
+                catalogManager.updateAccessory(id, request.name(), request.description(), request.basePrice()));
         return Response.ok(accessory).build(); // 200 OK
     }
 
@@ -79,7 +79,7 @@ public class CatalogController {
     @Path("/accessory-packages")
     @RolesAllowed("OWNER")
     public Response addAccessoryPackage(@Valid AccessoryPackageRequest request) {
-        CatalogItemResponse accessoryPackage = CatalogItemResponse.fromEntity(catalogManagement
+        CatalogItemResponse accessoryPackage = CatalogItemResponse.fromEntity(catalogManager
                 .addAccessoryPackage(request.name(), request.description(), request.purchasableItemIds()));
 
         URI location = URI.create("/catalog/" + accessoryPackage.id());
@@ -91,7 +91,7 @@ public class CatalogController {
     @RolesAllowed("OWNER")
     public Response updateAccessoryPackage(@PathParam("id") UUID id, @Valid AccessoryPackageRequest request) {
         CatalogItemResponse accessoryPackage = CatalogItemResponse
-                .fromEntity(catalogManagement.updateAccessoryPackage(id, request.name(), request.description(),
+                .fromEntity(catalogManager.updateAccessoryPackage(id, request.name(), request.description(),
                         request.purchasableItemIds()));
         return Response.ok(accessoryPackage).build(); // 200 OK
     }
@@ -100,7 +100,7 @@ public class CatalogController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response removeCatalogItem(@PathParam("id") UUID id) {
-        catalogManagement.removePurchasableItem(id);
+        catalogManager.removePurchasableItem(id);
         return Response.noContent().build(); // 204 No Content
     }
 

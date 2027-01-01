@@ -1,31 +1,31 @@
 package com.autosalone.application.services;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
+import com.autosalone.application.ports.out.ForSendingEmails;
 import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.config.ClockProducer;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
@@ -35,80 +35,96 @@ class AuthTokenServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
 
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
+    @Mock
+    private ForStoringAuthTokens authTokenRepository;
 
     @Mock
-    private ForStoringAuthTokens tokenRepository;
+    private ForStoringUsers userRepository;
+
+    @Mock
+    private ForSendingEmails emailSender;
 
     @InjectMocks
     private AuthTokenService authTokenService;
 
+    private UUID userId;
     private User mockUser;
 
     @BeforeEach
     void setUp() {
+        userId = UUID.randomUUID();
         mockUser = mock(User.class);
     }
 
     @Test
-    void createRegistrationToken_GeneratesRegistrationToken() {
-        when(mockUser.getEmail()).thenReturn("test@email.com");
-        AuthToken token = authTokenService.createRegistrationToken(mockUser);
+    void sendRegistrationToken_GeneratesRegistrationToken() {
+        String email = "test@email.com";
+        when(userRepository.getUserById(userId)).thenReturn(mockUser);
+        when(mockUser.getEmail()).thenReturn(email);
+        when(mockUser.isActive()).thenReturn(false);
 
-        assertNotNull(token.getToken());
-        assertEquals(TokenType.REGISTRATION, token.getType());
-        assertEquals(mockUser, token.getUser());
-        assertEquals(NOW.plus(48, ChronoUnit.HOURS), token.getExpiryDate());
-        verify(tokenRepository).save(any(AuthToken.class));
+        authTokenService.sendRegistrationToken(userId, NOW);
+
+        verify(authTokenRepository).save(any(AuthToken.class));
+        verify(emailSender).sendRegistrationInvite(eq(email), anyString());
     }
 
     @Test
-    void createPasswordResetToken_GeneratesPasswordResetToken() {
-        when(mockUser.getEmail()).thenReturn("test@email.com");
+    void sendPasswordResetToken_GeneratesPasswordResetToken() {
+        String email = "test@email.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
+        when(mockUser.getEmail()).thenReturn(email);
         when(mockUser.isActive()).thenReturn(true);
-        AuthToken token = authTokenService.createPasswordResetToken(mockUser);
 
-        assertNotNull(token.getToken());
-        assertEquals(TokenType.PASSWORD_RESET, token.getType());
-        assertEquals(mockUser, token.getUser());
-        assertEquals(NOW.plus(2, ChronoUnit.HOURS), token.getExpiryDate());
-        verify(tokenRepository).save(any(AuthToken.class));
+        authTokenService.sendPasswordResetToken(email, NOW);
+
+        verify(authTokenRepository).save(any(AuthToken.class));
+        verify(emailSender).sendPasswordReset(eq(email), anyString());
     }
 
     @Test
-    void createPasswordResetToken_WithinCooldown_ReturnsNull() {
-        when(mockUser.getEmail()).thenReturn("test@email.com");
+    void sendPasswordResetToken_UserNotFound_DoesNothing() {
+        String email = "test@email.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
+
+        authTokenService.sendPasswordResetToken(email, NOW);
+
+        verify(authTokenRepository, never()).save(any(AuthToken.class));
+        verify(emailSender, never()).sendPasswordReset(eq(email), anyString());
+    }
+
+    @Test
+    void sendPasswordResetToken_WithinCooldown_ReturnsNull() {
+        String email = "test@email.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.isActive()).thenReturn(true);
 
         AuthToken existingToken = mock(AuthToken.class);
         when(existingToken.getCreatedAt()).thenReturn(NOW.minus(3, ChronoUnit.MINUTES));
-        when(tokenRepository.findByUserAndType(mockUser, TokenType.PASSWORD_RESET))
+        when(authTokenRepository.findByUserAndType(mockUser, TokenType.PASSWORD_RESET))
                 .thenReturn(Optional.of(existingToken));
 
-        AuthToken token = authTokenService.createPasswordResetToken(mockUser);
+        authTokenService.sendPasswordResetToken(email, NOW);
 
-        assertNull(token);
-        verify(tokenRepository, never()).delete(any());
-        verify(tokenRepository, never()).save(any());
+        verify(authTokenRepository, never()).delete(any());
+        verify(authTokenRepository, never()).save(any());
     }
 
     @Test
-    void createPasswordResetToken_AfterCooldown_ReplacesExistingToken() {
-        when(mockUser.getEmail()).thenReturn("test@email.com");
+    void sendPasswordResetToken_AfterCooldown_ReplacesExistingToken() {
+        String email = "test@email.com";
+        when(userRepository.findByEmail(email)).thenReturn(Optional.of(mockUser));
         when(mockUser.isActive()).thenReturn(true);
 
         AuthToken existingToken = mock(AuthToken.class);
         when(existingToken.getCreatedAt()).thenReturn(NOW.minus(6, ChronoUnit.MINUTES));
-        when(tokenRepository.findByUserAndType(mockUser, TokenType.PASSWORD_RESET))
+        when(authTokenRepository.findByUserAndType(mockUser, TokenType.PASSWORD_RESET))
                 .thenReturn(Optional.of(existingToken));
 
-        AuthToken token = authTokenService.createPasswordResetToken(mockUser);
+        authTokenService.sendPasswordResetToken(email, NOW);
 
-        assertNotNull(token);
-        assertEquals(TokenType.PASSWORD_RESET, token.getType());
-        verify(tokenRepository).delete(existingToken);
-        verify(tokenRepository).save(token);
+        verify(authTokenRepository).delete(existingToken);
+        verify(authTokenRepository).save(any(AuthToken.class));
     }
 
     @Test
@@ -117,9 +133,9 @@ class AuthTokenServiceTest {
         AuthToken validToken = new AuthToken(tokenString, mockUser, TokenType.PASSWORD_RESET,
                 NOW.plus(2, ChronoUnit.HOURS));
 
-        when(tokenRepository.findByToken(tokenString)).thenReturn(Optional.of(validToken));
+        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(validToken));
 
-        AuthToken result = authTokenService.validateToken(tokenString, TokenType.PASSWORD_RESET);
+        AuthToken result = authTokenService.validateToken(tokenString, TokenType.PASSWORD_RESET, NOW);
 
         assertEquals(validToken, result);
     }
@@ -127,10 +143,10 @@ class AuthTokenServiceTest {
     @Test
     void validateToken_WhenInvalid_NotFound() {
         String tokenString = "invalid_token";
-        when(tokenRepository.findByToken(tokenString)).thenReturn(Optional.empty());
+        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION));
+                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
     }
 
     @Test
@@ -139,10 +155,10 @@ class AuthTokenServiceTest {
         AuthToken resetToken = new AuthToken(tokenString, mockUser, TokenType.PASSWORD_RESET,
                 NOW.plus(2, ChronoUnit.HOURS));
 
-        when(tokenRepository.findByToken(tokenString)).thenReturn(Optional.of(resetToken));
+        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(resetToken));
 
         assertThrows(IllegalArgumentException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION));
+                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
     }
 
     @Test
@@ -151,10 +167,10 @@ class AuthTokenServiceTest {
         AuthToken expiredToken = new AuthToken(tokenString, mockUser, TokenType.REGISTRATION,
                 NOW.minus(1, ChronoUnit.HOURS));
 
-        when(tokenRepository.findByToken(tokenString)).thenReturn(Optional.of(expiredToken));
+        when(authTokenRepository.findByToken(tokenString)).thenReturn(Optional.of(expiredToken));
 
         assertThrows(IllegalArgumentException.class,
-                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION));
+                () -> authTokenService.validateToken(tokenString, TokenType.REGISTRATION, NOW));
     }
 
     @Test
@@ -163,17 +179,17 @@ class AuthTokenServiceTest {
 
         authTokenService.deleteToken(mockToken);
 
-        verify(tokenRepository).delete(mockToken);
+        verify(authTokenRepository).delete(mockToken);
     }
 
     @Test
     void deleteExpiredAuthTokens_ReturnsDeletedCount() {
         int expectedDeletedCount = 5;
-        when(tokenRepository.deleteAllExpiredTokens(NOW)).thenReturn(expectedDeletedCount);
+        when(authTokenRepository.deleteAllExpiredTokens(NOW)).thenReturn(expectedDeletedCount);
 
-        int actualDeletedCount = authTokenService.deleteExpiredAuthTokens();
+        int actualDeletedCount = authTokenService.deleteExpiredAuthTokens(NOW);
 
         assertEquals(expectedDeletedCount, actualDeletedCount);
-        verify(tokenRepository).deleteAllExpiredTokens(NOW);
+        verify(authTokenRepository).deleteAllExpiredTokens(NOW);
     }
 }

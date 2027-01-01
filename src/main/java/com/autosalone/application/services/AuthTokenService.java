@@ -1,18 +1,17 @@
 package com.autosalone.application.services;
 
 import java.security.SecureRandom;
-import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.in.auth_token.ForCreatingPasswordResetToken;
-import com.autosalone.application.ports.in.auth_token.ForCreatingRegistrationTokens;
-import com.autosalone.application.ports.in.auth_token.ForRemovingTokens;
-import com.autosalone.application.ports.in.auth_token.ForValidatingTokens;
+import com.autosalone.application.ports.in.auth_token.ForManagingAuthTokens;
+import com.autosalone.application.ports.out.ForSendingEmails;
 import com.autosalone.application.ports.out.ForStoringAuthTokens;
+import com.autosalone.application.ports.out.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;
@@ -22,14 +21,16 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 @ApplicationScoped
-public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreatingPasswordResetToken,
-        ForValidatingTokens, ForRemovingTokens {
+public class AuthTokenService implements ForManagingAuthTokens {
 
     @Inject
     private ForStoringAuthTokens authTokenRepository;
 
     @Inject
-    private Clock clock;
+    private ForStoringUsers userRepository;
+
+    @Inject
+    private ForSendingEmails emailSender;
 
     private static final int REGISTRATION_TOKEN_EXPIRATION_HOURS = 48;
     private static final int RESET_TOKEN_EXPIRATION_HOURS = 2;
@@ -37,10 +38,10 @@ public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreat
 
     @Override
     @Transactional
-    public AuthToken createRegistrationToken(User user) {
-        Instant now = Instant.now(clock);
+    public void sendRegistrationToken(UUID userId, Instant now) {
+        User user = userRepository.getUserById(userId);
 
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
+        if (user.getEmail() == null) {
             throw new IllegalStateException(
                     "To send a registration invitation to the user, they must have an email address");
         }
@@ -66,17 +67,19 @@ public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreat
         AuthToken token = new AuthToken(tokenString, user, TokenType.REGISTRATION, expiryDate);
         authTokenRepository.save(token);
 
-        return token;
+        emailSender.sendRegistrationInvite(user.getEmail(), token.getToken());
     }
 
     @Override
     @Transactional
-    public AuthToken createPasswordResetToken(User user) {
-        Instant now = Instant.now(clock);
+    public void sendPasswordResetToken(String email, Instant now) {
+        Optional<User> maybeUser = userRepository.findByEmail(email);
 
-        if (user.getEmail() == null || !user.isActive()) {
-            return null;
+        if (maybeUser.isEmpty() || !maybeUser.get().isActive()) {
+            return;
         }
+
+        User user = maybeUser.get();
 
         Optional<AuthToken> maybeExistingToken = authTokenRepository.findByUserAndType(user, TokenType.PASSWORD_RESET);
         if (maybeExistingToken.isPresent()) {
@@ -85,7 +88,7 @@ public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreat
             Instant cooldownEnd = existingToken.getCreatedAt().plus(COOLDOWN_MINUTES, ChronoUnit.MINUTES);
 
             if (now.isBefore(cooldownEnd)) {
-                return null;
+                return;
             }
 
             authTokenRepository.delete(existingToken);
@@ -96,13 +99,12 @@ public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreat
 
         AuthToken token = new AuthToken(tokenString, user, TokenType.PASSWORD_RESET, expiryDate);
         authTokenRepository.save(token);
-        return token;
+
+        emailSender.sendPasswordReset(user.getEmail(), token.getToken());
     }
 
     @Override
-    public AuthToken validateToken(String tokenString, TokenType expectedType) {
-        Instant now = Instant.now(clock);
-
+    public AuthToken validateToken(String tokenString, TokenType expectedType, Instant now) {
         AuthToken token = authTokenRepository.findByToken(tokenString)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid or non-existent token"));
 
@@ -125,8 +127,7 @@ public class AuthTokenService implements ForCreatingRegistrationTokens, ForCreat
 
     @Override
     @Transactional
-    public int deleteExpiredAuthTokens() {
-        Instant now = Instant.now(clock);
+    public int deleteExpiredAuthTokens(Instant now) {
         return authTokenRepository.deleteAllExpiredTokens(now);
     }
 

@@ -50,7 +50,7 @@ class DeadlineControllerTest {
     private ForGettingDeadlines deadlineQueries;
 
     @Mock
-    private ForManagingDeadlines deadlineManagement;
+    private ForManagingDeadlines deadlineManager;
 
     @Mock
     private ForGettingVehicles vehicleQueries;
@@ -80,36 +80,35 @@ class DeadlineControllerTest {
     void getUrgentDeadlines_WithDate_Returns200AndList() {
         LocalDate upToDate = TODAY.plusDays(15);
         String upToDateString = upToDate.toString();
-        when(deadlineQueries.getUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
+        when(deadlineQueries.getUrgentDeadlines(upToDate, TODAY)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(upToDateString);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineQueries).getUrgentDeadlines(upToDate);
+        verify(deadlineQueries).getUrgentDeadlines(upToDate, TODAY);
     }
 
     @Test
     void getUrgentDeadlines_WithNullDate_Returns200AndList() {
-        when(deadlineQueries.getUrgentDeadlines(null)).thenReturn(List.of(mockDeadline));
+        when(deadlineQueries.getUrgentDeadlines(null, TODAY)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(null);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineQueries).getUrgentDeadlines(null);
+        verify(deadlineQueries).getUrgentDeadlines(null, TODAY);
     }
 
     @Test
     void updateDeadline_Returns200AndUpdatedDeadline() {
-        when(deadlineManagement.updateDeadline(deadlineId, deadlineRequest.toDeadlineInput()))
-                .thenReturn(mockDeadline);
+        when(deadlineManager.updateDeadline(deadlineId, deadlineRequest.toDeadlineInput())).thenReturn(mockDeadline);
 
         Response response = deadlineController.updateDeadline(deadlineId, deadlineRequest);
 
         assertEquals(200, response.getStatus());
         assertNotNull(response.getEntity());
-        verify(deadlineManagement).updateDeadline(deadlineId, deadlineRequest.toDeadlineInput());
+        verify(deadlineManager).updateDeadline(deadlineId, deadlineRequest.toDeadlineInput());
     }
 
     @Test
@@ -117,13 +116,13 @@ class DeadlineControllerTest {
         Vehicle mockVehicle = asOwnerSetUp();
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.AVAILABLE);
 
-        when(deadlineManagement.completeDeadline(deadlineId, completionRequest.completionDate(),
+        when(deadlineManager.completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes())).thenReturn(new DeadlineCompletionResult(mockDeadline, null));
 
         Response response = deadlineController.completeDeadline(deadlineId, completionRequest);
 
         assertEquals(200, response.getStatus());
-        verify(deadlineManagement).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManager).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -135,7 +134,7 @@ class DeadlineControllerTest {
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManager, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -147,7 +146,7 @@ class DeadlineControllerTest {
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManager, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -158,13 +157,13 @@ class DeadlineControllerTest {
         asCustomerSetUp(vehicleId, customerId);
         when(vehicleQueries.isVehicleSoldToCustomer(vehicleId, customerId)).thenReturn(true);
 
-        when(deadlineManagement.completeDeadline(deadlineId, completionRequest.completionDate(),
+        when(deadlineManager.completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes())).thenReturn(new DeadlineCompletionResult(mockDeadline, null));
 
         Response response = deadlineController.completeDeadline(deadlineId, completionRequest);
 
         assertEquals(200, response.getStatus());
-        verify(deadlineManagement).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManager).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -178,7 +177,7 @@ class DeadlineControllerTest {
         assertThrows(ForbiddenException.class,
                 () -> deadlineController.completeDeadline(deadlineId, completionRequest));
 
-        verify(deadlineManagement, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
+        verify(deadlineManager, never()).completeDeadline(deadlineId, completionRequest.completionDate(),
                 completionRequest.notes());
     }
 
@@ -187,7 +186,7 @@ class DeadlineControllerTest {
         Response response = deadlineController.deleteDeadline(deadlineId);
 
         assertEquals(204, response.getStatus());
-        verify(deadlineManagement).deleteDeadline(deadlineId);
+        verify(deadlineManager).deleteDeadline(deadlineId);
     }
 
     private Vehicle asOwnerSetUp() {

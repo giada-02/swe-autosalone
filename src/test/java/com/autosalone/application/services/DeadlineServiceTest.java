@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Period;
 import java.util.List;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
@@ -24,17 +22,12 @@ import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
 import com.autosalone.application.ports.out.ForStoringDeadlines;
 import com.autosalone.application.ports.out.ForStoringOwners;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Deadline;
 
 @ExtendWith(MockitoExtension.class)
 class DeadlineServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
-
-    @Spy
-    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
-            ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForStoringDeadlines deadlineRepository;
@@ -107,7 +100,7 @@ class DeadlineServiceTest {
         LocalDate upToDate = TODAY.plusDays(7);
         when(deadlineRepository.findUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
 
-        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(upToDate);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(upToDate, TODAY);
 
         assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(upToDate);
@@ -117,7 +110,7 @@ class DeadlineServiceTest {
     void getUrgentDeadlines_WithNullDate_UsesDefaultTo30Days_Success() {
         when(deadlineRepository.findUrgentDeadlines(TODAY.plusDays(30))).thenReturn(List.of(mockDeadline));
 
-        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(null);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(null, TODAY);
 
         assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(TODAY.plusDays(30));

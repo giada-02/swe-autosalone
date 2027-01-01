@@ -18,4 +18,8 @@ public interface ForStoringAuthTokens {
     public void delete(AuthToken token);
 
     public int deleteAllExpiredTokens(Instant now);
+
+    public default boolean hasValidToken(User user, TokenType type, Instant now) {
+        return findByUserAndType(user, type).map(token -> !token.isExpired(now)).orElse(false);
+    }
 }
