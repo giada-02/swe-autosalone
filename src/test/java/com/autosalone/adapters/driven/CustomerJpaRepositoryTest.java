@@ -71,15 +71,7 @@ public class CustomerJpaRepositoryTest {
     @Test
     public void getCustomerById_Success() {
         em.getTransaction().begin();
-        Customer customer = new Customer.CustomerBuilder()
-                .setFirstName("Mario")
-                .setLastName("Rossi")
-                .setEmail("mario@example.com")
-                .setPhoneNumber("123456789")
-                .setResidenceCity("Firenze")
-                .build();
-
-        repository.save(customer);
+        Customer customer = saveCustomer("Mario", "Rossi", "mario@example.com", "111111");
         em.getTransaction().commit();
         em.clear();
 
@@ -95,36 +87,11 @@ public class CustomerJpaRepositoryTest {
     @Test
     public void findCustomers_WithDynamicFilters_ReturnsCorrectResults() {
         em.getTransaction().begin();
-
-        Customer c1 = new Customer.CustomerBuilder()
-                .setFirstName("Mario")
-                .setLastName("Rossi")
-                .setEmail("mario@example.com")
-                .setPhoneNumber("111222")
-                .setResidenceCity("Arezzo")
-                .build();
-        c1.activate();
-        repository.save(c1);
-
-        Customer c2 = new Customer.CustomerBuilder()
-                .setFirstName("Giulia")
-                .setLastName("Rossi")
-                .setEmail("giulia.r@example.com")
-                .setPhoneNumber("333444")
-                .setResidenceCity("Pisa")
-                .build();
-        repository.save(c2);
-
-        Customer c3 = new Customer.CustomerBuilder()
-                .setFirstName("Luigi")
-                .setLastName("Verdi")
-                .setEmail("luigi@example.com")
-                .setPhoneNumber("555666")
-                .setResidenceCity("Firenze")
-                .build();
-        c3.activate();
-        repository.save(c3);
-
+        Customer customer1 = saveCustomer("Mario", "Rossi", "mario@example.com", "111222");
+        customer1.activate();
+        Customer customer2 = saveCustomer("Luigi", "Verdi", "luigi@example.com", "555666");
+        customer2.activate();
+        saveCustomer("Giulia", "Rossi", "giulia.r@example.com", "333444");
         em.getTransaction().commit();
         em.clear();
 
@@ -145,14 +112,7 @@ public class CustomerJpaRepositoryTest {
     @Test
     public void saveCustomer_UpdateMerge_Success() {
         em.getTransaction().begin();
-        Customer customer = new Customer.CustomerBuilder()
-                .setFirstName("Luca")
-                .setLastName("Gialli")
-                .setEmail("luca@example.com")
-                .setPhoneNumber("123123")
-                .setResidenceCity("Roma")
-                .build();
-        repository.save(customer);
+        Customer customer = saveCustomer("Luca", "Gialli", "luca@example.com", "222222");
         em.getTransaction().commit();
 
         UUID customerId = customer.getId();
@@ -169,5 +129,62 @@ public class CustomerJpaRepositoryTest {
 
         Customer updatedCustomer = repository.findById(customerId).get();
         assertEquals("999999", updatedCustomer.getPhoneNumber(), "Phone number should be updated");
+    }
+
+    @Test
+    public void findCustomers_KeywordWithPercent_MatchesLiteralPercentOnly() {
+        em.getTransaction().begin();
+        saveCustomer("Mario", "Offerta 50%", "percent@example.com", "111111");
+        saveCustomer("Luigi", "Offerta 500", "plain@example.com", "222222");
+        em.getTransaction().commit();
+        em.clear();
+
+        // without escaping, "%50%%" would also match "Offerta 500"
+        List<Customer> found = repository.findCustomers("50%", null);
+
+        assertEquals(1, found.size(), "'%' must be searched as a literal character");
+        assertEquals("Offerta 50%", found.get(0).getLastName());
+    }
+
+    @Test
+    public void findCustomers_KeywordWithUnderscore_MatchesLiteralUnderscoreOnly() {
+        em.getTransaction().begin();
+        saveCustomer("Mario", "Rossi", "mario_rossi@example.com", "111111");
+        saveCustomer("Luigi", "Verdi", "marioxrossi@example.com", "222222");
+        em.getTransaction().commit();
+        em.clear();
+
+        // without escaping, "_" would match any single character, so also "oxr"
+        List<Customer> found = repository.findCustomers("o_r", null);
+
+        assertEquals(1, found.size(), "'_' must be searched as a literal character");
+        assertEquals("mario_rossi@example.com", found.get(0).getEmail());
+    }
+
+    @Test
+    public void findCustomers_KeywordWithBackslash_MatchesLiteralBackslashOnly() {
+        em.getTransaction().begin();
+        saveCustomer("Mario", "Rossi\\Bianchi", "backslash@example.com", "111111");
+        saveCustomer("Luigi", "RossiBianchi", "plain@example.com", "222222");
+        em.getTransaction().commit();
+        em.clear();
+
+        // without escaping, "i\B" would be "iB" and match the wrong customer
+        List<Customer> found = repository.findCustomers("i\\B", null);
+
+        assertEquals(1, found.size(), "'\\' must be searched as a literal character");
+        assertEquals("Rossi\\Bianchi", found.get(0).getLastName());
+    }
+
+    private Customer saveCustomer(String firstName, String lastName, String email, String phoneNumber) {
+        Customer customer = new Customer.CustomerBuilder()
+                .setFirstName(firstName)
+                .setLastName(lastName)
+                .setEmail(email)
+                .setPhoneNumber(phoneNumber)
+                .setResidenceCity("Firenze")
+                .build();
+        repository.save(customer);
+        return customer;
     }
 }
