@@ -1,4 +1,4 @@
-package com.autosalone.exceptions.mappers;
+package com.autosalone.adapters.driving.mappers;
 
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.MediaType;

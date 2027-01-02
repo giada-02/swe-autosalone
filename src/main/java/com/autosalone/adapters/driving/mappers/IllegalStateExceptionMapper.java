@@ -1,4 +1,4 @@
-package com.autosalone.exceptions.mappers;
+package com.autosalone.adapters.driving.mappers;
 
 import com.autosalone.adapters.driving.dtos.errors.ApiErrorResponse;
 

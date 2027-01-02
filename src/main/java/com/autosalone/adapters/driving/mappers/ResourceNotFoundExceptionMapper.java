@@ -1,19 +1,18 @@
-package com.autosalone.exceptions.mappers;
+package com.autosalone.adapters.driving.mappers;
 
 import com.autosalone.adapters.driving.dtos.errors.ApiErrorResponse;
+import com.autosalone.application.exceptions.ResourceNotFoundException;
 
-import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
 @Provider
-public class NotFoundExceptionMapper implements ExceptionMapper<NotFoundException> {
+public class ResourceNotFoundExceptionMapper implements ExceptionMapper<ResourceNotFoundException> {
     @Override
-    public Response toResponse(NotFoundException exception) {
-        ApiErrorResponse error = new ApiErrorResponse(404,
-                "The requested resource was not found or the ID format is invalid");
+    public Response toResponse(ResourceNotFoundException exception) {
+        ApiErrorResponse error = new ApiErrorResponse(404, exception.getMessage());
         return Response.status(Response.Status.NOT_FOUND)
                 .entity(error)
                 .type(MediaType.APPLICATION_JSON)
