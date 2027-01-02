@@ -1,2 +1,2 @@
 resourcePackages:
-  - "com.autosalone.adapters.driving"
+  - "com.autosalone.adapters.driving.web.controller"
