@@ -13,7 +13,7 @@ import jakarta.inject.Inject;
 public class ClockTimeProvider implements ForGettingCurrentTime {
 
     @Inject
-    Clock clock;
+    private Clock clock;
 
     @Override
     public LocalDate today() {
