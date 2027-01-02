@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driving.web.controller;
+package com.autosalone.adapters.driving.web.controllers;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

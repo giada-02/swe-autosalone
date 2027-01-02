@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driving.web.controller;
+package com.autosalone.adapters.driving.web.controllers;
 
 import java.net.URI;
 import java.time.Clock;

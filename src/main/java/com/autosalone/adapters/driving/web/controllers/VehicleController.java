@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driving.web.controller;
+package com.autosalone.adapters.driving.web.controllers;
 
 import java.math.BigDecimal;
 import java.net.URI;
