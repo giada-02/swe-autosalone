@@ -15,7 +15,6 @@ import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;
 import com.autosalone.domain.models.catalog.PurchasableItem;
-import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -37,9 +36,8 @@ public class CatalogService implements ForGettingCatalogItems, ForManagingCatalo
     @Override
     public List<PurchasableItem> getPurchasableItems(String keyword, Boolean isArchived,
             CatalogItemType itemType) {
-        String sanitizedKeyword = Utils.sanitizeLikeKeyword(keyword);
         Class<? extends PurchasableItem> entityClass = itemType != null ? itemType.getEntityClass() : null;
-        return catalogRepository.findPurchasableItems(sanitizedKeyword, isArchived, entityClass);
+        return catalogRepository.findPurchasableItems(keyword, isArchived, entityClass);
     }
 
     // write

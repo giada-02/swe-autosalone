@@ -41,10 +41,11 @@ public class VehicleJpaRepository implements ForStoringVehicles {
         StringBuilder jpql = new StringBuilder("SELECT v FROM Vehicle v WHERE 1=1");
         Map<String, Object> parameters = new HashMap<>();
 
-        if (keyword != null) {
-            jpql.append(
-                    " AND (LOWER(v.brand) LIKE LOWER(:keyword) OR LOWER(v.model) LIKE LOWER(:keyword) OR LOWER(v.licensePlate) LIKE LOWER(:keyword))");
-            parameters.put("keyword", "%" + keyword + "%");
+        String pattern = KeywordSearch.pattern(keyword);
+        if (pattern != null) {
+            jpql.append(" AND ").append(KeywordSearch.matchesAnyField("keyword",
+                    "v.brand", "v.model", "v.licensePlate"));
+            parameters.put("keyword", pattern);
         }
 
         if (brand != null && !brand.isBlank()) {

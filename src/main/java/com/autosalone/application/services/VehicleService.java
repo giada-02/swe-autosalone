@@ -26,7 +26,6 @@ import com.autosalone.domain.models.Quotation;
 import com.autosalone.domain.models.Transaction;
 import com.autosalone.domain.models.TransactionFactory;
 import com.autosalone.domain.models.Vehicle;
-import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -63,9 +62,7 @@ public class VehicleService implements ForGettingVehicles, ForManagingVehicles, 
     @Override
     public List<Vehicle> getVehiclesForOwner(String keyword, String brand, VehicleCondition condition,
             BigDecimal maxPrice, Boolean isInShowroom, List<VehicleStatus> statusList) {
-
-        String sanitizedKeyword = Utils.sanitizeLikeKeyword(keyword);
-        return vehicleRepository.findVehicles(sanitizedKeyword, brand, condition, maxPrice, isInShowroom, statusList);
+        return vehicleRepository.findVehicles(keyword, brand, condition, maxPrice, isInShowroom, statusList);
     }
 
     @Override

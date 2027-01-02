@@ -31,10 +31,11 @@ public class CustomerJpaRepository implements ForStoringCustomers {
         StringBuilder jpql = new StringBuilder("SELECT c FROM Customer c WHERE 1=1");
         Map<String, Object> parameters = new HashMap<>();
 
-        if (keyword != null) {
-            jpql.append(
-                    " AND (LOWER(c.firstName) LIKE LOWER(:keyword) OR LOWER(c.lastName) LIKE LOWER(:keyword) OR LOWER(c.phoneNumber) LIKE LOWER(:keyword) OR LOWER(c.email) LIKE LOWER(:keyword))");
-            parameters.put("keyword", "%" + keyword + "%");
+        String pattern = KeywordSearch.pattern(keyword);
+        if (pattern != null) {
+            jpql.append(" AND ").append(KeywordSearch.matchesAnyField("keyword",
+                    "c.firstName", "c.lastName", "c.phoneNumber", "c.email"));
+            parameters.put("keyword", pattern);
         }
 
         if (isActive != null) {

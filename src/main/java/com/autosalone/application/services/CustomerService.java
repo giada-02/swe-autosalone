@@ -14,7 +14,6 @@ import com.autosalone.application.ports.driving.customer.ForGettingCustomers;
 import com.autosalone.application.ports.driving.customer.ForManagingCustomers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Customer;
-import com.autosalone.utils.Utils;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -46,8 +45,7 @@ public class CustomerService implements ForGettingCustomers, ForManagingCustomer
 
     @Override
     public List<Customer> getCustomers(String keyword, Boolean isActive) {
-        String sanitizedKeyword = Utils.sanitizeLikeKeyword(keyword);
-        return customerRepository.findCustomers(sanitizedKeyword, isActive);
+        return customerRepository.findCustomers(keyword, isActive);
     }
 
     // write

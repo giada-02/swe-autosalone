@@ -32,9 +32,10 @@ public class CatalogJpaRepository implements ForStoringCatalogItems {
         StringBuilder jpql = new StringBuilder("SELECT p FROM PurchasableItem p WHERE 1=1");
         Map<String, Object> parameters = new HashMap<>();
 
-        if (keyword != null) {
-            jpql.append(" AND LOWER(p.name) LIKE LOWER(:keyword)");
-            parameters.put("keyword", "%" + keyword + "%");
+        String pattern = KeywordSearch.pattern(keyword);
+        if (pattern != null) {
+            jpql.append(" AND ").append(KeywordSearch.matchesAnyField("keyword", "p.name"));
+            parameters.put("keyword", pattern);
         }
 
         if (isArchived != null) {
