@@ -17,7 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.driving.dtos.requests.OwnerRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.OwnerRequest;
 import com.autosalone.application.outputs.UserOutput;
 import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;

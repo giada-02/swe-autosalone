@@ -17,7 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.driving.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.DeadlineRequest;
 import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
 import com.autosalone.application.ports.driven.ForGettingCurrentTime;

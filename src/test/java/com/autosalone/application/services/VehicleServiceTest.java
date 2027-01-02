@@ -20,10 +20,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.driving.dtos.requests.DeadlineRequest;
-import com.autosalone.adapters.driving.dtos.requests.PurchaseTransactionRequest;
-import com.autosalone.adapters.driving.dtos.requests.VehicleCreateRequest;
-import com.autosalone.adapters.driving.dtos.requests.VehicleUpdateRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.PurchaseTransactionRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.VehicleCreateRequest;
+import com.autosalone.adapters.driving.web.dtos.requests.VehicleUpdateRequest;
 import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringDeadlines;
