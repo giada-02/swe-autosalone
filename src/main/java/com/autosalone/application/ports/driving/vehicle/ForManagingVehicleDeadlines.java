@@ -8,7 +8,7 @@ import com.autosalone.domain.models.Deadline;
 
 public interface ForManagingVehicleDeadlines {
 
-    public Deadline generateStandardInspection(UUID vehicleId, LocalDate lastInspection, LocalDate today);
+    public Deadline generateStandardInspection(UUID vehicleId, LocalDate lastInspection);
 
     public Deadline addDeadline(UUID vehicleId, DeadlineInput input);
 }

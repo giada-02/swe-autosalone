@@ -1,8 +1,5 @@
 package com.autosalone.adapters.driving.schedulers;
 
-import java.time.Clock;
-import java.time.Instant;
-
 import com.autosalone.application.ports.driving.auth_token.ForManagingAuthTokens;
 import com.autosalone.config.ClockProducer;
 
@@ -18,9 +15,6 @@ import jakarta.inject.Inject;
 public class AuthTokenExpirationScheduler {
 
     @Inject
-    private Clock clock;
-
-    @Inject
     private ForManagingAuthTokens authTokenService;
 
     // Esecuzione: ogni Domenica alle 03:00:00, ora italiana.
@@ -30,8 +24,7 @@ public class AuthTokenExpirationScheduler {
         try {
             System.out.println("[AuthTokenCleanupJob] Started: removing expired tokens");
 
-            Instant now = Instant.now(clock);
-            int deletedTokens = authTokenService.deleteExpiredAuthTokens(now);
+            int deletedTokens = authTokenService.deleteExpiredAuthTokens();
 
             System.out.println("[AuthTokenCleanupJob] Completed: " + deletedTokens + " expired tokens removed");
         } catch (ContextNotActiveException e) {

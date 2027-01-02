@@ -5,8 +5,6 @@ import static org.mockito.Mockito.*;
 
 import java.net.URI;
 import java.security.Principal;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.CustomerRequest;
@@ -25,7 +22,6 @@ import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.outputs.UserOutput;
 import com.autosalone.application.ports.driving.customer.ForGettingCustomers;
 import com.autosalone.application.ports.driving.customer.ForManagingCustomers;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Customer;
 
 import jakarta.ws.rs.core.Response;
@@ -33,11 +29,6 @@ import jakarta.ws.rs.core.SecurityContext;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerControllerTest {
-
-    private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
-
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForGettingCustomers customerQueries;
@@ -87,7 +78,7 @@ class CustomerControllerTest {
         when(principal.getName()).thenReturn(UUID.randomUUID().toString());
         when(securityContext.isUserInRole("CUSTOMER")).thenReturn(false);
 
-        when(customerQueries.getCustomerById(customerId, NOW)).thenReturn(mockCustomerOutput);
+        when(customerQueries.getCustomerById(customerId)).thenReturn(mockCustomerOutput);
 
         Response response = customerController.getCustomerById(customerId);
 
@@ -104,7 +95,7 @@ class CustomerControllerTest {
 
         assertThrows(ForbiddenException.class, () -> customerController.getCustomerById(anotherCustomerId));
 
-        verify(customerQueries, never()).getCustomerById(anotherCustomerId, NOW);
+        verify(customerQueries, never()).getCustomerById(anotherCustomerId);
     }
 
     @Test
@@ -124,12 +115,12 @@ class CustomerControllerTest {
 
     @Test
     void updateCustomer_Returns200AndCustomer() {
-        when(customerManager.updateCustomer(customerId, customerRequest.toInput(), NOW)).thenReturn(mockCustomerOutput);
+        when(customerManager.updateCustomer(customerId, customerRequest.toInput())).thenReturn(mockCustomerOutput);
 
         Response response = customerController.updateCustomer(customerId, customerRequest);
 
         assertEquals(200, response.getStatus());
         assertInstanceOf(CustomerResponse.class, response.getEntity());
-        verify(customerManager).updateCustomer(customerId, customerRequest.toInput(), NOW);
+        verify(customerManager).updateCustomer(customerId, customerRequest.toInput());
     }
 }

@@ -1,0 +1,25 @@
+package com.autosalone.adapters.driven;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
+
+import jakarta.inject.Inject;
+
+public class ClockTimeProvider implements ForGettingCurrentTime {
+
+    @Inject
+    Clock clock;
+
+    @Override
+    public LocalDate today() {
+        return LocalDate.now(clock);
+    }
+
+    @Override
+    public Instant now() {
+        return Instant.now(clock);
+    }
+}

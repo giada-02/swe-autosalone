@@ -55,7 +55,7 @@ public class DeadlineController {
     public Response getUrgentDeadlines(@QueryParam("upToDate") String upToDateString) {
         LocalDate today = LocalDate.now(clock);
         LocalDate upToDate = DateParser.parseDate(upToDateString);
-        List<Deadline> deadlines = deadlineQueries.getUrgentDeadlines(upToDate, today);
+        List<Deadline> deadlines = deadlineQueries.getUrgentDeadlines(upToDate);
         return Response.ok(deadlines.stream()
                 .map((deadline) -> DeadlineResponse.fromEntity(deadline, today))
                 .toList()).build(); // 200 OK

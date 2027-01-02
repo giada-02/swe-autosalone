@@ -1,7 +1,6 @@
 package com.autosalone.adapters.driving;
 
 import java.net.URI;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -41,9 +40,6 @@ import jakarta.ws.rs.core.SecurityContext;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ContractController {
-
-    @Inject
-    private Clock clock;
 
     @Inject
     private ForGettingContracts contractQueries;
@@ -119,8 +115,7 @@ public class ContractController {
     @POST
     @RolesAllowed("OWNER")
     public Response addContract(@Valid SalesDocumentCreateRequest request) {
-        LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManager.addContract(request.vehicleId(), request.customerId(), today);
+        Contract contract = contractManager.addContract(request.vehicleId(), request.customerId());
         URI location = URI.create("/contracts/" + contract.getId());
         return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
@@ -129,8 +124,7 @@ public class ContractController {
     @Path("/from-quotation/{quotationId}")
     @RolesAllowed("OWNER")
     public Response createContractFromQuotation(@PathParam("quotationId") UUID quotationId) {
-        LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManager.createContractFromQuotation(quotationId, today);
+        Contract contract = contractManager.createContractFromQuotation(quotationId);
         URI location = URI.create("/contracts/" + contract.getId());
         return Response.created(location).entity(ContractResponse.fromEntity(contract)).build(); // 201 Created
     }
@@ -147,9 +141,7 @@ public class ContractController {
     @Path("/{id}/confirm")
     @RolesAllowed("OWNER")
     public Response confirmContract(@PathParam("id") UUID id, @Valid ContractConfirmRequest request) {
-        LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManager.confirmContract(id, request.depositAmount(),
-                request.depositDate(), today);
+        Contract contract = contractManager.confirmContract(id, request.depositAmount(), request.depositDate());
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -157,8 +149,7 @@ public class ContractController {
     @Path("/{id}/complete")
     @RolesAllowed("OWNER")
     public Response completeContract(@PathParam("id") UUID id) {
-        LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManager.completeContract(id, today);
+        Contract contract = contractManager.completeContract(id);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 
@@ -174,8 +165,7 @@ public class ContractController {
     @Path("/{id}/archive")
     @RolesAllowed("OWNER")
     public Response archiveContract(@PathParam("id") UUID id) {
-        LocalDate today = LocalDate.now(clock);
-        Contract contract = contractManager.archiveContract(id, today);
+        Contract contract = contractManager.archiveContract(id);
         return Response.ok(ContractResponse.fromEntity(contract)).build(); // 200 OK
     }
 

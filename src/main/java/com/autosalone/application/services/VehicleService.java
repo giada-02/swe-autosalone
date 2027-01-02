@@ -8,6 +8,7 @@ import java.util.UUID;
 import com.autosalone.application.inputs.DeadlineInput;
 import com.autosalone.application.inputs.VehicleCreateInput;
 import com.autosalone.application.inputs.VehicleUpdateInput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringDeadlines;
 import com.autosalone.application.ports.driven.ForStoringQuotations;
@@ -33,6 +34,9 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class VehicleService implements ForGettingVehicles, ForManagingVehicles, ForManagingVehicleDeadlines {
+
+    @Inject
+    private ForGettingCurrentTime timeProvider;
 
     @Inject
     private ForStoringVehicles vehicleRepository;
@@ -139,7 +143,8 @@ public class VehicleService implements ForGettingVehicles, ForManagingVehicles, 
 
     @Override
     @Transactional
-    public Vehicle withdrawVehicle(UUID vehicleId, String reason, LocalDate today) {
+    public Vehicle withdrawVehicle(UUID vehicleId, String reason) {
+        LocalDate today = timeProvider.today();
         Vehicle vehicle = getVehicleById(vehicleId);
 
         vehicle.withdraw(reason);
@@ -188,7 +193,8 @@ public class VehicleService implements ForGettingVehicles, ForManagingVehicles, 
 
     @Override
     @Transactional
-    public Deadline generateStandardInspection(UUID vehicleId, LocalDate lastInspection, LocalDate today) {
+    public Deadline generateStandardInspection(UUID vehicleId, LocalDate lastInspection) {
+        LocalDate today = timeProvider.today();
         Vehicle vehicle = getVehicleById(vehicleId);
         Deadline inspectionDeadline = lastInspection != null
                 ? vehicle.generateInspectionFromLastDate(lastInspection)

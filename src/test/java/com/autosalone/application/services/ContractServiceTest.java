@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.ContractUpdateInput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringCatalogItems;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringCustomers;
@@ -40,6 +41,9 @@ import com.autosalone.domain.models.catalog.PurchasableItem;
 class ContractServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringContracts contractRepository;
@@ -108,11 +112,12 @@ class ContractServiceTest {
 
     @Test
     void addContract_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(mockVehicle.getSellingPrice()).thenReturn(BigDecimal.valueOf(10000));
 
-        Contract contract = contractService.addContract(vehicleId, customerId, TODAY);
+        Contract contract = contractService.addContract(vehicleId, customerId);
 
         assertNotNull(contract);
         verify(contractRepository).save(any(Contract.class));
@@ -120,6 +125,7 @@ class ContractServiceTest {
 
     @Test
     void createContractFromQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(mockVehicle.getSellingPrice()).thenReturn(BigDecimal.valueOf(10000));
         Quotation sourceQuotation = new Quotation(mockVehicle, mockCustomer, TODAY);
         sourceQuotation.updateExpiration(TODAY.plusDays(10));
@@ -127,7 +133,7 @@ class ContractServiceTest {
 
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(sourceQuotation);
 
-        Contract contract = contractService.createContractFromQuotation(quotationId, TODAY);
+        Contract contract = contractService.createContractFromQuotation(quotationId);
 
         assertNotNull(contract);
         verify(contractRepository).save(any(Contract.class));
@@ -135,6 +141,7 @@ class ContractServiceTest {
 
     @Test
     void confirmContract_WithConflictsAndQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         Quotation linkedQuotation = mock(Quotation.class);
         Quotation conflictQuotation = mock(Quotation.class);
         Contract conflictContract = mock(Contract.class);
@@ -155,7 +162,7 @@ class ContractServiceTest {
         when(mockCustomer.getFirstName()).thenReturn("Mario");
         when(mockCustomer.getLastName()).thenReturn("Rossi");
 
-        contractService.confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY);
+        contractService.confirmContract(contractId, BigDecimal.TEN, TODAY);
 
         verify(mockContract).confirm(any());
         verify(linkedQuotation).accept(TODAY);
@@ -185,7 +192,7 @@ class ContractServiceTest {
         when(contractRepository.findDraftContractsByVehicle(vehicleId, contractId))
                 .thenReturn(Collections.emptyList());
 
-        contractService.confirmContract(contractId, null, null, TODAY);
+        contractService.confirmContract(contractId, null, null);
 
         verify(mockContract).confirm(null);
         verify(quotationRepository, never()).save(any(Quotation.class));
@@ -194,11 +201,12 @@ class ContractServiceTest {
 
     @Test
     void completeContract_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(contractRepository.getContractById(contractId)).thenReturn(mockContract);
         when(mockContract.getVehicle()).thenReturn(mockVehicle);
         when(mockVehicle.getCondition()).thenReturn(VehicleCondition.NEW);
 
-        contractService.completeContract(contractId, TODAY);
+        contractService.completeContract(contractId);
 
         verify(mockContract).complete();
         verify(mockVehicle).generateStandardInspectionDeadline(TODAY);
@@ -225,10 +233,11 @@ class ContractServiceTest {
 
     @Test
     void archiveContract_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         Contract contract = getContract();
         when(contractRepository.getContractById(contractId)).thenReturn(contract);
 
-        contractService.archiveContract(contractId, TODAY);
+        contractService.archiveContract(contractId);
 
         assertTrue(contract.isArchived());
         verify(contractRepository).save(contract);

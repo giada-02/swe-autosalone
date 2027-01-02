@@ -149,8 +149,7 @@ public class VehicleController {
     @RolesAllowed("OWNER")
     public Response withdrawVehicle(
             @PathParam("id") UUID id, @Valid VehicleWithdrawRequest request) {
-        LocalDate today = LocalDate.now(clock);
-        Vehicle vehicle = vehicleManager.withdrawVehicle(id, request.reason(), today);
+        Vehicle vehicle = vehicleManager.withdrawVehicle(id, request.reason());
         return Response.ok(VehicleResponse.fromEntity(vehicle)).build(); // 200 OK
     }
 
@@ -187,7 +186,7 @@ public class VehicleController {
             @QueryParam("lastInspection") String lastInspectionDateString) {
         LocalDate today = LocalDate.now(clock);
         LocalDate lastInspection = DateParser.parseDate(lastInspectionDateString);
-        Deadline deadline = vehicleDeadlineManager.generateStandardInspection(id, lastInspection, today);
+        Deadline deadline = vehicleDeadlineManager.generateStandardInspection(id, lastInspection);
         URI location = URI.create("/vehicles/" + id + "/deadlines/" + deadline.getId());
         return Response.created(location)
                 .entity(DeadlineResponse.fromEntity(deadline, today))

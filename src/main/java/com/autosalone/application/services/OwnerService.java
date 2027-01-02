@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.autosalone.application.inputs.OwnerInput;
 import com.autosalone.application.outputs.UserOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringOwners;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -22,6 +23,9 @@ import jakarta.transaction.Transactional;
 public class OwnerService implements ForGettingOwners, ForManagingOwners {
 
     @Inject
+    private ForGettingCurrentTime timeProvider;
+
+    @Inject
     private ForStoringOwners ownerRepository;
 
     @Inject
@@ -33,7 +37,8 @@ public class OwnerService implements ForGettingOwners, ForManagingOwners {
     // read
 
     @Override
-    public UserOutput<Owner> getOwnerById(UUID id, Instant now) {
+    public UserOutput<Owner> getOwnerById(UUID id) {
+        Instant now = timeProvider.now();
         Owner owner = ownerRepository.getOwnerById(id);
         return new UserOutput<>(owner, authTokenRepository.hasValidToken(owner, TokenType.REGISTRATION, now));
     }
@@ -66,7 +71,8 @@ public class OwnerService implements ForGettingOwners, ForManagingOwners {
 
     @Override
     @Transactional
-    public UserOutput<Owner> updateOwner(UUID id, OwnerInput input, Instant now) {
+    public UserOutput<Owner> updateOwner(UUID id, OwnerInput input) {
+        Instant now = timeProvider.now();
         Owner owner = ownerRepository.getOwnerById(id);
 
         if (input.email() == null && (owner.isActive() || owner.getPassword() != null)) {

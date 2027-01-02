@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.adapters.driving.dtos.requests.DeadlineRequest;
 import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringDeadlines;
 import com.autosalone.application.ports.driven.ForStoringOwners;
 import com.autosalone.domain.models.Deadline;
@@ -28,6 +29,9 @@ import com.autosalone.domain.models.Deadline;
 class DeadlineServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringDeadlines deadlineRepository;
@@ -97,10 +101,11 @@ class DeadlineServiceTest {
 
     @Test
     void getUrgentDeadlines_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         LocalDate upToDate = TODAY.plusDays(7);
         when(deadlineRepository.findUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
 
-        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(upToDate, TODAY);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(upToDate);
 
         assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(upToDate);
@@ -108,9 +113,10 @@ class DeadlineServiceTest {
 
     @Test
     void getUrgentDeadlines_WithNullDate_UsesDefaultTo30Days_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(deadlineRepository.findUrgentDeadlines(TODAY.plusDays(30))).thenReturn(List.of(mockDeadline));
 
-        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(null, TODAY);
+        List<Deadline> deadlines = deadlineService.getUrgentDeadlines(null);
 
         assertEquals(1, deadlines.size());
         verify(deadlineRepository).findUrgentDeadlines(TODAY.plusDays(30));

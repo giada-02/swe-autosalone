@@ -24,6 +24,7 @@ import com.autosalone.adapters.driving.dtos.requests.DeadlineRequest;
 import com.autosalone.adapters.driving.dtos.requests.PurchaseTransactionRequest;
 import com.autosalone.adapters.driving.dtos.requests.VehicleCreateRequest;
 import com.autosalone.adapters.driving.dtos.requests.VehicleUpdateRequest;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringDeadlines;
 import com.autosalone.application.ports.driven.ForStoringQuotations;
@@ -42,6 +43,9 @@ import com.autosalone.domain.models.Vehicle;
 class VehicleServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringVehicles vehicleRepository;
@@ -225,6 +229,7 @@ class VehicleServiceTest {
 
     @Test
     void withdrawVehicle_Success_VoidsQuotationsCancelsContractsAndRemovesDeadlines() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Quotation mockQuotation = mock(Quotation.class);
@@ -244,7 +249,7 @@ class VehicleServiceTest {
         when(deadlineRepository.findPendingByVehicleId(vehicleId))
                 .thenReturn(List.of(mockPendingDeadline));
 
-        vehicleService.withdrawVehicle(vehicleId, "Danno irreparabile", TODAY);
+        vehicleService.withdrawVehicle(vehicleId, "Danno irreparabile");
 
         verify(mockVehicle).withdraw("Danno irreparabile");
         verify(vehicleRepository).save(mockVehicle);
@@ -279,12 +284,13 @@ class VehicleServiceTest {
 
     @Test
     void generateStandardInspection_FromRegistration() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Deadline mockDeadline = mock(Deadline.class);
         when(mockVehicle.generateStandardInspectionDeadline(TODAY)).thenReturn(mockDeadline);
 
-        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, null, TODAY);
+        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, null);
 
         assertNotNull(deadline);
         verify(mockVehicle).generateStandardInspectionDeadline(TODAY);
@@ -293,13 +299,14 @@ class VehicleServiceTest {
 
     @Test
     void generateStandardInspection_FromLastInspection() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
 
         Deadline mockDeadline = mock(Deadline.class);
         LocalDate lastDate = TODAY.minusYears(2);
         when(mockVehicle.generateInspectionFromLastDate(lastDate)).thenReturn(mockDeadline);
 
-        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, lastDate, TODAY);
+        Deadline deadline = vehicleService.generateStandardInspection(vehicleId, lastDate);
 
         assertNotNull(deadline);
         verify(mockVehicle).generateInspectionFromLastDate(lastDate);

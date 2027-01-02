@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.CustomerRequest;
 import com.autosalone.application.outputs.UserOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringCustomers;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -29,6 +30,9 @@ import com.autosalone.domain.models.Customer;
 class CustomerServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringCustomers customerRepository;
@@ -66,9 +70,10 @@ class CustomerServiceTest {
 
     @Test
     void getCustomerById_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(authTokenRepository.hasValidToken(mockCustomer, TokenType.REGISTRATION, NOW)).thenReturn(true);
-        UserOutput<Customer> output = customerService.getCustomerById(customerId, NOW);
+        UserOutput<Customer> output = customerService.getCustomerById(customerId);
         assertNotNull(output);
         assertEquals(mockCustomer, output.user());
         assertEquals(true, output.hasActiveInvitation());
@@ -79,7 +84,7 @@ class CustomerServiceTest {
         when(customerRepository.findCustomers("Mario", true)).thenReturn(List.of(mockCustomer));
         when(mockCustomer.getId()).thenReturn(customerId);
 
-        List<Customer> customers = customerService.getCustomers(" Mario", true);
+        List<Customer> customers = customerService.getCustomers("Mario", true);
 
         assertEquals(1, customers.size());
         assertEquals(customerId, customers.get(0).getId());
@@ -112,10 +117,11 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_Success_SameEmail() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(mockCustomer.hasSameEmail(customerRequest.email())).thenReturn(true);
 
-        assertDoesNotThrow(() -> customerService.updateCustomer(customerId, customerRequest.toInput(), NOW));
+        assertDoesNotThrow(() -> customerService.updateCustomer(customerId, customerRequest.toInput()));
 
         verify(userRepository, never()).findByEmail(anyString());
         verify(mockCustomer).setFirstName("Mario");
@@ -125,10 +131,11 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_Success_DifferentEmail() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(userRepository.findByEmail(customerRequest.email())).thenReturn(Optional.empty());
 
-        assertDoesNotThrow(() -> customerService.updateCustomer(customerId, customerRequest.toInput(), NOW));
+        assertDoesNotThrow(() -> customerService.updateCustomer(customerId, customerRequest.toInput()));
 
         verify(userRepository).findByEmail(customerRequest.email());
         verify(mockCustomer).setEmail(customerRequest.email());
@@ -137,6 +144,7 @@ class CustomerServiceTest {
 
     @Test
     void updateCustomer_WhenDifferentEmailAlreadyInUse_ThrowsException() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(mockCustomer.hasSameEmail(customerRequest.email())).thenReturn(false);
 
@@ -144,13 +152,14 @@ class CustomerServiceTest {
         when(userRepository.findByEmail(customerRequest.email())).thenReturn(Optional.of(anotherCustomer));
 
         assertThrows(IllegalStateException.class, () -> {
-            customerService.updateCustomer(customerId, customerRequest.toInput(), NOW);
+            customerService.updateCustomer(customerId, customerRequest.toInput());
         });
         verify(customerRepository, never()).save(any());
     }
 
     @Test
     void updateCustomer_WhenNullEmailForActiveCustomer_ThrowsException() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
         when(mockCustomer.isActive()).thenReturn(true);
         customerRequest = new CustomerRequest(
@@ -164,7 +173,7 @@ class CustomerServiceTest {
                 null);
 
         assertThrows(IllegalStateException.class, () -> {
-            customerService.updateCustomer(customerId, customerRequest.toInput(), NOW);
+            customerService.updateCustomer(customerId, customerRequest.toInput());
         });
 
         verify(customerRepository, never()).save(any());

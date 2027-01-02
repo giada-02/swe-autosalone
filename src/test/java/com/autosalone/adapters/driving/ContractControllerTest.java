@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.security.Principal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -23,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.CatalogItemIdsRequest;
@@ -40,7 +38,6 @@ import com.autosalone.application.ports.driving.contract.ForGettingContracts;
 import com.autosalone.application.ports.driving.contract.ForManagingContractItems;
 import com.autosalone.application.ports.driving.contract.ForManagingContractTransactions;
 import com.autosalone.application.ports.driving.contract.ForManagingContracts;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.ContractStatus;
 import com.autosalone.domain.models.Contract;
 import com.autosalone.domain.models.Customer;
@@ -53,10 +50,6 @@ import jakarta.ws.rs.core.SecurityContext;
 class ContractControllerTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
-
-    @Spy
-    private Clock clock = Clock.fixed(TODAY.atTime(12, 0).atZone(ClockProducer.TIME_ZONE_ID).toInstant(),
-            ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForGettingContracts contractQueries;
@@ -228,7 +221,7 @@ class ContractControllerTest {
     @Test
     void addContract_Returns201AndLocationHeader() {
         SalesDocumentCreateRequest request = new SalesDocumentCreateRequest(vehicleId, customerId);
-        when(contractManager.addContract(vehicleId, customerId, TODAY)).thenReturn(mockContract);
+        when(contractManager.addContract(vehicleId, customerId)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.addContract(request);
@@ -241,7 +234,7 @@ class ContractControllerTest {
 
     @Test
     void createContractFromQuotation_Returns201AndLocationHeader() {
-        when(contractManager.createContractFromQuotation(quotationId, TODAY)).thenReturn(mockContract);
+        when(contractManager.createContractFromQuotation(quotationId)).thenReturn(mockContract);
         when(mockContract.getId()).thenReturn(contractId);
 
         Response response = contractController.createContractFromQuotation(quotationId);
@@ -267,18 +260,18 @@ class ContractControllerTest {
     @Test
     void confirmContract_Returns200() {
         ContractConfirmRequest request = new ContractConfirmRequest(BigDecimal.TEN, TODAY);
-        when(contractManager.confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY)).thenReturn(mockContract);
+        when(contractManager.confirmContract(contractId, BigDecimal.TEN, TODAY)).thenReturn(mockContract);
         Response response = contractController.confirmContract(contractId, request);
         assertEquals(200, response.getStatus());
-        verify(contractManager).confirmContract(contractId, BigDecimal.TEN, TODAY, TODAY);
+        verify(contractManager).confirmContract(contractId, BigDecimal.TEN, TODAY);
     }
 
     @Test
     void completeContract_Returns200() {
-        when(contractManager.completeContract(contractId, TODAY)).thenReturn(mockContract);
+        when(contractManager.completeContract(contractId)).thenReturn(mockContract);
         Response response = contractController.completeContract(contractId);
         assertEquals(200, response.getStatus());
-        verify(contractManager).completeContract(contractId, TODAY);
+        verify(contractManager).completeContract(contractId);
     }
 
     @Test
@@ -292,10 +285,10 @@ class ContractControllerTest {
 
     @Test
     void archiveContract_Returns200() {
-        when(contractManager.archiveContract(contractId, TODAY)).thenReturn(mockContract);
+        when(contractManager.archiveContract(contractId)).thenReturn(mockContract);
         Response response = contractController.archiveContract(contractId);
         assertEquals(200, response.getStatus());
-        verify(contractManager).archiveContract(contractId, TODAY);
+        verify(contractManager).archiveContract(contractId);
     }
 
     @Test

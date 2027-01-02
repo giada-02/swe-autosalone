@@ -22,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.QuotationUpdateInput;
 import com.autosalone.application.outputs.QuotationCleanupResult;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringCatalogItems;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringCustomers;
@@ -41,6 +42,9 @@ import com.autosalone.domain.enums.VehicleStatus;
 class QuotationServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 9, 15);
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringQuotations quotationRepository;
@@ -93,10 +97,11 @@ class QuotationServiceTest {
 
     @Test
     void getQuotations_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.findQuotations(any(), any(), any(), any(), any(), any(), eq(TODAY)))
                 .thenReturn(List.of(quotation));
 
-        List<Quotation> results = quotationService.getQuotations(null, null, null, null, null, null, TODAY);
+        List<Quotation> results = quotationService.getQuotations(null, null, null, null, null, null);
         assertFalse(results.isEmpty());
         assertEquals(1, results.size());
         verify(quotationRepository).findQuotations(null, null, null, null, null, null, TODAY);
@@ -106,32 +111,35 @@ class QuotationServiceTest {
 
     @Test
     void addQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(vehicleRepository.getVehicleById(vehicleId)).thenReturn(mockVehicle);
         when(customerRepository.getCustomerById(customerId)).thenReturn(mockCustomer);
 
-        Quotation response = quotationService.addQuotation(vehicleId, customerId, TODAY);
+        Quotation response = quotationService.addQuotation(vehicleId, customerId);
         assertNotNull(response);
         verify(quotationRepository).save(any(Quotation.class));
     }
 
     @Test
     void cloneQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getSellingPrice()).thenReturn(new BigDecimal("10000"));
 
-        Quotation response = quotationService.cloneQuotation(quotationId, TODAY);
+        Quotation response = quotationService.cloneQuotation(quotationId);
         assertNotNull(response);
         verify(quotationRepository).save(any(Quotation.class));
     }
 
     @Test
     void issueQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.AVAILABLE);
 
         quotation.updateExpiration(TODAY.plusDays(10));
 
-        quotationService.issueQuotation(quotationId, TODAY);
+        quotationService.issueQuotation(quotationId);
 
         assertEquals(QuotationStatus.ISSUED, quotation.getStatus(TODAY));
         verify(mockVehicle).setStatus(VehicleStatus.QUOTED);
@@ -140,13 +148,14 @@ class QuotationServiceTest {
     }
 
     @Test
-    void issueQuotationForQuotedVehicle_Success() {
+    void issueQuotation_ForQuotedVehicle_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
 
         quotation.updateExpiration(TODAY.plusDays(10));
 
-        quotationService.issueQuotation(quotationId, TODAY);
+        quotationService.issueQuotation(quotationId);
 
         assertEquals(QuotationStatus.ISSUED, quotation.getStatus(TODAY));
         verify(mockVehicle, never()).setStatus(VehicleStatus.QUOTED);
@@ -156,10 +165,11 @@ class QuotationServiceTest {
 
     @Test
     void issueQuotation_WhenExpirationDateMissing_ThrowsException() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
         assertThrows(IllegalStateException.class, () -> {
-            quotationService.issueQuotation(quotationId, TODAY);
+            quotationService.issueQuotation(quotationId);
         });
         verify(quotationRepository, never()).save(any());
         verify(vehicleRepository, never()).save(any());
@@ -167,9 +177,10 @@ class QuotationServiceTest {
 
     @Test
     void archiveQuotation_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.getQuotationById(quotationId)).thenReturn(quotation);
 
-        quotationService.archiveQuotation(quotationId, TODAY);
+        quotationService.archiveQuotation(quotationId);
 
         assertTrue(quotation.isArchived());
         verify(quotationRepository).save(quotation);
@@ -188,6 +199,7 @@ class QuotationServiceTest {
 
     @Test
     void expireOutdatedQuotations_Success() {
+        when(timeProvider.today()).thenReturn(TODAY);
         Quotation expiredMock = mock(Quotation.class);
         Contract draftContractMock = mock(Contract.class);
 
@@ -202,7 +214,7 @@ class QuotationServiceTest {
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
         when(quotationRepository.existsIssuedQuotationForVehicle(vehicleId)).thenReturn(false);
 
-        QuotationCleanupResult response = quotationService.expireOutdatedQuotations(TODAY);
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -220,6 +232,7 @@ class QuotationServiceTest {
 
     @Test
     void expireOutdatedQuotations_WithIssuedQuotation_VehicleStatusRemainsQuoted() {
+        when(timeProvider.today()).thenReturn(TODAY);
         Quotation expiredMock = mock(Quotation.class);
 
         when(expiredMock.getId()).thenReturn(quotationId);
@@ -232,7 +245,7 @@ class QuotationServiceTest {
         when(mockVehicle.getStatus()).thenReturn(VehicleStatus.QUOTED);
         when(quotationRepository.existsIssuedQuotationForVehicle(vehicleId)).thenReturn(true);
 
-        QuotationCleanupResult response = quotationService.expireOutdatedQuotations(TODAY);
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -248,6 +261,7 @@ class QuotationServiceTest {
 
     @Test
     void expireOutdatedQuotations_WhenVehicleNotQuoted_VehicleIsNotFreed() {
+        when(timeProvider.today()).thenReturn(TODAY);
         Quotation expiredMock = mock(Quotation.class);
 
         when(expiredMock.getId()).thenReturn(quotationId);
@@ -257,7 +271,7 @@ class QuotationServiceTest {
         when(quotationRepository.findExpiredQuotations(TODAY)).thenReturn(List.of(expiredMock));
         when(contractRepository.findDraftContractsBySourceQuotation(quotationId)).thenReturn(Collections.emptyList());
 
-        QuotationCleanupResult response = quotationService.expireOutdatedQuotations(TODAY);
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(1, response.expiredQuotations());
@@ -274,9 +288,10 @@ class QuotationServiceTest {
 
     @Test
     void expireOutdatedQuotations_NoExpiredQuotations_DoesNothing() {
+        when(timeProvider.today()).thenReturn(TODAY);
         when(quotationRepository.findExpiredQuotations(TODAY)).thenReturn(Collections.emptyList());
 
-        QuotationCleanupResult response = quotationService.expireOutdatedQuotations(TODAY);
+        QuotationCleanupResult response = quotationService.expireOutdatedQuotations();
 
         assertNotNull(response);
         assertEquals(0, response.expiredQuotations());

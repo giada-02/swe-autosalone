@@ -1,8 +1,6 @@
 package com.autosalone.adapters.driving;
 
 import java.net.URI;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,9 +27,6 @@ import jakarta.ws.rs.core.Response;
 public class OwnerController {
 
     @Inject
-    private Clock clock;
-
-    @Inject
     private ForGettingOwners ownerQueries;
 
     @Inject
@@ -48,8 +43,7 @@ public class OwnerController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response getOwnerById(@PathParam("id") UUID id) {
-        Instant now = Instant.now(clock);
-        UserOutput<Owner> output = ownerQueries.getOwnerById(id, now);
+        UserOutput<Owner> output = ownerQueries.getOwnerById(id);
         return Response.ok(OwnerResponse.fromOutput(output)).build(); // 200 OK
     }
 
@@ -66,8 +60,7 @@ public class OwnerController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateOwner(@PathParam("id") UUID id, @Valid OwnerRequest request) {
-        Instant now = Instant.now(clock);
-        UserOutput<Owner> output = ownerManager.updateOwner(id, request.toInput(), now);
+        UserOutput<Owner> output = ownerManager.updateOwner(id, request.toInput());
         return Response.ok(OwnerResponse.fromOutput(output)).build(); // 200 OK
     }
 }

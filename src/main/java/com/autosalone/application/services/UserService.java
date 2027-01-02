@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForHashingPasswords;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -21,6 +22,9 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class UserService implements ForGettingUsers, ForManagingUsers {
+
+    @Inject
+    private ForGettingCurrentTime timeProvider;
 
     @Inject
     private ForStoringUsers userRepository;
@@ -47,7 +51,8 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     @Transactional
-    public void updatePassword(UUID userId, String rawCurrentPassword, String rawNewPassword, Instant now) {
+    public void updatePassword(UUID userId, String rawCurrentPassword, String rawNewPassword) {
+        Instant now = timeProvider.now();
         User user = userRepository.getUserById(userId);
 
         boolean isCurrentPasswordCorrect = verifyPassword(rawCurrentPassword, user.getPassword());
@@ -64,7 +69,8 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     @Transactional
-    public void deactivateUser(UUID userId, Instant now) {
+    public void deactivateUser(UUID userId) {
+        Instant now = timeProvider.now();
         User user = userRepository.getUserById(userId);
         if (user instanceof Owner && user.isActive() && userRepository.countActiveOwners() <= 1) {
             throw new IllegalStateException("Cannot deactivate the last active owner");
@@ -107,7 +113,8 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     @Transactional
-    public void completeRegistration(String tokenString, String newPassword, Instant now) {
+    public void completeRegistration(String tokenString, String newPassword) {
+        Instant now = timeProvider.now();
         AuthToken token = authTokenRepository.getToken(tokenString);
         token.validateToken(TokenType.REGISTRATION, now);
 
@@ -128,7 +135,8 @@ public class UserService implements ForGettingUsers, ForManagingUsers {
 
     @Override
     @Transactional
-    public void completePasswordReset(String tokenString, String newPassword, Instant now) {
+    public void completePasswordReset(String tokenString, String newPassword) {
+        Instant now = timeProvider.now();
         AuthToken token = authTokenRepository.getToken(tokenString);
         token.validateToken(TokenType.PASSWORD_RESET, now);
 

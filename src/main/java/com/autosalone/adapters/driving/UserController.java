@@ -1,7 +1,5 @@
 package com.autosalone.adapters.driving;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.util.UUID;
 
 import com.autosalone.adapters.driving.dtos.requests.PasswordUpdateRequest;
@@ -29,9 +27,6 @@ import jakarta.ws.rs.core.SecurityContext;
 public class UserController {
 
     @Inject
-    Clock clock;
-
-    @Inject
     private ForManagingUsers userManager;
 
     @Inject
@@ -44,14 +39,13 @@ public class UserController {
     @Path("/{id}/password")
     @RolesAllowed({ "OWNER", "CUSTOMER" })
     public Response updatePassword(@PathParam("id") UUID id, @Valid PasswordUpdateRequest request) {
-        Instant now = Instant.now(clock);
         String loggedInUserId = securityContext.getUserPrincipal().getName();
 
         if (!loggedInUserId.equals(id.toString())) {
             throw new ForbiddenException("You can only update your own password");
         }
 
-        userManager.updatePassword(id, request.currentPassword(), request.newPassword(), now);
+        userManager.updatePassword(id, request.currentPassword(), request.newPassword());
         return Response.noContent().build(); // 204 No Content
     }
 
@@ -59,8 +53,7 @@ public class UserController {
     @Path("/{id}/deactivate")
     @RolesAllowed("OWNER")
     public Response deactivateUser(@PathParam("id") UUID id) {
-        Instant now = Instant.now(clock);
-        userManager.deactivateUser(id, now);
+        userManager.deactivateUser(id);
         return Response.noContent().build(); // 204 No Content
     }
 
@@ -68,8 +61,7 @@ public class UserController {
     @Path("/{id}/invite")
     @RolesAllowed("OWNER")
     public Response sendRegistrationInvite(@PathParam("id") UUID id) {
-        Instant now = Instant.now(clock);
-        authTokenManager.sendRegistrationToken(id, now);
+        authTokenManager.sendRegistrationToken(id);
         return Response.noContent().build(); // 204 No Content
     }
 }

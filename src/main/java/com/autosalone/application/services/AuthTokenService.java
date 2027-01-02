@@ -7,6 +7,7 @@ import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForSendingEmails;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -23,6 +24,9 @@ import jakarta.transaction.Transactional;
 public class AuthTokenService implements ForManagingAuthTokens {
 
     @Inject
+    private ForGettingCurrentTime timeProvider;
+
+    @Inject
     private ForStoringAuthTokens authTokenRepository;
 
     @Inject
@@ -37,7 +41,8 @@ public class AuthTokenService implements ForManagingAuthTokens {
 
     @Override
     @Transactional
-    public void sendRegistrationToken(UUID userId, Instant now) {
+    public void sendRegistrationToken(UUID userId) {
+        Instant now = timeProvider.now();
         User user = userRepository.getUserById(userId);
 
         if (user.getEmail() == null) {
@@ -71,7 +76,8 @@ public class AuthTokenService implements ForManagingAuthTokens {
 
     @Override
     @Transactional
-    public void sendPasswordResetToken(String email, Instant now) {
+    public void sendPasswordResetToken(String email) {
+        Instant now = timeProvider.now();
         Optional<User> maybeUser = userRepository.findByEmail(email);
 
         if (maybeUser.isEmpty() || !maybeUser.get().isActive()) {
@@ -104,7 +110,8 @@ public class AuthTokenService implements ForManagingAuthTokens {
 
     @Override
     @Transactional
-    public int deleteExpiredAuthTokens(Instant now) {
+    public int deleteExpiredAuthTokens() {
+        Instant now = timeProvider.now();
         return authTokenRepository.deleteAllExpiredTokens(now);
     }
 

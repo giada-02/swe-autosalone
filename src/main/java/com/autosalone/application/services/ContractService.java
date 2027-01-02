@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.ContractUpdateInput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringCatalogItems;
 import com.autosalone.application.ports.driven.ForStoringContracts;
 import com.autosalone.application.ports.driven.ForStoringCustomers;
@@ -38,6 +39,9 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class ContractService implements ForGettingContracts, ForManagingContracts,
         ForManagingContractTransactions, ForManagingContractItems {
+
+    @Inject
+    private ForGettingCurrentTime timeProvider;
 
     @Inject
     private ForStoringContracts contractRepository;
@@ -74,7 +78,8 @@ public class ContractService implements ForGettingContracts, ForManagingContract
 
     @Override
     @Transactional
-    public Contract addContract(UUID vehicleId, UUID customerId, LocalDate today) {
+    public Contract addContract(UUID vehicleId, UUID customerId) {
+        LocalDate today = timeProvider.today();
         Vehicle vehicle = vehicleRepository.getVehicleById(vehicleId);
         Customer customer = customerRepository.getCustomerById(customerId);
 
@@ -86,7 +91,8 @@ public class ContractService implements ForGettingContracts, ForManagingContract
 
     @Override
     @Transactional
-    public Contract createContractFromQuotation(UUID quotationId, LocalDate today) {
+    public Contract createContractFromQuotation(UUID quotationId) {
+        LocalDate today = timeProvider.today();
         Quotation quotation = quotationRepository.getQuotationById(quotationId);
 
         List<Contract> existingDrafts = contractRepository.findDraftContractsBySourceQuotation(quotationId);
@@ -102,7 +108,8 @@ public class ContractService implements ForGettingContracts, ForManagingContract
 
     @Override
     @Transactional
-    public Contract confirmContract(UUID contractId, BigDecimal depositAmount, LocalDate depositDate, LocalDate today) {
+    public Contract confirmContract(UUID contractId, BigDecimal depositAmount, LocalDate depositDate) {
+        LocalDate today = timeProvider.today();
         Contract contract = getContractById(contractId);
 
         Transaction deposit = null;
@@ -143,7 +150,8 @@ public class ContractService implements ForGettingContracts, ForManagingContract
 
     @Override
     @Transactional
-    public Contract completeContract(UUID contractId, LocalDate today) {
+    public Contract completeContract(UUID contractId) {
+        LocalDate today = timeProvider.today();
         Contract contract = getContractById(contractId);
 
         contract.complete();
@@ -175,7 +183,8 @@ public class ContractService implements ForGettingContracts, ForManagingContract
 
     @Override
     @Transactional
-    public Contract archiveContract(UUID contractId, LocalDate today) {
+    public Contract archiveContract(UUID contractId) {
+        LocalDate today = timeProvider.today();
         Contract contract = getContractById(contractId);
         contract.archive(today);
         contractRepository.save(contract);

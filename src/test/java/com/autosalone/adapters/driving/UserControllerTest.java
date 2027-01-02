@@ -8,8 +8,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.Principal;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,25 +15,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.PasswordUpdateRequest;
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.ports.driving.auth_token.ForManagingAuthTokens;
 import com.autosalone.application.services.UserService;
-import com.autosalone.config.ClockProducer;
 
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
 
 @ExtendWith(MockitoExtension.class)
 class UserControllerTest {
-
-    private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
-
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private UserService userManager;
@@ -68,7 +59,7 @@ class UserControllerTest {
 
         assertEquals(204, response.getStatus());
         assertNull(response.getEntity()); // no body
-        verify(userManager).updatePassword(userId, "currentPassword", "newPassword", NOW);
+        verify(userManager).updatePassword(userId, "currentPassword", "newPassword");
     }
 
     @Test
@@ -80,7 +71,7 @@ class UserControllerTest {
 
         assertThrows(ForbiddenException.class, () -> userController.updatePassword(anotherCustomerId, request));
 
-        verify(userManager, never()).updatePassword(userId, "currentPassword", "newPassword", NOW);
+        verify(userManager, never()).updatePassword(userId, "currentPassword", "newPassword");
     }
 
     @Test
@@ -89,7 +80,7 @@ class UserControllerTest {
 
         assertEquals(204, response.getStatus());
         assertNull(response.getEntity()); // no body
-        verify(userManager).deactivateUser(userId, NOW);
+        verify(userManager).deactivateUser(userId);
     }
 
     @Test
@@ -98,6 +89,6 @@ class UserControllerTest {
 
         assertEquals(204, response.getStatus());
         assertNull(response.getEntity()); // no body
-        verify(authTokenManager).sendRegistrationToken(userId, NOW);
+        verify(authTokenManager).sendRegistrationToken(userId);
     }
 }

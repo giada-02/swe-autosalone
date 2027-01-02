@@ -4,8 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.net.URI;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.OwnerRequest;
@@ -23,18 +20,12 @@ import com.autosalone.adapters.driving.dtos.responses.OwnerResponse;
 import com.autosalone.application.outputs.UserOutput;
 import com.autosalone.application.ports.driving.owner.ForGettingOwners;
 import com.autosalone.application.ports.driving.owner.ForManagingOwners;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.Owner;
 
 import jakarta.ws.rs.core.Response;
 
 @ExtendWith(MockitoExtension.class)
 class OwnerControllerTest {
-
-    private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
-
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForGettingOwners ownerQueries;
@@ -75,7 +66,7 @@ class OwnerControllerTest {
 
     @Test
     void getOwnerById_Returns200() {
-        when(ownerQueries.getOwnerById(ownerId, NOW)).thenReturn(mockOwnerOutput);
+        when(ownerQueries.getOwnerById(ownerId)).thenReturn(mockOwnerOutput);
 
         Response response = ownerController.getOwnerById(ownerId);
 
@@ -99,12 +90,12 @@ class OwnerControllerTest {
 
     @Test
     void updateOwner_Returns200AndOwner() {
-        when(ownerManager.updateOwner(ownerId, ownerRequest.toInput(), NOW)).thenReturn(mockOwnerOutput);
+        when(ownerManager.updateOwner(ownerId, ownerRequest.toInput())).thenReturn(mockOwnerOutput);
 
         Response response = ownerController.updateOwner(ownerId, ownerRequest);
 
         assertEquals(200, response.getStatus());
         assertInstanceOf(OwnerResponse.class, response.getEntity());
-        verify(ownerManager).updateOwner(ownerId, ownerRequest.toInput(), NOW);
+        verify(ownerManager).updateOwner(ownerId, ownerRequest.toInput());
     }
 }

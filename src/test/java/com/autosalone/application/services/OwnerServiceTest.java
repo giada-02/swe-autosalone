@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -16,15 +15,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.requests.OwnerRequest;
 import com.autosalone.application.outputs.UserOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringOwners;
 import com.autosalone.application.ports.driven.ForStoringUsers;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Owner;
 
@@ -33,8 +31,8 @@ class OwnerServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
 
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringOwners ownerRepository;
@@ -68,9 +66,10 @@ class OwnerServiceTest {
 
     @Test
     void getOwnerById_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(authTokenRepository.hasValidToken(mockOwner, TokenType.REGISTRATION, NOW)).thenReturn(true);
-        UserOutput<Owner> output = ownerService.getOwnerById(ownerId, NOW);
+        UserOutput<Owner> output = ownerService.getOwnerById(ownerId);
         assertNotNull(output);
         assertEquals(mockOwner, output.user());
         assertEquals(true, output.hasActiveInvitation());
@@ -114,10 +113,11 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_Success_SameEmail() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(mockOwner.hasSameEmail(ownerRequest.email())).thenReturn(true);
 
-        assertDoesNotThrow(() -> ownerService.updateOwner(ownerId, ownerRequest.toInput(), NOW));
+        assertDoesNotThrow(() -> ownerService.updateOwner(ownerId, ownerRequest.toInput()));
 
         verify(userRepository, never()).findByEmail(anyString());
 
@@ -128,11 +128,12 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_Success_DifferentEmail() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
 
         when(userRepository.findByEmail(ownerRequest.email())).thenReturn(Optional.empty());
 
-        assertDoesNotThrow(() -> ownerService.updateOwner(ownerId, ownerRequest.toInput(), NOW));
+        assertDoesNotThrow(() -> ownerService.updateOwner(ownerId, ownerRequest.toInput()));
 
         verify(userRepository).findByEmail(ownerRequest.email());
 
@@ -142,6 +143,7 @@ class OwnerServiceTest {
 
     @Test
     void updateOwner_WhenDifferentEmailAlreadyInUse_ThrowsException() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(mockOwner.hasSameEmail(ownerRequest.email())).thenReturn(false);
 
@@ -149,13 +151,14 @@ class OwnerServiceTest {
         when(userRepository.findByEmail(ownerRequest.email())).thenReturn(Optional.of(anotherOwner));
 
         assertThrows(IllegalStateException.class, () -> {
-            ownerService.updateOwner(ownerId, ownerRequest.toInput(), NOW);
+            ownerService.updateOwner(ownerId, ownerRequest.toInput());
         });
         verify(ownerRepository, never()).save(any());
     }
 
     @Test
     void updateOwner_WhenNullEmailForActiveOwner_ThrowsException() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(ownerRepository.getOwnerById(ownerId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(true);
         ownerRequest = new OwnerRequest(
@@ -165,7 +168,7 @@ class OwnerServiceTest {
                 null);
 
         assertThrows(IllegalStateException.class, () -> {
-            ownerService.updateOwner(ownerId, ownerRequest.toInput(), NOW);
+            ownerService.updateOwner(ownerId, ownerRequest.toInput());
         });
 
         verify(ownerRepository, never()).save(any());

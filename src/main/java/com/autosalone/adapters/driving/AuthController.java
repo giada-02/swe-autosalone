@@ -1,7 +1,5 @@
 package com.autosalone.adapters.driving;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.util.Map;
 
 import com.autosalone.adapters.driving.dtos.auth.ForgotPasswordRequest;
@@ -33,9 +31,6 @@ import jakarta.ws.rs.core.Response;
 public class AuthController {
 
     @Inject
-    Clock clock;
-
-    @Inject
     private ForManagingUsers userManager;
 
     @Inject
@@ -57,8 +52,7 @@ public class AuthController {
     @Path("/signup")
     @PermitAll
     public Response signUp(@Valid SignUpRequest request) {
-        Instant now = Instant.now(clock);
-        userManager.completeRegistration(request.token(), request.newPassword(), now);
+        userManager.completeRegistration(request.token(), request.newPassword());
         return Response.noContent().build(); // 204 No Content
     }
 
@@ -66,8 +60,7 @@ public class AuthController {
     @Path("/forgot-password")
     @PermitAll
     public Response forgotPassword(@Valid ForgotPasswordRequest request) {
-        Instant now = Instant.now(clock);
-        authTokenManager.sendPasswordResetToken(request.email(), now);
+        authTokenManager.sendPasswordResetToken(request.email());
         return Response.noContent().build(); // 204 No Content
     }
 
@@ -75,8 +68,7 @@ public class AuthController {
     @Path("/reset-password")
     @PermitAll
     public Response resetPassword(@Valid ResetPasswordRequest request) {
-        Instant now = Instant.now(clock);
-        userManager.completePasswordReset(request.token(), request.newPassword(), now);
+        userManager.completePasswordReset(request.token(), request.newPassword());
         return Response.noContent().build(); // 204 No Content
     }
 
@@ -84,8 +76,7 @@ public class AuthController {
     @Path("/cleanup-tokens")
     @RolesAllowed("OWNER")
     public Response cleanupExpiredTokens() {
-        Instant now = Instant.now(clock);
-        int deletedCount = authTokenManager.deleteExpiredAuthTokens(now);
+        int deletedCount = authTokenManager.deleteExpiredAuthTokens();
         return Response.ok(Map.of("deletedTokens", deletedCount)).build(); // 200 OK
     }
 }

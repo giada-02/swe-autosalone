@@ -1,8 +1,6 @@
 package com.autosalone.adapters.driving;
 
 import java.net.URI;
-import java.time.Clock;
-import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,9 +31,6 @@ import jakarta.ws.rs.core.SecurityContext;
 public class CustomerController {
 
     @Inject
-    private Clock clock;
-
-    @Inject
     private ForGettingCustomers customerQueries;
 
     @Inject
@@ -57,14 +52,13 @@ public class CustomerController {
     @Path("/{id}")
     @RolesAllowed({ "OWNER", "CUSTOMER" })
     public Response getCustomerById(@PathParam("id") UUID id) {
-        Instant now = Instant.now(clock);
         String loggedInUserId = securityContext.getUserPrincipal().getName();
 
         if (securityContext.isUserInRole("CUSTOMER") && !loggedInUserId.equals(id.toString())) {
             throw new ForbiddenException("You can only access your own profile");
         }
 
-        UserOutput<Customer> output = customerQueries.getCustomerById(id, now);
+        UserOutput<Customer> output = customerQueries.getCustomerById(id);
         return Response.ok(CustomerResponse.fromOutput(output)).build(); // 200 OK
     }
 
@@ -80,8 +74,7 @@ public class CustomerController {
     @Path("/{id}")
     @RolesAllowed("OWNER")
     public Response updateCustomer(@PathParam("id") UUID id, @Valid CustomerRequest request) {
-        Instant now = Instant.now(clock);
-        UserOutput<Customer> output = customerManager.updateCustomer(id, request.toInput(), now);
+        UserOutput<Customer> output = customerManager.updateCustomer(id, request.toInput());
         return Response.ok(CustomerResponse.fromOutput(output)).build(); // 200 OK
     }
 }

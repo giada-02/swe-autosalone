@@ -8,15 +8,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.time.Clock;
-import java.time.Instant;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.adapters.driving.dtos.auth.ForgotPasswordRequest;
@@ -27,18 +23,12 @@ import com.autosalone.adapters.driving.dtos.auth.TokenResponse;
 import com.autosalone.adapters.driving.security.JwtTokenProvider;
 import com.autosalone.application.ports.driving.auth_token.ForManagingAuthTokens;
 import com.autosalone.application.ports.driving.user.ForManagingUsers;
-import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.models.User;
 
 import jakarta.ws.rs.core.Response;
 
 @ExtendWith(MockitoExtension.class)
 class AuthControllerTest {
-
-    private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
-
-    @Spy
-    private Clock clock = Clock.fixed(NOW, ClockProducer.TIME_ZONE_ID);
 
     @Mock
     private ForManagingUsers userManager;
@@ -87,7 +77,7 @@ class AuthControllerTest {
         Response response = authController.signUp(request);
 
         assertEquals(204, response.getStatus());
-        verify(userManager).completeRegistration("valid_token", "new_password", NOW);
+        verify(userManager).completeRegistration("valid_token", "new_password");
     }
 
     @Test
@@ -98,7 +88,7 @@ class AuthControllerTest {
 
         assertEquals(204, response.getStatus());
         assertNull(response.getEntity()); // no body
-        verify(authTokenManager).sendPasswordResetToken(email, NOW);
+        verify(authTokenManager).sendPasswordResetToken(email);
     }
 
     @Test
@@ -108,7 +98,7 @@ class AuthControllerTest {
         Response response = authController.resetPassword(request);
 
         assertEquals(204, response.getStatus());
-        verify(userManager).completePasswordReset("reset_token", "new_password", NOW);
+        verify(userManager).completePasswordReset("reset_token", "new_password");
     }
 
     @Test
@@ -116,6 +106,6 @@ class AuthControllerTest {
         Response response = authController.cleanupExpiredTokens();
 
         assertEquals(200, response.getStatus());
-        verify(authTokenManager).deleteExpiredAuthTokens(NOW);
+        verify(authTokenManager).deleteExpiredAuthTokens();
     }
 }

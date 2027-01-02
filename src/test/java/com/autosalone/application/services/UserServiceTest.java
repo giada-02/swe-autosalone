@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForHashingPasswords;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -31,6 +32,9 @@ import com.autosalone.domain.models.User;
 class UserServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-09-15T10:00:00Z");
+
+    @Mock
+    private ForGettingCurrentTime timeProvider;
 
     @Mock
     private ForStoringUsers userRepository;
@@ -77,13 +81,14 @@ class UserServiceTest {
 
     @Test
     void updatePassword_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
         when(passwordHasher.verify(any(char[].class), eq("hashed_current_password"))).thenReturn(true);
         when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_new_password");
 
-        userService.updatePassword(userId, "current_password", "new_password", NOW);
+        userService.updatePassword(userId, "current_password", "new_password");
 
         verify(mockUser).setPassword("hashed_new_password");
         verify(mockUser).invalidateTokens(NOW);
@@ -92,6 +97,7 @@ class UserServiceTest {
 
     @Test
     void updatePassword_WrongCurrentPassword_ThrowsForbiddenException() {
+        when(timeProvider.now()).thenReturn(NOW);
         when(userRepository.getUserById(userId)).thenReturn(mockUser);
         when(mockUser.getPassword()).thenReturn("hashed_current_password");
 
@@ -99,7 +105,7 @@ class UserServiceTest {
 
         assertThrows(
                 ForbiddenException.class,
-                () -> userService.updatePassword(userId, "wrong_password", "new_password", NOW));
+                () -> userService.updatePassword(userId, "wrong_password", "new_password"));
 
         verify(mockUser, never()).setPassword(anyString());
         verify(mockUser, never()).invalidateTokens(any());
@@ -108,10 +114,11 @@ class UserServiceTest {
 
     @Test
     void deactivateUser_Customer_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         Customer mockCustomer = mock(Customer.class);
         when(userRepository.getUserById(userId)).thenReturn(mockCustomer);
 
-        userService.deactivateUser(userId, NOW);
+        userService.deactivateUser(userId);
 
         verify(mockCustomer).deactivate();
         verify(mockCustomer).invalidateTokens(NOW);
@@ -121,12 +128,13 @@ class UserServiceTest {
 
     @Test
     void deactivateUser_LastActiveOwner_ThrowsException() {
+        when(timeProvider.now()).thenReturn(NOW);
         Owner mockOwner = mock(Owner.class);
         when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(true);
         when(userRepository.countActiveOwners()).thenReturn(1l);
 
-        assertThrows(IllegalStateException.class, () -> userService.deactivateUser(userId, NOW));
+        assertThrows(IllegalStateException.class, () -> userService.deactivateUser(userId));
 
         verify(mockOwner, never()).deactivate();
         verify(mockOwner, never()).invalidateTokens(any());
@@ -135,12 +143,13 @@ class UserServiceTest {
 
     @Test
     void deactivateUser_OwnerWithOtherActiveOwners_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         Owner mockOwner = mock(Owner.class);
         when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(true);
         when(userRepository.countActiveOwners()).thenReturn(2l);
 
-        userService.deactivateUser(userId, NOW);
+        userService.deactivateUser(userId);
 
         verify(mockOwner).deactivate();
         verify(userRepository).save(mockOwner);
@@ -148,11 +157,12 @@ class UserServiceTest {
 
     @Test
     void deactivateUser_InactiveOwner_SkipsLastOwnerCheck() {
+        when(timeProvider.now()).thenReturn(NOW);
         Owner mockOwner = mock(Owner.class);
         when(userRepository.getUserById(userId)).thenReturn(mockOwner);
         when(mockOwner.isActive()).thenReturn(false);
 
-        userService.deactivateUser(userId, NOW);
+        userService.deactivateUser(userId);
 
         verify(userRepository, never()).countActiveOwners();
         verify(mockOwner).deactivate();
@@ -246,6 +256,7 @@ class UserServiceTest {
 
     @Test
     void completeRegistration_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         String tokenString = "valid_token";
         AuthToken mockToken = mock(AuthToken.class);
         when(authTokenRepository.getToken(tokenString)).thenReturn(mockToken);
@@ -255,7 +266,7 @@ class UserServiceTest {
         when(mockUser.getPassword()).thenReturn(null);
         when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_password!");
 
-        userService.completeRegistration(tokenString, "new_password", NOW);
+        userService.completeRegistration(tokenString, "new_password");
 
         verify(mockUser).setPassword(anyString());
         verify(mockUser).activate();
@@ -265,13 +276,14 @@ class UserServiceTest {
 
     @Test
     void completePasswordReset_Success() {
+        when(timeProvider.now()).thenReturn(NOW);
         String tokenString = "valid_token";
         AuthToken mockToken = mock(AuthToken.class);
         when(authTokenRepository.getToken(tokenString)).thenReturn(mockToken);
         when(mockToken.getUser()).thenReturn(mockUser);
         when(passwordHasher.generate(any(char[].class))).thenReturn("hashed_password");
 
-        userService.completePasswordReset(tokenString, "new_password", NOW);
+        userService.completePasswordReset(tokenString, "new_password");
 
         verify(mockUser).setPassword(anyString());
         verify(mockUser).invalidateTokens(NOW);

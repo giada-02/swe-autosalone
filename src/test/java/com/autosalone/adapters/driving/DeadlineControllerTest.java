@@ -80,24 +80,24 @@ class DeadlineControllerTest {
     void getUrgentDeadlines_WithDate_Returns200AndList() {
         LocalDate upToDate = TODAY.plusDays(15);
         String upToDateString = upToDate.toString();
-        when(deadlineQueries.getUrgentDeadlines(upToDate, TODAY)).thenReturn(List.of(mockDeadline));
+        when(deadlineQueries.getUrgentDeadlines(upToDate)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(upToDateString);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineQueries).getUrgentDeadlines(upToDate, TODAY);
+        verify(deadlineQueries).getUrgentDeadlines(upToDate);
     }
 
     @Test
     void getUrgentDeadlines_WithNullDate_Returns200AndList() {
-        when(deadlineQueries.getUrgentDeadlines(null, TODAY)).thenReturn(List.of(mockDeadline));
+        when(deadlineQueries.getUrgentDeadlines(null)).thenReturn(List.of(mockDeadline));
 
         Response response = deadlineController.getUrgentDeadlines(null);
 
         assertEquals(200, response.getStatus());
         assertEquals(1, ((List<?>) response.getEntity()).size());
-        verify(deadlineQueries).getUrgentDeadlines(null, TODAY);
+        verify(deadlineQueries).getUrgentDeadlines(null);
     }
 
     @Test

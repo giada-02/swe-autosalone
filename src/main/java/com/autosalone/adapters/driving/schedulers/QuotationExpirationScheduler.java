@@ -1,8 +1,5 @@
 package com.autosalone.adapters.driving.schedulers;
 
-import java.time.Clock;
-import java.time.LocalDate;
-
 import com.autosalone.application.outputs.QuotationCleanupResult;
 import com.autosalone.application.ports.driving.quotation.ForExpiringQuotations;
 import com.autosalone.config.ClockProducer;
@@ -19,9 +16,6 @@ import jakarta.inject.Inject;
 public class QuotationExpirationScheduler {
 
     @Inject
-    private Clock clock;
-
-    @Inject
     private ForExpiringQuotations quotationExpiration;
 
     // Esecuzione: tutti i giorni alle 00:01, ora italiana.
@@ -31,8 +25,7 @@ public class QuotationExpirationScheduler {
         try {
             System.out.println("[QuotationExpirationJob] Started: checking for quotations past their expiration date");
 
-            LocalDate today = LocalDate.now(clock);
-            QuotationCleanupResult result = quotationExpiration.expireOutdatedQuotations(today);
+            QuotationCleanupResult result = quotationExpiration.expireOutdatedQuotations();
 
             System.out.println(
                     "[QuotationExpirationJob] Completed: " + result.expiredQuotations() + " quotations expired, "

@@ -14,5 +14,5 @@ public interface ForGettingDeadlines {
     public List<DeadlineOutput> getDeadlinesByVehicleId(UUID vehicleId, boolean completed, UUID currentUserId,
             boolean isOwner);
 
-    public List<Deadline> getUrgentDeadlines(LocalDate upToDate, LocalDate today);
+    public List<Deadline> getUrgentDeadlines(LocalDate upToDate);
 }

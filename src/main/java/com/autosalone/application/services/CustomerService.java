@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.autosalone.application.inputs.CustomerInput;
 import com.autosalone.application.outputs.UserOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringAuthTokens;
 import com.autosalone.application.ports.driven.ForStoringCustomers;
 import com.autosalone.application.ports.driven.ForStoringUsers;
@@ -23,6 +24,9 @@ import jakarta.transaction.Transactional;
 public class CustomerService implements ForGettingCustomers, ForManagingCustomers {
 
     @Inject
+    private ForGettingCurrentTime timeProvider;
+
+    @Inject
     private ForStoringCustomers customerRepository;
 
     @Inject
@@ -34,7 +38,8 @@ public class CustomerService implements ForGettingCustomers, ForManagingCustomer
     // read
 
     @Override
-    public UserOutput<Customer> getCustomerById(UUID id, Instant now) {
+    public UserOutput<Customer> getCustomerById(UUID id) {
+        Instant now = timeProvider.now();
         Customer customer = customerRepository.getCustomerById(id);
         return new UserOutput<>(customer, authTokenRepository.hasValidToken(customer, TokenType.REGISTRATION, now));
     }
@@ -72,7 +77,8 @@ public class CustomerService implements ForGettingCustomers, ForManagingCustomer
 
     @Override
     @Transactional
-    public UserOutput<Customer> updateCustomer(UUID id, CustomerInput input, Instant now) {
+    public UserOutput<Customer> updateCustomer(UUID id, CustomerInput input) {
+        Instant now = timeProvider.now();
         Customer customer = customerRepository.getCustomerById(id);
 
         if (input.email() == null && (customer.isActive() || customer.getPassword() != null)) {

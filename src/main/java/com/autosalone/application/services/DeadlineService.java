@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import com.autosalone.application.inputs.DeadlineInput;
 import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
+import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 import com.autosalone.application.ports.driven.ForStoringDeadlines;
 import com.autosalone.application.ports.driven.ForStoringOwners;
 import com.autosalone.application.ports.driving.deadline.ForGettingDeadlines;
@@ -22,6 +23,9 @@ import jakarta.transaction.Transactional;
 
 @ApplicationScoped
 public class DeadlineService implements ForGettingDeadlines, ForManagingDeadlines {
+
+    @Inject
+    private ForGettingCurrentTime timeProvider;
 
     @Inject
     private ForStoringDeadlines deadlineRepository;
@@ -61,7 +65,8 @@ public class DeadlineService implements ForGettingDeadlines, ForManagingDeadline
     }
 
     @Override
-    public List<Deadline> getUrgentDeadlines(LocalDate upToDate, LocalDate today) {
+    public List<Deadline> getUrgentDeadlines(LocalDate upToDate) {
+        LocalDate today = timeProvider.today();
         if (upToDate == null) {
             upToDate = today.plusDays(30); // default: scadenze dei prossimi 30 giorni
         }

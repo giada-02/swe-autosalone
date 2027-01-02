@@ -244,13 +244,13 @@ class VehicleControllerTest {
     void withdrawVehicle_Returns204NoContent() {
         String withdrawalReason = "Danneggiata";
         VehicleWithdrawRequest withdrawRequest = new VehicleWithdrawRequest(withdrawalReason);
-        when(vehicleManager.withdrawVehicle(vehicleId, withdrawRequest.reason(), TODAY)).thenReturn(mockVehicle);
+        when(vehicleManager.withdrawVehicle(vehicleId, withdrawRequest.reason())).thenReturn(mockVehicle);
 
         Response response = vehicleController.withdrawVehicle(vehicleId, withdrawRequest);
 
         assertEquals(200, response.getStatus());
         assertNotNull(response.getEntity());
-        verify(vehicleManager).withdrawVehicle(vehicleId, withdrawalReason, TODAY);
+        verify(vehicleManager).withdrawVehicle(vehicleId, withdrawalReason);
     }
 
     // expenses
@@ -294,7 +294,7 @@ class VehicleControllerTest {
         when(mockDeadline.getId()).thenReturn(deadlineId);
         LocalDate lastInspection = TODAY.minusYears(1);
         String lastInspectionDateString = lastInspection.toString();
-        when(vehicleDeadlineManager.generateStandardInspection(vehicleId, lastInspection, TODAY))
+        when(vehicleDeadlineManager.generateStandardInspection(vehicleId, lastInspection))
                 .thenReturn(mockDeadline);
 
         Response response = vehicleController.generateStandardInspection(vehicleId, lastInspectionDateString);
