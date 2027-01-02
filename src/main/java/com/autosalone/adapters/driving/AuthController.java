@@ -2,11 +2,11 @@ package com.autosalone.adapters.driving;
 
 import java.util.Map;
 
-import com.autosalone.adapters.driving.dtos.auth.ForgotPasswordRequest;
-import com.autosalone.adapters.driving.dtos.auth.LoginRequest;
-import com.autosalone.adapters.driving.dtos.auth.ResetPasswordRequest;
-import com.autosalone.adapters.driving.dtos.auth.SignUpRequest;
-import com.autosalone.adapters.driving.dtos.auth.TokenResponse;
+import com.autosalone.adapters.driving.dtos.requests.ForgotPasswordRequest;
+import com.autosalone.adapters.driving.dtos.requests.LoginRequest;
+import com.autosalone.adapters.driving.dtos.requests.ResetPasswordRequest;
+import com.autosalone.adapters.driving.dtos.requests.SignUpRequest;
+import com.autosalone.adapters.driving.dtos.responses.TokenResponse;
 import com.autosalone.adapters.driving.security.JwtTokenProvider;
 import com.autosalone.application.ports.driving.auth_token.ForManagingAuthTokens;
 import com.autosalone.application.ports.driving.user.ForManagingUsers;
