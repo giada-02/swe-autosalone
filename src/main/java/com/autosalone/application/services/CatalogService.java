@@ -8,9 +8,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.in.catalog.ForGettingCatalogItems;
-import com.autosalone.application.ports.in.catalog.ForManagingCatalogItems;
-import com.autosalone.application.ports.out.ForStoringCatalogItems;
+import com.autosalone.application.ports.driven.ForStoringCatalogItems;
+import com.autosalone.application.ports.driving.catalog.ForGettingCatalogItems;
+import com.autosalone.application.ports.driving.catalog.ForManagingCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;

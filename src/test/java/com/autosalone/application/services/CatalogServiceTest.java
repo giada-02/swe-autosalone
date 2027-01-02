@@ -21,7 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
-import com.autosalone.application.ports.out.ForStoringCatalogItems;
+import com.autosalone.application.ports.driven.ForStoringCatalogItems;
 import com.autosalone.domain.enums.CatalogItemType;
 import com.autosalone.domain.models.catalog.Accessory;
 import com.autosalone.domain.models.catalog.AccessoryPackage;

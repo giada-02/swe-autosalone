@@ -6,11 +6,11 @@ import java.util.UUID;
 
 import com.autosalone.application.inputs.CustomerInput;
 import com.autosalone.application.outputs.UserOutput;
-import com.autosalone.application.ports.in.customer.ForGettingCustomers;
-import com.autosalone.application.ports.in.customer.ForManagingCustomers;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringCustomers;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringCustomers;
+import com.autosalone.application.ports.driven.ForStoringUsers;
+import com.autosalone.application.ports.driving.customer.ForGettingCustomers;
+import com.autosalone.application.ports.driving.customer.ForManagingCustomers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.utils.Utils;

@@ -19,11 +19,11 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.in.dtos.requests.OwnerRequest;
+import com.autosalone.adapters.driving.dtos.requests.OwnerRequest;
 import com.autosalone.application.outputs.UserOutput;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringOwners;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringOwners;
+import com.autosalone.application.ports.driven.ForStoringUsers;
 import com.autosalone.config.ClockProducer;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.Owner;

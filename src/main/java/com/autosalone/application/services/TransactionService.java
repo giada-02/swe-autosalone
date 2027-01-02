@@ -5,9 +5,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-import com.autosalone.application.ports.in.transaction.ForCreatingTransactions;
-import com.autosalone.application.ports.in.transaction.ForGettingTransactions;
-import com.autosalone.application.ports.out.ForStoringTransactions;
+import com.autosalone.application.ports.driven.ForStoringTransactions;
+import com.autosalone.application.ports.driving.transaction.ForCreatingTransactions;
+import com.autosalone.application.ports.driving.transaction.ForGettingTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;

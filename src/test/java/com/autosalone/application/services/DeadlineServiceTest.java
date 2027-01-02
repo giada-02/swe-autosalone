@@ -17,11 +17,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.adapters.in.dtos.requests.DeadlineRequest;
+import com.autosalone.adapters.driving.dtos.requests.DeadlineRequest;
 import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
-import com.autosalone.application.ports.out.ForStoringDeadlines;
-import com.autosalone.application.ports.out.ForStoringOwners;
+import com.autosalone.application.ports.driven.ForStoringDeadlines;
+import com.autosalone.application.ports.driven.ForStoringOwners;
 import com.autosalone.domain.models.Deadline;
 
 @ExtendWith(MockitoExtension.class)

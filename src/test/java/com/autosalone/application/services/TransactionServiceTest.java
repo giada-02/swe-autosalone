@@ -16,7 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.application.ports.out.ForStoringTransactions;
+import com.autosalone.application.ports.driven.ForStoringTransactions;
 import com.autosalone.domain.enums.SortOrder;
 import com.autosalone.domain.enums.TransactionType;
 import com.autosalone.domain.models.Transaction;

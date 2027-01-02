@@ -20,12 +20,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.application.inputs.ContractUpdateInput;
-import com.autosalone.application.ports.out.ForStoringCatalogItems;
-import com.autosalone.application.ports.out.ForStoringContracts;
-import com.autosalone.application.ports.out.ForStoringCustomers;
-import com.autosalone.application.ports.out.ForStoringQuotations;
-import com.autosalone.application.ports.out.ForStoringTransactions;
-import com.autosalone.application.ports.out.ForStoringVehicles;
+import com.autosalone.application.ports.driven.ForStoringCatalogItems;
+import com.autosalone.application.ports.driven.ForStoringContracts;
+import com.autosalone.application.ports.driven.ForStoringCustomers;
+import com.autosalone.application.ports.driven.ForStoringQuotations;
+import com.autosalone.application.ports.driven.ForStoringTransactions;
+import com.autosalone.application.ports.driven.ForStoringVehicles;
 import com.autosalone.domain.enums.VehicleCondition;
 import com.autosalone.domain.enums.VehicleStatus;
 import com.autosalone.domain.models.Contract;

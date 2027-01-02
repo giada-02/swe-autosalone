@@ -8,7 +8,7 @@ import jakarta.ws.rs.ext.Provider;
 
 import java.util.stream.Collectors;
 
-import com.autosalone.adapters.in.dtos.errors.ApiErrorResponse;
+import com.autosalone.adapters.driving.dtos.errors.ApiErrorResponse;
 
 @Provider
 public class ValidationExceptionMapper implements ExceptionMapper<ConstraintViolationException> {

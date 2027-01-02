@@ -7,10 +7,10 @@ import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.autosalone.application.ports.in.auth_token.ForManagingAuthTokens;
-import com.autosalone.application.ports.out.ForSendingEmails;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForSendingEmails;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringUsers;
+import com.autosalone.application.ports.driving.auth_token.ForManagingAuthTokens;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;

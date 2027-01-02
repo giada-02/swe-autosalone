@@ -5,11 +5,11 @@ import java.util.UUID;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
-import com.autosalone.application.ports.in.user.ForGettingUsers;
-import com.autosalone.application.ports.in.user.ForManagingUsers;
-import com.autosalone.application.ports.out.ForHashingPasswords;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForHashingPasswords;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringUsers;
+import com.autosalone.application.ports.driving.user.ForGettingUsers;
+import com.autosalone.application.ports.driving.user.ForManagingUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Owner;

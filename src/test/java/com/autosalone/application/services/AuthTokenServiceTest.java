@@ -21,9 +21,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.autosalone.application.ports.out.ForSendingEmails;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForSendingEmails;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringUsers;
 import com.autosalone.domain.enums.TokenType;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.User;

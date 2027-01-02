@@ -10,10 +10,10 @@ import java.util.stream.Collectors;
 import com.autosalone.application.inputs.DeadlineInput;
 import com.autosalone.application.outputs.DeadlineCompletionResult;
 import com.autosalone.application.outputs.DeadlineOutput;
-import com.autosalone.application.ports.in.deadline.ForGettingDeadlines;
-import com.autosalone.application.ports.in.deadline.ForManagingDeadlines;
-import com.autosalone.application.ports.out.ForStoringDeadlines;
-import com.autosalone.application.ports.out.ForStoringOwners;
+import com.autosalone.application.ports.driven.ForStoringDeadlines;
+import com.autosalone.application.ports.driven.ForStoringOwners;
+import com.autosalone.application.ports.driving.deadline.ForGettingDeadlines;
+import com.autosalone.application.ports.driving.deadline.ForManagingDeadlines;
 import com.autosalone.domain.models.Deadline;
 
 import jakarta.enterprise.context.ApplicationScoped;

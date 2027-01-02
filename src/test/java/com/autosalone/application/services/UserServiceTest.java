@@ -19,9 +19,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.autosalone.application.exceptions.ForbiddenException;
 import com.autosalone.application.exceptions.UnauthorizedException;
-import com.autosalone.application.ports.out.ForHashingPasswords;
-import com.autosalone.application.ports.out.ForStoringAuthTokens;
-import com.autosalone.application.ports.out.ForStoringUsers;
+import com.autosalone.application.ports.driven.ForHashingPasswords;
+import com.autosalone.application.ports.driven.ForStoringAuthTokens;
+import com.autosalone.application.ports.driven.ForStoringUsers;
 import com.autosalone.domain.models.AuthToken;
 import com.autosalone.domain.models.Customer;
 import com.autosalone.domain.models.Owner;
