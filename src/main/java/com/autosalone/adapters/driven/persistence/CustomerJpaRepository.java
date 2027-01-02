@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import com.autosalone.application.ports.driven.ForStoringCustomers;
 import com.autosalone.domain.models.Customer;

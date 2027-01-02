@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import com.autosalone.domain.models.Contract;
 import com.autosalone.domain.models.Customer;

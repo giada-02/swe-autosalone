@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import com.autosalone.application.exceptions.ResourceNotFoundException;
 import com.autosalone.domain.enums.SortOrder;

@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;

@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;

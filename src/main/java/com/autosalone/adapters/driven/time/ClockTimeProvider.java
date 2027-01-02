@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.time;
 
 import java.time.Clock;
 import java.time.Instant;

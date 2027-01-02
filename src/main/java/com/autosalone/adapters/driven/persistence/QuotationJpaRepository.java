@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.persistence;
 
 import com.autosalone.domain.models.Quotation;
 import com.autosalone.application.ports.driven.ForStoringQuotations;

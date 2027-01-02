@@ -1,4 +1,4 @@
-package com.autosalone.adapters.driven;
+package com.autosalone.adapters.driven.email;
 
 import com.autosalone.application.ports.driven.ForSendingEmails;
 
