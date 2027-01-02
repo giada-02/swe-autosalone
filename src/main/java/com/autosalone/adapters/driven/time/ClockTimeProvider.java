@@ -6,8 +6,10 @@ import java.time.LocalDate;
 
 import com.autosalone.application.ports.driven.ForGettingCurrentTime;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+@ApplicationScoped
 public class ClockTimeProvider implements ForGettingCurrentTime {
 
     @Inject
